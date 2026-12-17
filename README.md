@@ -23,7 +23,7 @@
 ## 3. เทคโนโลยีและการรันระบบ
 
 - **ภาษา เฟรมเวิร์ก และฐานข้อมูล (ตาม SRS):**
-  - Frontend: JavaScript (JSX), React และ Vite
+  - Frontend: JavaScript (JSX), Next.js และ Vite
   - Backend: Node.js และ Express (REST API)
   - Database: PostgreSQL
   - การสื่อสารระหว่าง Frontend และ API: HTTPS และ JSON
