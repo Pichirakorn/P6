@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
+// Load the bundled fonts once so all routes can use the same font variables.
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -17,10 +18,11 @@ export const metadata: Metadata = {
   description: "Dashboard สำหรับข้อมูลสะท้อนกลับและแบบสำรวจ",
 };
 
+// The root layout wraps every route and provides the required document shell.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="th"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>

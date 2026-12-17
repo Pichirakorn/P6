@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/* Shared color tokens keep the dashboard and module pages visually consistent. */
 :root {
   --background: #f6f7fb;
   --foreground: #20232a;
@@ -62,6 +63,7 @@ html[data-theme="dark"] .nav-item.active { background: #303541; color: #fff; }
 .sidebar-actions { display: flex; gap: 5px; align-items: center; }.sidebar-actions button { height: 32px; border: 0; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; border-radius: 7px; }.sidebar-actions button:first-child { flex: 1; justify-content: flex-start; gap: 5px; font-size: 9px; }
 
 .main { flex: 1; min-width: 0; }
+.nav-item { text-decoration: none; }
 .topbar { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px 0 24px; border-bottom: 1px solid var(--border); background: var(--card); box-sizing: border-box; }
 .search { width: 420px; height: 38px; border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: #9aa0aa; }
 .top-actions { display: flex; align-items: center; gap: 7px; }.icon-button { width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--foreground); display: grid; place-items: center; position: relative; }
@@ -102,6 +104,7 @@ html[data-theme="dark"] .create-button { background: #303541; color: #fff; }
 .right-column { display:flex;flex-direction:column;gap:12px }.send-card { height:350px;padding:14px }.send-card h3{margin:0;font-size:10px}.send-card>p{margin:2px 0 10px;color:var(--muted);font-size:8px}.add-user{height:32px;border:1px solid var(--border);border-radius:7px;background:var(--card);color:var(--foreground);width:100%;text-align:left;padding:0 9px;font-size:8px}.send-card .live-survey{margin-top:12px}.send-card h4{margin:10px 0 6px;font-size:9px}.group-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.group-grid>div{height:80px;border:1px solid var(--border);border-radius:8px;padding:6px;display:flex;flex-direction:column;align-items:center}.group-grid .round-icon{width:22px;height:22px;margin-bottom:5px}.group-grid b{font-size:7px}.group-grid span{color:var(--muted);font-size:7px}
 .activity-card{height:240px;padding:14px}.activity-card h3{font-size:10px}.activity{height:68px;border:1px solid var(--border);border-radius:8px;margin-top:7px;padding:7px;display:grid;grid-template-columns:28px 1fr}.activity>b{width:24px;height:24px;border-radius:50%;background:#edf0f4;display:grid;place-items:center;font-size:8px}.activity strong{display:block;font-size:8px}.activity span{display:block;color:var(--muted);font-size:7px}.activity em{font-style:normal;font-size:7px}.latest-card{height:230px;padding:14px}.latest-card h3{font-size:10px}.latest-item{display:grid;grid-template-columns:28px 1fr;gap:6px;margin-top:12px}.latest-item i{width:24px;height:24px;border-radius:50%;background:#edf0f4;display:grid;place-items:center;font-style:normal;font-size:8px}.latest-item strong{display:block;font-size:8px}.latest-item span{display:block;color:var(--muted);font-size:7px}.latest-item small{display:block;font-size:7px;color:var(--muted)}
 
+/* Responsive layout adjustments for narrower screens. */
 @media (max-width: 1300px) {
   .sidebar { width: 180px; min-width: 180px; }
   .content-grid { grid-template-columns: minmax(720px,1fr) 220px; }
@@ -123,4 +126,31 @@ html[data-theme="dark"] .create-button { background: #303541; color: #fff; }
   .content-grid { display: block; }.top-cards { display: flex; flex-direction: column; }.score-card { width: 100%; height: 350px; }.metric-column { width: 100%; height: auto; display: grid; grid-template-columns: repeat(3, 1fr); }.metric-card { height: 108px; padding: 10px; }.metric-card strong { font-size: 18px; }.action-card { width: 100%; }
   .bottom-cards { display: grid; grid-template-columns: 1fr; width: 100%; }.bottom-card { width: 100%; }.right-column { display: flex; margin-top: 12px; }.send-card, .activity-card, .latest-card { width: 100%; }
   .bar-chart { overflow: hidden; }.bar-group span { width: 72px; }.filters { flex-direction: column; }.filters button { width: 100%; }
+}
+
+/* Shared styles for the scaffolded feature-module pages. */
+.module-page { min-height: 100vh; padding: 32px; box-sizing: border-box; background: var(--background); }
+.module-topbar { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; border-bottom: 1px solid var(--border); background: var(--card); }
+.module-brand { color: var(--foreground); font-weight: 700; text-decoration: none; }
+.module-topbar nav { display: flex; align-items: center; gap: 8px; }
+.module-topbar nav a { padding: 8px 10px; border-radius: 7px; color: var(--muted); text-decoration: none; font-size: 12px; }
+.module-topbar nav a.selected { background: var(--green-bg); color: var(--foreground); }
+.module-page-header { margin-bottom: 24px; }
+.module-page-header h1 { margin: 4px 0; font-size: 24px; }
+.module-page-header p { color: var(--muted); }
+.module-eyebrow { font-size: 11px; }
+.module-empty-state { max-width: 700px; min-height: 200px; padding: 24px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.module-empty-state h2 { margin-top: 0; font-size: 18px; }
+.module-empty-state p, .module-empty-state span { color: var(--muted); }
+.module-empty-state span { display: inline-block; margin-top: 14px; font-size: 12px; }
+.form-field { display: grid; gap: 6px; }
+.form-field label { font-weight: 600; }
+.form-field small { color: var(--muted); }
+.form-field .form-field-error { color: #b42318; }
+
+@media (max-width: 600px) {
+  .module-page { padding: 20px 14px; }
+  .module-topbar { align-items: flex-start; flex-direction: column; padding: 12px; }
+  .module-topbar nav { width: 100%; overflow-x: auto; }
+  .module-topbar nav a { white-space: nowrap; }
 }
