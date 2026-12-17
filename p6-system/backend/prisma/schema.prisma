@@ -1,0 +1,182 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+//generator client {
+//  provider = "prisma-client"
+//  output   = "../generated/prisma"
+//}
+
+//datasource db {
+//  provider = "postgresql"
+//}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role { 
+  SURVEY_ADMIN
+  ANALYST
+  QA
+  EXECUTIVE
+}
+enum QuestionType {
+  RATING
+  CHOICE
+  TEXT
+}
+enum RoundStatus {
+  DRAFT
+  OPEN
+  CLOSED
+}
+enum ResponseMode {
+  ANONYMOUS
+  IDENTIFIED
+}
+enum IssueStatus {
+  DRAFT
+  APPROVED
+  SENT
+  CI_LINKED
+}
+enum FileKind {
+  IMPORT
+  REPORT
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+  approvedIssues Issue[]
+  files        FileRecord[]
+  auditLogs    AuditLog[]
+}
+
+model Survey {
+  id           Int      @id @default(autoincrement())
+  title        String
+  version      Int
+  sourceSystem String?
+  sourceCode   String?
+  createdAt    DateTime @default(now())
+  questions    Question[]
+  rounds       SurveyRound[]
+  @@unique([title, version])
+}
+
+model Question {
+  id         Int          @id @default(autoincrement())
+  surveyId   Int
+  survey     Survey       @relation(fields: [surveyId], references: [id])
+  code       String       // question_id used by CSV/XLSX import (FR-05.07)
+  order      Int
+  text       String
+  type       QuestionType
+  required   Boolean      @default(false)
+  options    QuestionOption[]
+  answers    Answer[]
+  @@unique([surveyId, code])
+}
+
+model QuestionOption {
+  id         Int      @id @default(autoincrement())
+  questionId Int
+  question   Question @relation(fields: [questionId], references: [id])
+  label      String
+  score      Int?
+  answers    Answer[]
+}
+
+model SurveyRound {
+  id              Int          @id @default(autoincrement())
+  surveyId        Int
+  survey          Survey       @relation(fields: [surveyId], references: [id])
+  respondentGroup String
+  mode            ResponseMode
+  status          RoundStatus  @default(DRAFT)
+  openAt          DateTime?
+  closeAt         DateTime?
+  invitedCount    Int?         // null = unknown (FR-03.04)
+  publicToken     String       @unique @default(uuid())
+  responses       Response[]
+  issues          Issue[]
+}
+
+model Response {
+  id             Int         @id @default(autoincrement())
+  roundId        Int
+  round          SurveyRound @relation(fields: [roundId], references: [id])
+  respondentCode String?     // only for IDENTIFIED rounds
+  submittedAt    DateTime    @default(now())
+  answers        Answer[]
+}
+
+model Answer {
+  id         Int             @id @default(autoincrement())
+  responseId Int
+  response   Response        @relation(fields: [responseId], references: [id])
+  questionId Int
+  question   Question        @relation(fields: [questionId], references: [id])
+  optionId   Int?
+  option     QuestionOption? @relation(fields: [optionId], references: [id])
+  numeric    Int?
+  text       String?
+}
+
+model Issue {
+  id           Int         @id @default(autoincrement())
+  code         String      @unique
+  roundId      Int
+  round        SurveyRound @relation(fields: [roundId], references: [id])
+  category     String
+  detail       String
+  version      Int         @default(1)
+  sourceRef    String?
+  status       IssueStatus @default(DRAFT)
+  approvedById Int?
+  approvedBy   User?       @relation(fields: [approvedById], references: [id])
+  approvedAt   DateTime?
+  ciRefs       CiReference[]
+}
+
+model CiReference {
+  id         Int      @id @default(autoincrement())
+  issueId    Int
+  issue      Issue    @relation(fields: [issueId], references: [id])
+  ciId       String
+  status     String?
+  receivedAt DateTime @default(now())
+}
+
+model FileRecord {
+  id          Int      @id @default(autoincrement())
+  kind        FileKind
+  filename    String
+  checksum    String
+  createdById Int
+  createdBy   User     @relation(fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  Int?
+  changes   Json?
+  createdAt DateTime @default(now())
+}
