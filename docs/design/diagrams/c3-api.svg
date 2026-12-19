@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 800" width="1340" height="800" font-family="Leelawadee UI, Tahoma, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#555"/></marker>
+    <style>
+      .m{fill:#FFF3E6;stroke:#D9731A;stroke-width:1.6}
+      .b{fill:#FCE1C4;stroke:#D9731A;stroke-width:1.6}
+      .c{fill:#FFF3E6;stroke:#D9731A;stroke-width:1.6}
+      .cp{fill:#FFFFFF;stroke:#D9731A;stroke-width:1.6;stroke-dasharray:7 5}
+      .x{fill:#E7EEF6;stroke:#4A6F99;stroke-width:1.6}
+      .n{font-size:16.5px;font-weight:700;fill:#222;text-anchor:middle}
+      .t{font-size:12.5px;fill:#555;text-anchor:middle}
+      .j{font-size:13px;fill:#222;text-anchor:middle}
+      .r{font-size:12.5px;fill:#B5530E;font-weight:700;text-anchor:middle}
+      .l{font-size:12.5px;fill:#444}
+      .ln{fill:none;stroke:#555;stroke-width:1.5}
+      .ld{fill:none;stroke:#555;stroke-width:1.5;stroke-dasharray:6 4}
+    </style>
+  </defs>
+  <rect width="1340" height="800" fill="#fff"/>
+  <!-- p6-web above -->
+  <rect class="c" x="470" y="12" width="300" height="62" rx="10"/>
+  <text class="n" x="620" y="38">p6-web</text>
+  <text class="t" x="620" y="60">[Container · Next.js]</text>
+  <path class="ln" d="M620 74V136" marker-end="url(#a)"/>
+  <text class="l" x="630" y="108">REST /api/v1 · JSON/HTTPS · JWT cookie</text>
+  <!-- boundary -->
+  <rect x="30" y="92" width="1130" height="560" rx="12" fill="none" stroke="#888" stroke-width="1.4" stroke-dasharray="8 5"/>
+  <text x="46" y="116" font-size="14" font-weight="700" fill="#666">p6-api [Container · Node.js · Express 5 · Prisma 7]</text>
+  <!-- HTTP layer -->
+  <rect class="b" x="50" y="136" width="1090" height="50" rx="8"/>
+  <text class="n" x="595" y="158" style="font-size:15px">HTTP layer (ส่วนหนึ่งของ core · middleware/)</text>
+  <text class="j" x="595" y="177">router /api/v1 · authenticate · authorize ตามบทบาท (NFR-02, BRL-13) · validate · error-handler รหัสข้อผิดพลาดมาตรฐาน</text>
+  <!-- row 1 -->
+  <rect class="m" x="50" y="216" width="200" height="122" rx="10"/>
+  <text class="n" x="150" y="240">survey</text><text class="t" x="150" y="258">[Component] /surveys</text>
+  <text class="j" x="150" y="280">แบบสำรวจ คำถาม</text><text class="j" x="150" y="298">รุ่นของแบบสำรวจ</text>
+  <text class="r" x="150" y="324">FR-01.01, FR-01.04</text>
+  <rect class="m" x="272" y="216" width="200" height="122" rx="10"/>
+  <text class="n" x="372" y="240">survey-round</text><text class="t" x="372" y="258">[Component] /survey-rounds</text>
+  <text class="j" x="372" y="280">กลุ่มผู้ตอบ โหมดตอบ</text><text class="j" x="372" y="298">เปิด/ปิดรอบ ตรึงรุ่น ลิงก์</text>
+  <text class="r" x="372" y="324">FR-01.02–03, 05–08</text>
+  <rect class="m" x="494" y="216" width="200" height="122" rx="10"/>
+  <text class="n" x="594" y="240">response</text><text class="t" x="594" y="258">[Component] /responses</text>
+  <text class="j" x="594" y="280">รับคำตอบผ่านลิงก์</text><text class="j" x="594" y="298">ตรวจคำถามบังคับ</text>
+  <text class="r" x="594" y="324">FR-02.01–FR-02.06</text>
+  <rect class="m" x="716" y="216" width="200" height="122" rx="10"/>
+  <text class="n" x="816" y="240">analytics</text><text class="t" x="816" y="258">[Component] /analytics</text>
+  <text class="j" x="816" y="280">สรุปผล n Missing</text><text class="j" x="816" y="298">Dashboard เทียบรอบ</text>
+  <text class="r" x="816" y="324">FR-03.01–FR-03.06</text>
+  <rect class="m" x="938" y="216" width="200" height="122" rx="10"/>
+  <text class="n" x="1038" y="240">integration</text><text class="t" x="1038" y="258">[Component] /integrations</text>
+  <text class="j" x="1038" y="280">Survey/Issue Pack</text><text class="j" x="1038" y="298">outbox IF06 · รับ IF09</text>
+  <text class="r" x="1038" y="324">FR-05.01–FR-05.05</text>
+  <!-- row 2 -->
+  <rect class="m" x="50" y="400" width="200" height="122" rx="10"/>
+  <text class="n" x="150" y="424">auth</text><text class="t" x="150" y="442">[Component] /auth</text>
+  <text class="j" x="150" y="464">เข้าสู่ระบบ JWT</text><text class="j" x="150" y="482">HttpOnly cookie CSRF</text>
+  <text class="r" x="150" y="508">NFR-02, DR-01, DR-06</text>
+  <rect class="m" x="272" y="400" width="200" height="122" rx="10"/>
+  <text class="n" x="372" y="424">audit-log</text><text class="t" x="372" y="442">[Component] /audit-logs</text>
+  <text class="j" x="372" y="464">บันทึกผู้ทำและเวลา</text><text class="j" x="372" y="482">เขียนเพิ่มอย่างเดียว</text>
+  <text class="r" x="372" y="508">NFR-04</text>
+  <rect class="m" x="494" y="400" width="200" height="122" rx="10"/>
+  <text class="n" x="594" y="424">import-export</text><text class="t" x="594" y="442">[Component] /import-export</text>
+  <text class="j" x="594" y="464">นำเข้า CSV/XLSX</text><text class="j" x="594" y="482">รายงาน PDF/XLSX</text>
+  <text class="r" x="594" y="508">FR-03.07–09, FR-05.06–09</text>
+  <rect class="m" x="716" y="400" width="200" height="122" rx="10"/>
+  <text class="n" x="816" y="424">issue</text><text class="t" x="816" y="442">[Component] /issues</text>
+  <text class="j" x="816" y="464">จัดหมวด PLO/CLO</text><text class="j" x="816" y="482">คัด Issue QA รับรอง</text>
+  <text class="r" x="816" y="508">FR-04.01–FR-04.05</text>
+  <!-- core -->
+  <rect class="b" x="50" y="556" width="610" height="56" rx="8"/>
+  <text class="n" x="355" y="579" style="font-size:15px">core (config/ · lib/prisma · shared/)</text>
+  <text class="j" x="355" y="600">Prisma client · transaction · AppError · ค่าจาก env (NFR-03)</text>
+  <text class="l" x="712" y="572">ทุกโมดูลใช้ core · ลูกศร = เรียกใช้</text>
+  <text class="l" x="712" y="591">โมดูลเรียกกันผ่าน service ไม่อ่านตารางของโมดูลอื่นตรง ๆ (ADR-06)</text>
+  <text class="l" x="712" y="610">survey-round, issue, integration, import-export เรียก audit-log</text>
+  <!-- module arrows -->
+  <path class="ln" d="M272 277H250" marker-end="url(#a)"/>
+  <path class="ln" d="M494 277H472" marker-end="url(#a)"/>
+  <path class="ln" d="M716 277H694" marker-end="url(#a)"/>
+  <path class="ln" d="M938 277H916" marker-end="url(#a)"/>
+  <path class="ln" d="M816 400V338" marker-end="url(#a)"/>
+  <path class="ln" d="M1038 338V461H916" marker-end="url(#a)"/>
+  <path class="ln" d="M574 400V338" marker-end="url(#a)"/>
+  <path class="ln" d="M614 400V372H762V338" marker-end="url(#a)"/>
+  <path class="ln" d="M534 400V372H130V338" marker-end="url(#a)"/>
+  <text class="l" x="700" y="366" text-anchor="middle" style="font-size:11.5px">ข้อมูลรายงาน</text>
+  <text class="l" x="300" y="366" text-anchor="middle" style="font-size:11.5px">ตรวจ question_id มาตรวัด รุ่น</text>
+  <text class="l" x="828" y="382" style="font-size:11.5px">หลักฐานผลสรุป</text>
+  <text class="l" x="948" y="478" style="font-size:11.5px">Issue ที่รับรองแล้ว</text>
+  <!-- outside: db, files, worker, P1 -->
+  <path class="ln" d="M300 612V700" marker-end="url(#a)"/>
+  <text class="l" x="308" y="668">SQL (Prisma)</text>
+  <rect class="c" x="160" y="700" width="280" height="70" rx="10"/>
+  <text class="n" x="300" y="728">p6-db</text><text class="t" x="300" y="750">[Container · PostgreSQL]</text>
+  <path class="ln" d="M684 522V700" marker-end="url(#a)"/>
+  <text class="l" x="692" y="680">อ่าน/เขียนไฟล์</text>
+  <rect class="c" x="560" y="700" width="280" height="70" rx="10"/>
+  <text class="n" x="700" y="728">p6-files</text><text class="t" x="700" y="750">[Container · private file volume]</text>
+  <rect class="cp" x="1186" y="216" width="140" height="122" rx="10"/>
+  <text class="n" x="1256" y="244">p6-worker</text><text class="t" x="1256" y="264">[Container]</text>
+  <text class="j" x="1256" y="288">รันส่วนส่ง outbox</text><text class="j" x="1256" y="306">ของ integration</text>
+  <text class="t" x="1256" y="326">ยังไม่สร้าง</text>
+  <path class="ld" d="M1186 260H1138" marker-end="url(#a)"/>
+  <rect class="x" x="1186" y="400" width="140" height="96" rx="10"/>
+  <text class="n" x="1256" y="428">P1</text><text class="t" x="1256" y="448">[ระบบภายนอก]</text>
+  <text class="j" x="1256" y="472">ส่ง ci_id กลับ</text>
+  <path class="ln" d="M1186 440H1090V338" marker-end="url(#a)"/>
+  <text class="l" x="1096" y="430" style="font-size:11.5px">IF09</text>
+</svg>
