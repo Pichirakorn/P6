@@ -1,0 +1,36 @@
+/* Settings (Figma 15). Panel frame: panel.css. */
+
+/* The header has no subtitle here, so the tabs need 2.5px more than its margin.
+   Padding, not margin: a margin would merge with the header's. */
+.settings {
+  padding-top: 2.5px;
+}
+
+.settings-note {
+  margin-top: 17.8px;
+  line-height: 26.4px;
+}
+
+.settings-panel .table-scroll {
+  margin-top: 13.8px;
+}
+
+.settings-panel:focus-visible {
+  outline: 2px solid var(--score-5);
+  outline-offset: 4px;
+}
+
+.reference-table,
+.roles-table,
+.activity-table {
+  min-width: 640px;
+}
+
+.reference-table th:nth-child(1) { width: 43.4%; }
+.reference-table th:nth-child(2) { width: 33.3%; }
+.reference-table th:nth-child(3) { width: 23.3%; }
+
+.roles-table th:nth-child(1) { width: 33.3%; }
+
+.activity-table th:nth-child(1) { width: 23.3%; }
+.activity-table th:nth-child(2) { width: 23.3%; }

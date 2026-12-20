@@ -1,0 +1,147 @@
+/* Issues: list (Figma 11), detail (12) and send to P1/P2 (13). Panel frame: panel.css. */
+
+/* 11 List */
+/* padding, not margin: a margin here would merge with the header's and do nothing */
+.issue-list {
+  padding-top: 1px;
+}
+
+.issue-list .table-scroll {
+  margin-top: 18px;
+}
+
+.issue-table-list {
+  min-width: 860px;
+}
+
+.issue-table-list th:nth-child(1) { width: 34.5%; }
+.issue-table-list th:nth-child(2) { width: 12.8%; }
+.issue-table-list th:nth-child(3) { width: 27.4%; }
+.issue-table-list th:nth-child(4) { width: 12.5%; }
+.issue-table-list th:nth-child(5) { width: 12.8%; }
+
+/* 12 Detail */
+.issue-form {
+  display: grid;
+  gap: 19px;
+}
+
+.issue-evidence {
+  margin-top: 19.5px;
+}
+
+.issue-evidence .section-title {
+  margin-bottom: 9.7px;
+}
+
+.issue-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 11.8px;
+  line-height: 26.4px;
+}
+
+.issue-score strong {
+  margin-left: 14px;
+  font-weight: 700;
+}
+
+.issue-score span:last-child {
+  margin-left: 8px;
+  color: var(--text-soft);
+}
+
+.issue-evidence .table-scroll {
+  margin-top: 11.8px;
+}
+
+.score-meter {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.score-meter i {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--score-5);
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--score-5) var(--fill), transparent var(--fill));
+}
+
+/* Read-only note from the main system, beside the form */
+.side-note {
+  padding: 14px 18px 14.5px;
+  border-radius: 14px;
+  background: var(--bg-tint);
+}
+
+.side-note h2 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.side-note p {
+  line-height: 26.4px;
+}
+
+.side-note strong {
+  font-weight: 700;
+}
+
+.side-note small {
+  display: block;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 23.1px;
+}
+
+/* 13 Send */
+.send-table,
+.history-table {
+  min-width: 720px;
+}
+
+.send-table td,
+.history-table td {
+  vertical-align: top;
+}
+
+.send-table th:nth-child(1) { width: 51.6%; }
+.send-table th:nth-child(2) { width: 9.6%; }
+.send-table th:nth-child(3) { width: 38.8%; }
+
+.send-check {
+  align-items: flex-start;
+  min-height: 32px;
+  width: auto;
+}
+
+.send-check .check-box {
+  margin-top: 3px;
+}
+
+.send-button {
+  margin-top: 18px;
+}
+
+.send-history {
+  margin-top: 35.5px;
+}
+
+.send-history .section-title:focus {
+  outline: none;
+}
+
+.history-table th:nth-child(1) { width: 41.5%; }
+.history-table th:nth-child(2) { width: 7.4%; }
+.history-table th:nth-child(3) { width: 11.4%; }
+.history-table th:nth-child(4) { width: 29.6%; }
+.history-table th:nth-child(5) { width: 10.1%; }
+
+.delivery-failed {
+  color: var(--text-error);
+  font-size: 14px;
+  line-height: 26.4px;
+}

@@ -1,0 +1,269 @@
+/* Motion for the whole app. Timings and easing follow the UI prototype (p6-ui/src/shell.html).
+   Only transform, opacity, colour and size move, and every animation uses fill-mode "backwards":
+   it starts from its first frame but leaves the element's own styles alone once it ends.
+   Loaded after the other stylesheets (app/layout.tsx). */
+
+:root {
+  --ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes popin {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+@keyframes dot {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+@keyframes tap {
+  40% {
+    transform: scale(0.92);
+  }
+}
+
+@keyframes bar-in {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes spin {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+}
+
+@keyframes grow-h {
+  from {
+    height: 0;
+  }
+}
+
+@keyframes grow-w {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* The wrapper adds no box of its own, so the page lays out as before */
+.page-enter {
+  display: contents;
+}
+
+/* Page change. app/(admin)/template.tsx wraps each admin page in .page-enter; a page that is
+   shown again after navigating away also starts over, because it comes back from display: none. */
+.page-enter > *,
+.login-card,
+.respond-card {
+  animation: rise 0.38s var(--ease) backwards;
+}
+
+/* Dashboard: the page stays put and its cards rise one after another, 40ms apart */
+.page-enter > .page:has(> .bento) {
+  animation: none;
+}
+
+.page:has(> .bento) > .page-header {
+  animation: rise 0.38s var(--ease) backwards;
+}
+
+.bento > .card,
+.bento-mid > .card {
+  animation: rise 0.5s var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+.bento > :nth-child(2) { --i: 1; }
+.bento > :nth-child(3) { --i: 2; }
+.bento-mid > :nth-child(1) { --i: 3; }
+.bento-mid > :nth-child(2) { --i: 4; }
+.bento > :nth-child(5) { --i: 5; }
+.bento > :nth-child(6) { --i: 6; }
+.bento > :nth-child(7) { --i: 7; }
+.bento > :nth-child(8) { --i: 8; }
+
+/* Table rows fade in 30ms apart; from the 8th row on they come together */
+tbody tr {
+  animation: fade 0.4s var(--ease) backwards;
+}
+
+tbody tr:nth-child(2) { animation-delay: 0.03s; }
+tbody tr:nth-child(3) { animation-delay: 0.06s; }
+tbody tr:nth-child(4) { animation-delay: 0.09s; }
+tbody tr:nth-child(5) { animation-delay: 0.12s; }
+tbody tr:nth-child(6) { animation-delay: 0.15s; }
+tbody tr:nth-child(7) { animation-delay: 0.18s; }
+tbody tr:nth-child(n + 8) { animation-delay: 0.21s; }
+
+/* Charts grow from zero, then glide when the round or the comparison changes.
+   Heights and widths come from inline styles, so the keyframes only give the start. */
+.bar-col {
+  animation: grow-h 0.7s var(--ease) 0.18s backwards;
+  transition: height 0.5s var(--ease);
+}
+
+.bar-col.bar-ghost { animation-delay: 0.12s; }
+.chart-group:nth-child(2) .bar-col:not(.bar-ghost) { animation-delay: 0.24s; }
+.chart-group:nth-child(3) .bar-col:not(.bar-ghost) { animation-delay: 0.3s; }
+.chart-group:nth-child(4) .bar-col:not(.bar-ghost) { animation-delay: 0.36s; }
+.chart-group:nth-child(n + 5) .bar-col:not(.bar-ghost) { animation-delay: 0.42s; }
+
+.meter-fill,
+.meter-sm-fill,
+.choice-fill {
+  animation: grow-w 0.8s var(--ease) 0.25s backwards;
+  transition: width 0.5s var(--ease);
+}
+
+.meter-mark {
+  transition: left 0.5s var(--ease);
+}
+
+/* The rate gauge is one picture, so it fades in as a whole */
+.gauge img {
+  animation: fade 0.3s var(--ease) 0.3s backwards;
+}
+
+.dots .dot {
+  animation: dot 0.4s var(--spring) 0.15s backwards;
+}
+
+/* Hover and press feedback on everything clickable */
+.btn,
+.icon-btn,
+.chip,
+.nav-item,
+.nav-sub-item,
+.choice-card,
+.respond-scale-option,
+.mode-switch button,
+.select select {
+  transition:
+    background-color 0.18s var(--ease),
+    border-color 0.18s var(--ease),
+    color 0.18s var(--ease),
+    box-shadow 0.2s var(--ease),
+    transform 0.18s var(--ease),
+    opacity 0.18s;
+}
+
+.btn:active:not(:disabled):not(.is-disabled),
+.icon-btn:active,
+.chip:active,
+.mode-switch button:active,
+.choice-card:active,
+.respond-scale-option:active {
+  transform: scale(0.96);
+}
+
+/* The bar beside the current menu item grows in when the page changes */
+.nav-item.active::before {
+  animation: bar-in 0.3s var(--ease) backwards;
+}
+
+/* A choice that has just been picked gives a small tap */
+.check input:checked + .check-box,
+.choice-card:has(input:checked),
+.respond-scale-option:has(input:checked) {
+  animation: tap 0.28s var(--ease) backwards;
+}
+
+.check-box {
+  transition:
+    background-color 0.18s var(--ease),
+    border-color 0.18s var(--ease);
+}
+
+.respond-progress-bar i {
+  transition: background-color 0.3s var(--ease);
+}
+
+/* Light/dark switch: the highlight slides between the two buttons instead of jumping */
+.mode-switch {
+  position: relative;
+}
+
+.mode-switch::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 35px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--bg-raised);
+  box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.14);
+  transition: translate 0.32s var(--ease);
+}
+
+.mode-switch:has(button:last-child[aria-pressed="true"])::before {
+  translate: 37px 0;
+}
+
+.mode-switch button {
+  position: relative;
+  z-index: 1;
+}
+
+.mode-switch button[aria-pressed="true"] {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* The moon icon turns in every time the theme changes (the icon is keyed on the theme) */
+.theme-btn .icon {
+  animation: spin 0.4s var(--ease) backwards;
+}
+
+/* The new theme is revealed by a circle (hooks/use-theme.ts), not the default cross-fade */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* Kept apart: a browser without ::picker() would drop the whole rule above */
+@media (prefers-reduced-motion: reduce) {
+  .select select::picker(select) {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

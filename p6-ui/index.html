@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ต้นแบบ UI ระบบ P6</title>
+<meta name="claude:search" content="Clickable Thai UI prototype of a university curriculum feedback system. Build questionnaires, open survey rounds, answer on a phone, read results, sort comments into issues and hand them to a main system. Card dashboard on a light grey canvas with an icon sidebar, search bar, hatched lime and orange bars, a response-rate gauge and send history. Sample data only, no backend. Survey admin, form builder, analytics dashboard mock-up.">
+<script>try{var t=localStorage.getItem('p6-theme');if(t==='light'||t==='dark')document.documentElement.dataset.mode=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE   work tool, clean and friendly, like a modern analytics app the team asked for
+   IDEA    a bento board of white cards on a grey canvas; every chart filled with hatched lime for good and orange for low
+   PICTURE mean score per question as hatched bars against the round being compared, the lowest in orange
+   COLOUR  grey canvas, white cards, near-black ink and buttons, score scale orange to yellow to lime
+   TYPE    Anuphan for everything, big figures in medium weight
+   LAYOUT  white icon sidebar, search and account bar on top, cards in a 12-column grid; phone stacks the cards and moves the menu into a drawer */
+:root{color-scheme:light dark;
+--canvas:light-dark(#f1f1ef,#0f110f);--card:light-dark(#ffffff,#1a1c1a);--paper:var(--card);
+--tint:light-dark(#f6f6f4,#222522);--tint2:light-dark(#ececea,#2c302c);--line:light-dark(#e8e8e5,#2f332f);--edge:light-dark(#9a9b95,#646a64);
+--ink:light-dark(#151515,#f0f2ee);--soft:light-dark(#686964,#a3a89f);
+--s1:#ef8a3c;--s2:#f6b46f;--s3:#e2e050;--s4:#b6da70;--s5:#8bc53f;
+--gtext:light-dark(#3b7410,#a9dc6c);--otext:light-dark(#b0490a,#fdba74);
+--act:light-dark(#151515,#b9e27a);--onact:light-dark(#ffffff,#111311);
+--focus:light-dark(#2563eb,#8fb3ff);--warn:light-dark(#b42318,#ff9b8a);--warnbg:light-dark(#fff3ec,#38201a);
+--hatch:repeating-linear-gradient(135deg,rgb(255 255 255/.36) 0 2px,transparent 2px 7px);
+--ff:"Anuphan","Leelawadee UI",Tahoma,sans-serif;--head:var(--ff);--body:var(--ff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}
+:root[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body,#app{height:100%}
+body{margin:0;transition:background-color .2s;background:var(--canvas);color:var(--ink);font:16px/1.65 var(--ff);overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+h1{font:600 clamp(23px,2.3vw,30px)/1.35 var(--ff);letter-spacing:-.01em;text-wrap:balance}
+h2{font:600 18px/1.45 var(--ff)}
+h3{font:600 16px/1.5 var(--ff)}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+main:focus{outline:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.soft{color:var(--soft)}
+.small{font-size:14px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wait{padding:40px 24px}
+.ic{flex:none}
+
+/* shell */
+.shell{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100%}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:20px 14px 14px;scrollbar-width:thin}
+.brand{display:flex;align-items:center;gap:11px;padding:0 6px 16px}
+.brand b{display:block;font:700 16px/1.3 var(--ff)}
+.brand small{display:block;font-size:13px;color:var(--soft)}
+.logo{flex:none;display:block}
+.nav{display:grid;gap:2px}
+.nav a{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;text-decoration:none;font-weight:500}
+.nav a .ic{color:var(--soft)}
+.nav a:hover{background:var(--tint)}
+.nav a[aria-current]{background:var(--tint);font-weight:600;box-shadow:0 1px 2px rgb(0 0 0/.05)}
+.nav a[aria-current] .ic{color:var(--ink)}
+.nav a[aria-current]:not(.sub)::before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--ink)}
+.nav a.sub{margin-left:21px;padding-left:20px;min-height:36px;border-radius:0 10px 10px 0;border-left:1px solid var(--line);font-size:14.5px;color:var(--soft);box-shadow:none}
+.nav a.sub[aria-current]{color:var(--ink);background:none}
+.cnt{margin-left:auto;min-width:22px;text-align:center;background:var(--ink);color:var(--card);font:600 12px/1 var(--ff);padding:5px 6px;border-radius:99px}
+.nav hr{border:0;border-top:1px solid var(--line);margin:10px 8px}
+.promo{margin-top:auto;background:var(--tint);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:6px}
+.promo b{font-size:15.5px}
+.pi{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center}
+.ptop{display:flex;align-items:center;gap:10px}
+.foot{display:flex;align-items:center;gap:8px}
+.foot .out{flex:1 1 auto;padding:0 8px;white-space:nowrap}
+.mode{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--tint);border:1px solid var(--line);flex:none}
+.mode button{width:35px;height:36px;display:grid;place-items:center;border:0;border-radius:9px;background:none;color:var(--soft);cursor:pointer}
+.mode button:hover{color:var(--ink)}
+.mode button[aria-pressed=true]{background:light-dark(#fff,#3b403b);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.14)}
+.out{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:12px;text-decoration:none;color:var(--soft)}
+.out:hover{background:var(--tint);color:var(--ink)}
+.scrim{display:none}
+.main{display:flex;flex-direction:column;min-width:0}
+.topbar{display:flex;align-items:center;gap:10px;padding:16px clamp(16px,2.2vw,28px) 0;position:relative;z-index:10}
+.search{position:relative;flex:1 1 auto;max-width:420px;display:flex;align-items:center}
+.search>.ic{position:absolute;left:14px;color:var(--soft);pointer-events:none}
+.search input{padding-left:42px!important;border-color:var(--line)!important;background:var(--card)}
+.pop{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 10px 30px rgb(0 0 0/.1);z-index:20;display:grid;gap:6px}
+.pop.right{left:auto;right:0;width:min(320px,calc(100vw - 32px))}
+.pop a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;text-decoration:none}
+.pop a:hover{background:var(--tint)}
+.pop a .small{flex:none;width:5.6em}
+.pop a b{margin-left:auto}
+.pop i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.bar-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.bell{position:relative}
+.ib{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
+.ib:hover{background:var(--tint)}
+.badge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--s1);color:#151515;font:700 12px/20px var(--ff)}
+.me{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px 0 5px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.av{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--tint2);flex:none}
+.me-t{display:grid;line-height:1.25}
+.me-t b{font-size:14px}
+.me-t .small{font-size:12.5px}
+.menu-btn{display:none}
+.page{padding:18px clamp(16px,2.2vw,28px) 48px;width:100%;max-width:1480px}
+.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+.panel{padding:clamp(18px,2.6vw,32px)}
+.pagehead{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
+.pagehead>div:first-child{flex:1 1 380px}
+.page>.pagehead{margin-bottom:16px}
+.back{display:inline-block;margin-bottom:6px;font-size:14.5px;color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:600 15px/1.4 var(--ff);cursor:pointer;text-decoration:none;text-align:center;color:var(--ink)}
+.btn:hover{background:var(--tint)}
+.btn.fill{background:var(--act);border-color:var(--act);color:var(--onact)}
+.btn.fill:hover{background:color-mix(in srgb,var(--act) 86%,var(--s5))}
+.btn.quiet{border-color:transparent;background:none;padding-inline:12px;text-decoration:underline;text-underline-offset:4px}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px;border-radius:10px;gap:6px}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.plus{font-size:19px;font-weight:700;line-height:1}
+.field{display:grid;gap:5px}
+.field>label,.lab{font:600 15px/1.5 var(--ff)}
+input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink)}
+input:disabled,select:disabled,textarea:disabled{background:var(--tint);color:var(--soft)}
+textarea{min-height:96px;resize:vertical}
+/* dropdowns: where the browser allows it (Chrome and Edge 135+), the list is drawn in the page so it matches the cards; other browsers keep their own list */
+@supports (appearance:base-select){
+select,::picker(select){appearance:base-select}
+select{display:flex;align-items:center;gap:10px;cursor:pointer;text-align:start;white-space:nowrap}
+select:hover:not(:disabled){border-color:var(--ink)}
+select:open{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--s5) 28%,transparent)}
+select:disabled{cursor:not-allowed;opacity:1}
+select::picker-icon{content:"";flex:none;width:16px;height:16px;margin-left:auto;background:var(--soft);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;transition:rotate .22s var(--ease),background-color .18s}
+select:hover:not(:disabled)::picker-icon,select:open::picker-icon{background:var(--ink)}
+select:open::picker-icon{rotate:180deg}
+::picker(select){margin-block:6px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 16px 40px -10px rgb(0 0 0/.25),0 2px 6px rgb(0 0 0/.06);min-width:anchor-size(width);max-height:min(360px,60vh);overflow-y:auto;scrollbar-width:thin;
+  opacity:0;translate:0 -6px;transition:opacity .16s var(--ease),translate .22s var(--ease),overlay .22s allow-discrete,display .22s allow-discrete}
+select:open::picker(select){opacity:1;translate:0 0}
+@starting-style{select:open::picker(select){opacity:0;translate:0 -6px}}
+option{display:flex;align-items:center;gap:12px;min-height:42px;padding:8px 12px;border-radius:10px;font:400 15.5px/1.45 var(--ff);color:var(--ink);cursor:pointer;white-space:normal;transition:background-color .14s var(--ease)}
+option:hover{background:var(--tint)}
+option:focus-visible{outline:0;background:var(--tint);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ink) 55%,transparent)}
+option:checked:focus-visible{background:color-mix(in srgb,var(--s5) 18%,transparent)}
+option:checked{font-weight:600;background:color-mix(in srgb,var(--s5) 18%,transparent)}
+option:checked:hover{background:color-mix(in srgb,var(--s5) 26%,transparent)}
+option::checkmark{content:"";order:1;flex:none;margin-left:auto;width:18px;height:18px;background:var(--gtext);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.2 4L19 7'/%3E%3C/svg%3E") center/contain no-repeat}
+option:not(:checked)::checkmark{visibility:hidden}
+optgroup{font:600 13px/1.4 var(--ff);color:var(--soft);padding:2px 0}
+optgroup+optgroup,option+optgroup{margin-top:4px;padding-top:6px;border-top:1px solid var(--line)}
+optgroup option{margin-top:2px}}
+input[type=checkbox]{appearance:none;width:21px;height:21px;flex:none;border:1.5px solid var(--edge);border-radius:6px;margin:3px 0 0;cursor:pointer;background:var(--card)}
+input[type=checkbox]:checked{border-color:var(--s5);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 6.5' fill='none' stroke='%23151515' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,var(--s5)}
+input[type=checkbox]:disabled{opacity:.55;cursor:not-allowed}
+.check{display:flex;gap:10px;align-items:flex-start;min-height:32px;cursor:pointer}
+.err{color:var(--warn);font-size:14px}
+.note{background:var(--tint);border-radius:14px;padding:14px 18px}
+.note.warn{background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px;align-items:start}
+.stackv{display:grid;gap:20px}
+section+section,figure+section{margin-top:36px}
+section>h2{margin-bottom:10px}
+.pill{width:auto!important;min-height:38px!important;padding:6px 12px!important;border-radius:10px!important;border-color:var(--line)!important;font-size:14px;max-width:100%}
+
+/* tables */
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font:500 14px/1.5 var(--ff);color:var(--soft);padding:8px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:bottom}
+td{padding:13px 14px 13px 0;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.kv td:first-child{white-space:nowrap;width:1%;padding-right:28px;color:var(--soft)}
+.st{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.st i{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--s5);background:linear-gradient(90deg,var(--s5) var(--f),transparent var(--f));flex:none}
+
+/* respondent bubbles: one dot per person, coloured by the score they gave */
+.sheet{border:1px solid var(--line);border-radius:14px;border-collapse:separate;border-spacing:0;overflow:hidden}
+.sheet th{padding:10px 8px;text-align:center;background:var(--tint);border-bottom:1px solid var(--line);color:var(--ink);font-weight:600}
+.sheet th:first-child,.sheet td:first-child{text-align:left;padding-left:18px;width:31%}
+.sheet td{padding:12px 8px;text-align:center;border-bottom:1px solid var(--line);vertical-align:middle}
+.sheet tr:last-child td{border-bottom:0}
+.sheet td.low{font-weight:700;color:var(--otext)}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:88px;margin:0 auto 2px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--dc,var(--s5))}
+.dots.miss i{background:transparent;border:1.5px dashed var(--soft)}
+.dots.none{height:12px;width:12px;border-radius:50%;border:1px solid var(--line)}
+.sheet .mean{font:600 22px/1.3 var(--ff);display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;font-size:14px;color:var(--soft)}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{width:12px;height:12px;border-radius:50%;background:linear-gradient(90deg,var(--s1),var(--s3),var(--s5))}
+.legend i.m{background:none;border:1.5px dashed var(--soft)}
+.facts{display:flex;flex-wrap:wrap;gap:14px 44px;margin-bottom:22px}
+.facts dt{font-size:14px;color:var(--soft)}
+.facts dd{font:600 21px/1.4 var(--ff)}
+.five{display:inline-flex;gap:4px}
+.five i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--s5);background:linear-gradient(90deg,var(--s5) var(--f),transparent var(--f))}
+.rows>li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 18px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.4em;gap:14px;align-items:center;padding:7px 0}
+.bar div{height:16px;border-radius:6px;background:var(--tint2)}
+.bar div i{display:block;height:100%;border-radius:6px;background:var(--hatch),var(--s5)}
+
+/* dashboard cards */
+.bento{display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-areas:"a a a a a a b b b c c c" "d d d d e e e e e h h h" "f f f g g g t t t h h h"}
+.card{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.bento>.card{margin-top:0}
+.ga{grid-area:a}.gb{grid-area:b}.gc{grid-area:c}.gd{grid-area:d}.ge{grid-area:e}.gf{grid-area:f}.gg{grid-area:g}.gt{grid-area:t}.gh{grid-area:h}
+.chead{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-start;justify-content:space-between}
+.chead>div:first-child{flex:1 1 auto}
+.chead h2{font-size:17px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.big{font:500 clamp(28px,2.4vw,34px)/1.15 var(--ff);letter-spacing:-.01em}
+.big small{font-size:16px;color:var(--soft);font-weight:400;letter-spacing:0}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--soft)}
+.key li{display:flex;align-items:center;gap:7px}
+.key i{width:12px;height:12px;border-radius:3px;background:var(--hatch),var(--c)}
+.key i.g{background:var(--tint2);border:1px solid var(--edge)}
+.chart{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:8px;margin-top:6px}
+.yax{position:relative;height:220px;font-size:12.5px;color:var(--soft)}
+.yax span{position:absolute;right:0;bottom:calc(var(--v)*20%);transform:translateY(50%);line-height:1}
+.plot{position:relative;height:220px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;border-bottom:1px solid var(--edge);background:repeating-linear-gradient(to top,transparent 0 calc(20% - 1px),var(--line) calc(20% - 1px) 20%)}
+.plot li{position:relative;height:100%;outline-offset:4px;border-radius:10px}
+.cols{height:100%;display:flex;align-items:flex-end;justify-content:center;gap:6px}
+.cols i{display:block;width:min(40px,38%);border-radius:9px 9px 0 0}
+.cols .ghost{background:var(--tint2)}
+.cols .val{position:relative;background:var(--hatch),var(--s5)}
+.is-low .val{background:var(--hatch),var(--s1)}
+.val b{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font:600 14px/1 var(--ff)}
+.tip{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:220px;z-index:3;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgb(0 0 0/.12);padding:10px 12px;font-size:13.5px;line-height:1.5;flex-direction:column;gap:2px}
+.plot li:first-child .tip{left:0;transform:none}
+.plot li:last-child:not(:first-child) .tip{left:auto;right:0;transform:none}
+.xax{grid-column:2;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;padding-top:8px;font-size:13px;line-height:1.4;text-align:center}
+.xax b{display:block;font-weight:600}
+.xax span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--soft)}
+.kpis{display:grid;gap:0;height:100%}
+.kpis li{padding:14px 0;border-bottom:1px solid var(--line);display:grid;gap:2px;align-content:center}
+.kpis li:first-child{padding-top:0}
+.kpis li:last-child{border-bottom:0;padding-bottom:0}
+.kpi{font:500 clamp(26px,2.2vw,32px)/1.2 var(--ff);letter-spacing:-.01em}
+.delta{display:flex;align-items:center;gap:4px}
+.delta.up{color:var(--gtext)}
+.delta.down{color:var(--otext)}
+.live{border-radius:16px;padding:16px 18px;background:var(--hatch),var(--s5);color:#151515;display:grid;gap:2px;box-shadow:inset 0 0 0 1px rgb(0 0 0/.06)}
+.live b{font-size:17px;line-height:1.4}
+.live-n{font:600 30px/1.2 var(--ff);margin-top:6px}
+.live-n small{font-size:15px;font-weight:500}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.quick a,.quick button{display:grid;justify-items:center;gap:6px;text-align:center;font-size:13px;line-height:1.35;text-decoration:none;background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
+.quick span{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;background:var(--card)}
+.quick a:hover span,.quick button:hover span{background:var(--tint)}
+.mini{font-size:14.5px;font-weight:600}
+.people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:12.5px;line-height:1.35}
+.people li{display:grid;justify-items:center;gap:3px}
+.people .av{width:42px;height:42px;border-radius:12px;background:var(--hatch),var(--c);color:#151515;font:700 17px/1 var(--ff)}
+.meter{position:relative;height:26px;border-radius:8px;background:var(--tint2)}
+.meter i{display:block;height:100%;border-radius:8px;background:var(--hatch),var(--s5)}
+.meter b{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);border-radius:2px}
+.meter.sm{height:12px;border-radius:5px}
+.meter.sm i{border-radius:5px}
+.mlab{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.ge{flex-direction:row;align-items:stretch;justify-content:space-between}
+.ge>div:first-child{flex:1 1 auto;display:grid;gap:8px;align-content:start}
+.todo li a{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.todo li:last-child a{border-bottom:0}
+.todo a:hover span{text-decoration:underline}
+.todo i{width:12px;height:12px;border-radius:3px;background:var(--hatch),var(--c);flex:none}
+.todo b{margin-left:auto;font-weight:600}
+.blocks{display:flex;align-items:flex-end;gap:5px;flex:none}
+.blocks span{display:flex;flex-direction:column-reverse;gap:5px}
+.blocks i{width:26px;height:26px;border-radius:6px;background:var(--hatch),var(--c)}
+.segs{display:flex;gap:4px;height:26px}
+.segs i{border-radius:6px;background:var(--hatch),var(--c);min-width:8px}
+.legend2{display:grid;gap:2px;font-size:14.5px}
+.legend2 li{display:grid;grid-template-columns:12px minmax(0,1fr) auto 3.2em;gap:10px;align-items:center;padding:3px 0}
+.legend2 i{width:12px;height:12px;border-radius:3px;background:var(--hatch),var(--c)}
+.legend2 .soft{text-align:right}
+.gwrap{position:relative;max-width:260px;width:100%;margin:4px auto 0}
+.gauge{display:block;width:100%;height:auto}
+.gval{position:absolute;left:0;right:0;bottom:0;display:grid;justify-items:center;line-height:1.25}
+.gval .num{font:500 27px/1.1 var(--ff)}
+.gval small{font-size:13px}
+.track li,.hist li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.track li:last-child,.hist li:last-child{border-bottom:0}
+.track li>div{display:grid;gap:5px}
+.tile{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--tint2);font:700 13px/1 var(--ff)}
+.tile.dark{background:var(--ink);color:var(--card)}
+.tt{font-size:14.5px;line-height:1.45;font-weight:500}
+.tt a{text-decoration:none}
+.tt a:hover{text-decoration:underline}
+.st2{font-weight:600;text-align:right}
+.st2.ok{color:var(--gtext)}
+.st2.bad{color:var(--otext)}
+
+/* survey builder */
+.builder{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:36px;align-items:start}
+.q{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px}
+.qhead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;background:var(--tint);padding:6px 8px 6px 16px;border-bottom:1px solid var(--line)}
+.qhead b{font:600 16px/1.5 var(--ff);margin-right:auto}
+.tool{min-height:40px;padding:4px 10px;border:0;background:none;border-radius:10px;font:500 14px/1.4 var(--ff);cursor:pointer;color:var(--ink)}
+.tool:hover:not(:disabled){background:var(--tint2)}
+.tool:disabled{opacity:.35}
+.qbody{padding:16px;display:grid;gap:14px}
+.opt{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:8px}
+.opt .num{text-align:center;border-radius:9px;line-height:30px;font-weight:600;color:#151515;background:var(--hatch),var(--s5)}
+.phone{position:sticky;top:24px;border:1px solid var(--line);border-radius:28px;overflow:hidden;background:var(--card);box-shadow:0 1px 2px rgb(0 0 0/.05)}
+.phone>p{padding:10px 20px;background:var(--tint);border-bottom:1px solid var(--line);font:600 14px/1.5 var(--ff)}
+.phone>div{max-height:calc(100vh - 130px);overflow-y:auto;padding:20px}
+.phone h2{margin-bottom:6px}
+
+/* respondent */
+.resp{min-height:100%;background:var(--canvas);padding:20px 12px}
+.respin{max-width:680px;margin:0 auto;min-height:calc(100vh - 40px);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px clamp(18px,5vw,44px) 48px}
+.rbrand .ib,.lhead .ib{margin-left:auto}
+.lhead{display:flex;align-items:center}
+.rbrand{display:flex;align-items:center;gap:10px;font-weight:600;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.prog{position:sticky;top:0;z-index:2;background:var(--card);padding:12px 0;margin-bottom:8px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.prog i{width:18px;height:8px;border-radius:4px;background:var(--tint2)}
+.prog i.on{background:var(--s5)}
+.must{white-space:nowrap}
+fieldset{border:0;margin:0;padding:0 0 22px;border-bottom:1px solid var(--line)}
+legend{font:600 18px/1.55 var(--ff);padding:22px 0 0;margin-bottom:12px}
+.scale{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:8px}
+.scale label,.pick label{cursor:pointer}
+.scale input,.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.scale span{display:grid;place-items:center;height:48px;border:1px solid var(--edge);border-radius:12px;font:600 18px/1 var(--ff);transition:background .12s}
+.scale label:hover span{background:var(--tint)}
+input:checked+span,.scale label:hover input:checked+span{background:var(--act);border-color:var(--act);color:var(--onact)}
+input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.ends{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--soft);margin-top:7px}
+.pick{display:grid;gap:8px}
+.pick span{display:block;padding:11px 16px;border:1px solid var(--edge);border-radius:12px}
+.pick label:hover span{background:var(--tint)}
+.pick label:hover input:checked+span{background:var(--act)}
+
+/* pieces */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{min-height:40px;padding:4px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);font:500 15px/1.4 var(--ff);cursor:pointer;color:var(--ink)}
+.chip:hover{background:var(--tint)}
+.chip[aria-pressed=true],.chip[aria-selected=true]{background:var(--act);border-color:var(--act);color:var(--onact)}
+.comment{display:grid;grid-template-columns:auto minmax(0,1fr) 250px;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+.a4{border:1px solid var(--line);border-radius:6px;padding:clamp(20px,4vw,48px);max-width:800px;background:var(--card);box-shadow:0 2px 0 var(--tint2),0 4px 0 var(--line)}
+.bulk{position:sticky;bottom:12px;margin-top:16px;background:var(--ink);color:var(--card);border-radius:16px;padding:12px 14px 12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.bulk .btn.quiet{color:var(--card)}
+.bulk .btn.fill{background:var(--s5);border-color:var(--s5);color:#151515}
+.steps li{display:flex;gap:10px;padding:5px 0}
+.steps i{width:18px;height:18px;border-radius:6px;border:1.5px solid var(--edge);flex:none;margin-top:4px}
+.steps li.on i{background:var(--hatch),var(--s5);border-color:var(--s5)}
+.demo{display:inline-block;font:700 12px/1 var(--ff);padding:5px 8px;border-radius:6px;background:var(--ink);color:var(--card);justify-self:start}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:26px;width:min(460px,calc(100vw - 32px));box-shadow:0 20px 60px rgb(0 0 0/.25)}
+dialog::backdrop{background:rgb(15 17 15/.45)}
+dialog p{margin:10px 0 22px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--card);padding:12px 20px;border-radius:12px;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 10px 30px -8px rgb(0 0 0/.35)}
+.login{min-height:100%;display:grid;place-items:center;background:var(--canvas);padding:24px 16px}
+.login form{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:34px clamp(22px,5vw,40px);width:min(430px,100%);display:grid;gap:18px}
+
+@media(max-width:1280px){
+.bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"a a" "b c" "d e" "f g" "t h"}}
+@media(max-width:1180px){.builder{grid-template-columns:minmax(0,1fr)}.phone{display:none}.phone.show{display:block;position:static;max-width:400px;margin-inline:auto;width:100%}}
+@media(min-width:1181px){.narrow{display:none}}
+@media(max-width:900px){
+.shell{display:block}
+.side{display:none}
+.side.open{display:flex;position:fixed;top:0;left:0;bottom:0;width:min(300px,86vw);height:auto;z-index:31;box-shadow:0 0 40px rgb(0 0 0/.2)}
+.scrim{display:block;position:fixed;inset:0;z-index:30;border:0;background:rgb(15 17 15/.4);cursor:pointer}
+.menu-btn{display:grid}
+.me-t{display:none}
+.me{padding-right:5px}
+.wl{display:none}
+.btn.wide{width:44px;padding:0}
+.split{grid-template-columns:minmax(0,1fr)}
+.comment{grid-template-columns:auto minmax(0,1fr)}.comment>:last-child{grid-column:2}}
+@media(max-width:700px){
+.bento{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "b" "c" "e" "d" "g" "f" "t" "h"}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(9em,1fr));column-gap:16px}
+.kpis li,.kpis li:first-child,.kpis li:last-child{padding:10px 0;border-bottom:1px solid var(--line)}
+.xax span{display:none}
+.ge{flex-direction:column}
+.blocks{display:none}}
+@media(max-width:640px){
+.hide-s,.me{display:none}
+.topbar{gap:8px}
+.grid2{grid-template-columns:minmax(0,1fr)}
+.tbl thead{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden}
+.tbl,.tbl tbody,.tbl tr,.tbl td{display:block}
+.tbl tr{padding:12px 0;border-bottom:1px solid var(--line)}
+.tbl tr:last-child{border-bottom:0}
+.tbl td{border:0;padding:3px 0;display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:10px}
+.tbl td::before{content:attr(data-l);color:var(--soft);font-size:14px}
+.tbl td:first-child{display:block;font-size:17px;font-weight:500}.tbl td:first-child::before{content:none}
+.tbl td:empty{display:none}
+.sheet,.sheet thead,.sheet tbody{display:block}
+.sheet tr{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr))}
+.sheet td,.sheet th{border:0;padding:6px 3px}
+.sheet tbody tr{border-bottom:1px solid var(--line);padding:8px}
+.sheet thead tr{padding:0 8px;background:var(--tint)}
+.sheet th:first-child,.sheet th:last-child{display:none}
+.sheet td:first-child{width:auto;padding:4px 6px;grid-column:1/-3;grid-row:1}
+.sheet td:last-child{grid-column:-3/-1;grid-row:1;text-align:right;padding-right:8px}
+.dots i,.legend i{width:10px;height:10px}
+.bar{grid-template-columns:minmax(0,1fr) 3.4em}.bar div{grid-column:1/-1;grid-row:2}
+.rows>li{grid-template-columns:minmax(0,1fr) auto}.rows>li>.five{grid-column:1/-1;grid-row:2}
+.acts .btn:not(.quiet):not(.sm){flex:1 1 auto}
+.card{padding:18px}
+.panel{border-radius:16px}}
+/* motion: short, soft and only on transform, opacity and colour so it stays smooth on slow laptops and phones */
+:root{--ease:cubic-bezier(.2,.75,.25,1);--spring:cubic-bezier(.34,1.4,.5,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes popin{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+@keyframes dot{from{opacity:0;transform:scale(.2)}}
+@keyframes tap{40%{transform:scale(.92)}}
+@keyframes bar-in{from{transform:scaleY(0)}}
+@keyframes spin{from{opacity:0;transform:rotate(-90deg) scale(.6)}}
+@keyframes drawer{from{transform:translateX(-100%)}}
+@keyframes grow-h{from{height:0}}
+@keyframes grow-w{from{width:0}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}}
+
+/* page change: the new page rises in, dashboard cards follow one after another */
+.page>*,.respin>.enter,.login form{animation:rise .38s var(--ease) backwards}
+.page>.bento{animation:none}
+.bento>.card{animation:rise .5s var(--ease) backwards}
+.bento>.card:nth-child(2){animation-delay:.04s}.bento>.card:nth-child(3){animation-delay:.08s}.bento>.card:nth-child(4){animation-delay:.12s}.bento>.card:nth-child(5){animation-delay:.16s}.bento>.card:nth-child(6){animation-delay:.2s}.bento>.card:nth-child(7){animation-delay:.24s}.bento>.card:nth-child(8){animation-delay:.28s}.bento>.card:nth-child(9){animation-delay:.32s}
+tbody tr{animation:fade .4s var(--ease) backwards}
+tbody tr:nth-child(2){animation-delay:.03s}tbody tr:nth-child(3){animation-delay:.06s}tbody tr:nth-child(4){animation-delay:.09s}tbody tr:nth-child(5){animation-delay:.12s}tbody tr:nth-child(6){animation-delay:.15s}tbody tr:nth-child(7){animation-delay:.18s}tbody tr:nth-child(n+8){animation-delay:.21s}
+.q,.opt,.comment,.err,.bulk,.note{animation:rise .3s var(--ease) backwards}
+
+/* charts grow from zero, and glide when the round or comparison changes */
+.cols i{animation:grow-h .7s var(--ease) .18s backwards;transition:height .5s var(--ease)}
+.cols .ghost{animation-delay:.12s}
+.plot li:nth-child(2) i{animation-delay:.24s}.plot li:nth-child(3) i{animation-delay:.3s}.plot li:nth-child(4) i{animation-delay:.36s}.plot li:nth-child(n+5) i{animation-delay:.42s}
+.meter i,.bar div i{animation:grow-w .8s var(--ease) .25s backwards;transition:width .5s var(--ease)}
+.meter b{transition:left .5s var(--ease)}
+.segs{animation:wipe .8s var(--ease) .25s backwards}
+.segs i{transition:flex-grow .5s var(--ease)}
+.gauge g{animation:fade .3s var(--ease) backwards;animation-delay:calc(.3s + var(--i)*35ms)}
+.gauge path{transition:fill .35s var(--ease)}
+.blocks i,.people .av{animation:dot .4s var(--spring) .3s backwards}
+.dots i{animation:dot .4s var(--spring) .15s backwards}
+.tip{display:flex;opacity:0;visibility:hidden;translate:0 4px;transition:opacity .16s var(--ease),translate .16s var(--ease),visibility .16s}
+.plot li:hover .tip,.plot li:focus .tip{opacity:1;visibility:visible;translate:0 0}
+.plot li .val{transition:height .5s var(--ease),filter .16s}
+.plot li:hover .val{filter:brightness(1.06)}
+
+/* hover and press feedback on everything clickable */
+.btn,.chip,.ib,.tool,.nav a,.out,.pop a,.quick span,.mode button,.scale span,.pick span,.todo a,input,select,textarea,.cnt,.badge{transition:background-color .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),box-shadow .2s var(--ease),transform .18s var(--ease),opacity .18s}
+.btn:active:not(:disabled),.chip:active,.ib:active,.tool:active:not(:disabled),.mode button:active,.scale label:active span,.pick label:active span{transform:scale(.96)}
+.btn.fill:hover:not(:disabled){box-shadow:0 6px 16px -6px color-mix(in srgb,var(--act) 70%,transparent)}
+.quick a:hover span,.quick button:hover span{transform:translateY(-2px);box-shadow:0 4px 10px -4px rgb(0 0 0/.18)}
+.nav a:not([aria-current]):hover .ic{color:var(--ink)}
+.nav a .ic{transition:color .18s var(--ease),transform .2s var(--ease)}
+.nav a:hover .ic{transform:translateX(1px)}
+.nav a[aria-current]:not(.sub)::before{animation:bar-in .3s var(--ease)}
+input[type=checkbox]:checked,input:checked+span{animation:tap .28s var(--ease)}
+.prog i{transition:background-color .3s var(--ease),transform .3s var(--spring)}
+.prog i.on{transform:scaleY(1.25)}
+
+/* popovers, dialog, toast and the phone menu slide in instead of appearing */
+.pop{transform-origin:top center;animation:popin .18s var(--ease)}
+.pop.right{transform-origin:top right}
+dialog{opacity:0;scale:.97;translate:0 8px;transition:opacity .22s var(--ease),scale .22s var(--ease),translate .22s var(--ease),overlay .22s allow-discrete,display .22s allow-discrete}
+dialog[open]{opacity:1;scale:1;translate:0 0}
+@starting-style{dialog[open]{opacity:0;scale:.97;translate:0 8px}}
+dialog::backdrop{background:rgb(15 17 15/0);transition:background-color .22s,overlay .22s allow-discrete,display .22s allow-discrete}
+dialog[open]::backdrop{background:rgb(15 17 15/.45)}
+@starting-style{dialog[open]::backdrop{background:rgb(15 17 15/0)}}
+.toast{display:block;opacity:0;visibility:hidden;translate:0 14px;transition:opacity .25s var(--ease),translate .3s var(--ease),visibility .3s;pointer-events:none}
+.toast.on{opacity:1;visibility:visible;translate:0 0}
+@media(max-width:900px){.side.open{animation:drawer .3s var(--ease)}.scrim{animation:fade .25s var(--ease)}}
+
+/* light/dark: the switch thumb slides, the icon turns, and the page reveals the new theme in a circle from the button */
+.mode{position:relative}
+.mode::before{content:"";position:absolute;top:3px;left:3px;width:35px;height:36px;border-radius:9px;background:light-dark(#fff,#3b403b);box-shadow:0 1px 3px rgb(0 0 0/.14);transition:translate .32s var(--ease)}
+.mode[data-on=dark]::before{translate:37px 0}
+.mode button{position:relative;z-index:1}
+.mode button[aria-pressed=true]{background:none;box-shadow:none}
+.tm .ic{animation:spin .4s var(--ease)}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app"><p class="wait">กำลังเปิดต้นแบบ UI ระบบ P6</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.4/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+// ---------- ข้อมูลจำลองและตัวช่วยคำนวณ (แทน API) ----------
+const { useState, useEffect, useRef, createContext, useContext } = React;
+
+const MIN_GROUP = 5; // กลุ่มที่ตอบน้อยกว่านี้จะไม่แสดงผล (รอหลักสูตรรับรอง)
+const ROLES = { all: 'ทุกเมนู (สำหรับรีวิว)', admin: 'ผู้ดูแลแบบสำรวจ', analyst: 'ผู้วิเคราะห์หลักสูตร', qa: 'ผู้รับผิดชอบ QA', exec: 'ผู้บริหาร' };
+const MENU = [
+  ['dashboard', 'ภาพรวม', ['admin', 'analyst', 'qa', 'exec']],
+  ['surveys', 'แบบสำรวจ', ['admin']],
+  ['rounds', 'รอบสำรวจ', ['admin']],
+  ['import', 'นำเข้าข้อมูล', ['admin', 'analyst']],
+  ['results', 'ผลสำรวจ', ['analyst', 'qa']],
+  ['issues', 'ประเด็น', ['analyst', 'qa']],
+  ['reports', 'รายงาน', ['analyst', 'qa', 'exec']],
+  ['config', 'ตั้งค่า', ['admin']],
+];
+const PARENT = { survey: 'surveys', surveyedit: 'surveys', surveynew: 'surveys', round: 'rounds', roundnew: 'rounds', comments: 'results', issue: 'issues', send: 'issues' };
+const GROUPS = ['นักศึกษา', 'ศิษย์เก่า', 'ผู้ใช้บัณฑิต', 'สถานประกอบการ'];
+const CATS = [
+  ['PLO (ผลลัพธ์ระดับหลักสูตร)', ['PLO1 วิเคราะห์และออกแบบซอฟต์แวร์', 'PLO2 พัฒนาและทดสอบซอฟต์แวร์', 'PLO3 ทำงานเป็นทีมและสื่อสาร']],
+  ['CLO (ผลลัพธ์ระดับรายวิชา)', ['CLO2 เขียนกรณีทดสอบได้', 'CLO4 ส่งมอบงานแบบต่อเนื่องได้']],
+  ['บริการสนับสนุน', ['ห้องปฏิบัติการ', 'อาจารย์ที่ปรึกษา']],
+];
+const SCALE5 = ['น้อยที่สุด', 'น้อย', 'ปานกลาง', 'มาก', 'มากที่สุด'];
+const TYPES = { rating: 'ให้คะแนน', choice: 'ตัวเลือก', text: 'ข้อความ' };
+const S_SURVEY = { draft: ['ร่าง', 0], ok: ['ยืนยันแล้ว', 50], used: ['ใช้งานแล้ว (ล็อก)', 100] };
+const S_ROUND = { draft: ['ร่าง', 0], open: ['เปิดรับคำตอบ', 50], closed: ['ปิดแล้ว', 100] };
+const S_ISSUE = { draft: ['ร่าง', 0], approved: ['รับรองแล้ว', 35], sent: ['ส่งแล้ว', 70], ci: ['มีรหัส CI', 100] };
+
+const iso = off => { const d = new Date(); d.setDate(d.getDate() + off); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
+const day = s => { if (!s) return 'ยังไม่กำหนด'; const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ /g, '\u00a0'); };
+const now = () => new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+const uid = p => p + Math.random().toString(36).slice(2, 8);
+
+const rate = (id, text, req = true) => ({ id, type: 'rating', text, req, opts: [...SCALE5] });
+const Q = [
+  rate('q1', 'เนื้อหาหลักสูตรตรงกับทักษะที่ใช้ทำงาน'),
+  rate('q2', 'ได้ฝึกเขียนและทดสอบซอฟต์แวร์เพียงพอ', false),
+  rate('q3', 'ได้ฝึกทำงานเป็นทีมและสื่อสาร'),
+  rate('q4', 'ห้องปฏิบัติการพร้อมใช้งาน', false),
+  { id: 'q5', type: 'choice', text: 'อยากให้เพิ่มเนื้อหาด้านใดมากที่สุด', req: true, opts: ['Cloud และ DevOps', 'การทดสอบซอฟต์แวร์', 'UX/UI', 'ข้อมูลและ AI'] },
+  { id: 'q6', type: 'text', text: 'สิ่งที่หลักสูตรควรปรับปรุง', req: false, opts: [] },
+];
+const NOTICE = 'แบบสำรวจนี้ใช้เพื่อปรับปรุงหลักสูตรวิศวกรรมซอฟต์แวร์ ผลจะแสดงเป็นภาพรวมของกลุ่มเท่านั้น คุณหยุดตอบได้ทุกเมื่อก่อนกดส่ง';
+// counts: จำนวนคนต่อคะแนน/ตัวเลือก ช่องสุดท้ายคือไม่ตอบ
+const SEED = {
+  surveys: [
+    { id: 's1', fam: 'A', v: 2, title: 'ความพึงพอใจต่อหลักสูตร', desc: 'ถามความเห็นต่อเนื้อหา การฝึกปฏิบัติ และห้องปฏิบัติการ', status: 'ok', qs: Q },
+    { id: 's0', fam: 'A', v: 1, title: 'ความพึงพอใจต่อหลักสูตร', desc: 'รุ่นทดลอง', status: 'ok', qs: Q.slice(0, 3) },
+    { id: 's2', fam: 'B', v: 1, title: 'ทักษะที่ต้องการจากบัณฑิต', desc: 'สำหรับสถานประกอบการที่รับนักศึกษาหรือบัณฑิต', status: 'ok', qs: [rate('k1', 'บัณฑิตเขียนโปรแกรมตามมาตรฐานของทีมได้'), rate('k2', 'บัณฑิตสื่อสารกับผู้ใช้งานได้'), { id: 'k3', type: 'text', text: 'ทักษะที่อยากให้เพิ่ม', req: false, opts: [] }] },
+    { id: 's3', fam: 'C', v: 1, title: 'ความพร้อมของห้องปฏิบัติการ', desc: '', status: 'draft', qs: [rate('b1', 'คอมพิวเตอร์ทำงานได้เร็วพอสำหรับงานในวิชา'), rate('b2', '')] },
+  ],
+  rounds: [
+    { id: 'r3', sid: 's1', name: 'นักศึกษา ปลายภาค 1/2569', group: 'นักศึกษา', mode: 'anon', open: iso(-9), close: iso(8), invited: 20, status: 'open', notice: NOTICE, n: 12, counts: { q1: [0, 1, 2, 6, 3, 0], q2: [0, 2, 4, 4, 1, 1], q3: [0, 0, 2, 6, 4, 0], q4: [1, 3, 5, 2, 1, 0], q5: [4, 3, 2, 3, 0] } },
+    { id: 'r1', sid: 's1', name: 'นักศึกษา ต้นภาค 1/2569', group: 'นักศึกษา', mode: 'anon', open: iso(-129), close: iso(-115), invited: 18, status: 'closed', notice: NOTICE, n: 14, counts: { q1: [0, 1, 4, 6, 3, 0], q2: [1, 4, 5, 3, 0, 1], q3: [0, 0, 3, 7, 4, 0], q4: [3, 5, 4, 1, 0, 1], q5: [5, 4, 2, 3, 0] } },
+    { id: 'r2', sid: 's1', name: 'ศิษย์เก่า ปี 2569', group: 'ศิษย์เก่า', mode: 'anon', open: iso(-100), close: iso(-81), invited: null, status: 'closed', notice: NOTICE, n: 11, counts: { q1: [0, 2, 3, 4, 2, 0], q2: [1, 3, 4, 2, 0, 1], q3: [0, 1, 2, 5, 3, 0], q4: [0, 2, 4, 3, 0, 2], q5: [4, 5, 0, 2, 0] } },
+    { id: 'r4', sid: 's1', name: 'ผู้ใช้บัณฑิต ปี 2569', group: 'ผู้ใช้บัณฑิต', mode: 'named', open: iso(-66), close: iso(-41), invited: 9, status: 'closed', notice: NOTICE, n: 3, counts: { q1: [0, 0, 1, 2, 0, 0], q2: [0, 1, 1, 1, 0, 0], q3: [0, 0, 0, 2, 1, 0], q4: [0, 0, 2, 0, 0, 1], q5: [1, 1, 0, 1, 0] } },
+    { id: 'r5', sid: 's2', name: 'สถานประกอบการ ปี 2569', group: 'สถานประกอบการ', mode: 'named', open: iso(12), close: iso(40), invited: null, status: 'draft', notice: NOTICE, n: 0, counts: {} },
+  ],
+  comments: [
+    { id: 'c1', r: 'r1', text: 'เครื่องในห้องแล็บเปิดโปรแกรมช้า ต้องรอนานก่อนเริ่มทำงาน', cat: 'ห้องปฏิบัติการ', issue: 'i1' },
+    { id: 'c2', r: 'r1', text: 'อยากฝึกเขียนเทสต์กับโปรเจกต์จริง ไม่ใช่ตัวอย่างสั้น ๆ', cat: 'PLO2 พัฒนาและทดสอบซอฟต์แวร์', issue: 'i2' },
+    { id: 'c3', r: 'r1', text: 'ปลั๊กไฟในแล็บไม่พอ เวลานำโน้ตบุ๊กมาเองต้องผลัดกันชาร์จ', cat: 'ห้องปฏิบัติการ', issue: 'i1' },
+    { id: 'c5', r: 'r2', text: 'ตอนเริ่มทำงานต้องเรียน CI/CD ใหม่เองทั้งหมด', cat: 'CLO4 ส่งมอบงานแบบต่อเนื่องได้', issue: 'i3' },
+    { id: 'c6', r: 'r2', text: 'งานกลุ่มช่วยเรื่องการคุยกับทีมมาก อยากให้มีต่อไป', cat: 'PLO3 ทำงานเป็นทีมและสื่อสาร', issue: null },
+    { id: 'c7', r: 'r3', text: 'แล็บดีขึ้น แต่บางเครื่องยังลงโปรแกรมไม่ครบ', cat: '', issue: null },
+    { id: 'c8', r: 'r3', text: 'หลายวิชาส่งงานกลุ่มสัปดาห์เดียวกัน อยากให้กระจายกำหนดส่ง', cat: '', issue: null },
+    { id: 'c9', r: 'r3', text: 'ชอบที่ได้รีวิวโค้ดของเพื่อน อยากให้มีทุกวิชาที่เขียนโปรแกรม', cat: '', issue: null },
+  ],
+  issues: [
+    { id: 'i1', v: 1, title: 'ห้องปฏิบัติการไม่พร้อมสำหรับงานภาคปฏิบัติ', kind: 'issue', cat: 'ห้องปฏิบัติการ', rec: 'ตรวจเครื่องและโปรแกรมก่อนเปิดภาค และเพิ่มจุดจ่ายไฟ', r: 'r1', qid: 'q4', status: 'ci', by: 'ผู้วิเคราะห์หลักสูตร', ci: 'CI-2569-014', cis: 'กำลังดำเนินการ' },
+    { id: 'i2', v: 1, title: 'ฝึกทดสอบซอฟต์แวร์กับงานจริงไม่พอ', kind: 'need', cat: 'PLO2 พัฒนาและทดสอบซอฟต์แวร์', rec: 'เพิ่มงานทดสอบในโปรเจกต์รายวิชาอย่างน้อยหนึ่งครั้งต่อภาค', r: 'r1', qid: 'q2', status: 'approved', by: 'ผู้วิเคราะห์หลักสูตร', ci: '', cis: '' },
+    { id: 'i3', v: 1, title: 'ศิษย์เก่าไม่คุ้นกับการส่งมอบงานแบบต่อเนื่อง', kind: 'need', cat: 'CLO4 ส่งมอบงานแบบต่อเนื่องได้', rec: '', r: 'r2', qid: 'q2', status: 'draft', by: '', ci: '', cis: '' },
+  ],
+  sends: [
+    { id: 'h2', at: day(iso(-70)), what: 'ผลสรุป: ศิษย์เก่า ปี 2569', to: 'P1', ok: false, msg: 'P1 ไม่ตอบกลับภายในเวลาที่กำหนด' },
+    { id: 'h1', at: day(iso(-108)), what: 'Issue: ห้องปฏิบัติการไม่พร้อมสำหรับงานภาคปฏิบัติ (รุ่น 1)', to: 'P1', ok: true, msg: 'ได้รับ CI-2569-014' },
+  ],
+  users: [['ผู้ใช้ตัวอย่าง ก', 'admin', true], ['ผู้ใช้ตัวอย่าง ข', 'analyst', true], ['ผู้ใช้ตัวอย่าง ค', 'qa', true], ['ผู้ใช้ตัวอย่าง ง', 'exec', false]],
+  log: [
+    { at: day(iso(-9)), who: 'ผู้ดูแลแบบสำรวจ', what: 'เปิดรอบ นักศึกษา ปลายภาค 1/2569' },
+    { at: day(iso(-108)), who: 'ผู้วิเคราะห์หลักสูตร', what: 'ส่งประเด็น ห้องปฏิบัติการไม่พร้อมสำหรับงานภาคปฏิบัติ ไป P1' },
+    { at: day(iso(-109)), who: 'ผู้วิเคราะห์หลักสูตร', what: 'รับรองประเด็น ห้องปฏิบัติการไม่พร้อมสำหรับงานภาคปฏิบัติ' },
+  ],
+  imported: [], answered: [],
+};
+const FILES = {
+  ok: { name: 'grad-employers-oct.csv', label: 'ไฟล์ถูกต้อง', rows: [['E-101', 2, 4, 3, 5, 3, 1], ['E-102', 2, 3, 2, 4, 4, 2], ['E-103', 2, 4, 3, 4, '', 2], ['E-104', 2, 5, 4, 4, 3, 1], ['E-105', 2, 3, 2, 5, 2, 4]] },
+  bad: { name: 'grad-employers-old.csv', label: 'ไฟล์มีข้อผิดพลาด', rows: [['E-201', 2, 4, 3, 5, 3, 1], ['E-202', 1, 3, 2, 4, 4, 2], ['E-203', 2, 4, 7, 4, 3, 1], ['E-204', 2, '', 4, 4, 3, 3]] },
+};
+
+const sum = a => a.reduce((x, y) => x + y, 0);
+const blank = q => Array(q.opts.length + 1).fill(0);
+const countsOf = (r, q) => r.counts[q.id] || blank(q);
+const mean = c => { const k = c.slice(0, -1), n = sum(k); return n ? sum(k.map((x, i) => x * (i + 1))) / n : null; };
+const f2 = x => x == null ? 'ไม่มีข้อมูล' : x.toFixed(2);
+const ratings = s => s.qs.filter(q => q.type === 'rating');
+const roundMean = (r, s) => { const m = ratings(s).map(q => mean(countsOf(r, q))).filter(x => x != null); return m.length ? sum(m) / m.length : null; };
+const surveyState = (db, s) => db.rounds.some(r => r.sid === s.id && r.status !== 'draft') ? 'used' : s.status;
+const surveyOf = (db, r) => db.surveys.find(s => s.id === r.sid);
+const problems = s => [...(!s.title.trim() ? ['ใส่ชื่อแบบสำรวจ'] : []), ...(!s.qs.length ? ['เพิ่มคำถามอย่างน้อย 1 ข้อ'] : []), ...s.qs.flatMap((q, i) => [...(!q.text.trim() ? [`ข้อ ${i + 1}: ใส่ข้อความคำถาม`] : []), ...(q.opts.some(o => !o.trim()) ? [`ข้อ ${i + 1}: ใส่ข้อความให้ครบทุกระดับหรือตัวเลือก`] : [])])];
+
+// ---------- ชิ้นส่วน UI ที่ใช้ร่วมกัน ----------
+const App = createContext();
+const useApp = () => useContext(App);
+const go = to => { location.hash = to; };
+const pct = (a, b) => b ? Math.round(a / b * 100) : null;
+const copyText = (text, say) => {
+  const fail = () => say('คัดลอกไม่ได้ เลือกข้อความลิงก์แล้วคัดลอกเอง');
+  try { navigator.clipboard.writeText(text).then(() => say('คัดลอกลิงก์แล้ว'), fail); } catch (e) { fail(); }
+};
+
+// ไอคอนเส้น 24px ใช้สีตัวอักษรของที่วาง
+const ICONS = {
+  dashboard: 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z',
+  surveys: 'M9 3.5h6v3H9zM7.5 5H5v15.5h14V5h-2.5M8.5 11h7M8.5 15h4.5',
+  rounds: 'M4 6h16v14H4zM4 10.5h16M8.5 3v5M15.5 3v5',
+  import: 'M12 4v11M7.5 10.5 12 15l4.5-4.5M4 16.5V20h16v-3.5',
+  results: 'M5 20v-8M10 20V5M15 20v-6M20 20V9',
+  issues: 'M5.5 21V4M5.5 4.5h12l-2.5 4 2.5 4h-12',
+  reports: 'M6 3h8.5L19 7.5V21H6zM14 3v5h5M9 13h7M9 17h5',
+  config: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  bell: 'M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2 2 0 0 0 4 0',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+  logout: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
+  plus: 'M12 5v14M5 12h14',
+  bolt: 'M13 3 5 13.5h6L10 21l8-10.5h-6z',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0',
+  up: 'M7 17 17 7M9 7h8v8',
+  down: 'M7 7l10 10M17 9v8H9',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
+};
+const Icon = ({ n, s = 20 }) => <svg className="ic" width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[n]} /></svg>;
+
+// สีคะแนน 1–5 ไล่จากส้มไปเขียว ใช้ทั้งวงกลมผู้ตอบและกราฟ
+const SCORE = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)'];
+const scoreColor = (j, k) => SCORE[k > 1 ? Math.round(j * 4 / (k - 1)) : 4];
+
+// งานค้างตามสิทธิ์ ใช้ทั้งหน้าภาพรวมและกระดิ่งแจ้งเตือน: [เมนู, ลิงก์, จำนวน, ข้อความ, สี]
+const todos = (db, can) => [
+  ['results', 'comments-' + (db.comments.find(c => !c.cat) || { r: 'r3' }).r, db.comments.filter(c => !c.cat).length, 'ความเห็นยังไม่จัดหมวด', 'var(--s2)'],
+  ['issues', 'issues', db.issues.filter(i => i.status === 'draft').length, 'ประเด็นรอรับรอง', 'var(--s3)'],
+  ['issues', 'send', db.issues.filter(i => i.status === 'approved').length, 'ประเด็นพร้อมส่ง P1/P2', 'var(--s5)'],
+  ['issues', 'send', db.sends.filter(h => !h.ok).length, 'รายการที่ส่งไม่สำเร็จ', 'var(--s1)'],
+  ['surveys', 'surveys', db.surveys.filter(x => x.status === 'draft').length, 'แบบสำรวจที่ยังเป็นร่าง', 'var(--s4)'],
+].filter(t => can(t[0]) && t[2]);
+
+const Status = ({ map, k }) => <span className="st"><i style={{ '--f': map[k][1] + '%' }} />{map[k][0]}</span>;
+const Field = ({ id, label, hint, err, children }) => <div className="field"><label htmlFor={id}>{label}</label>{children}{hint && <span className="small soft">{hint}</span>}{err && <span className="err">{err}</span>}</div>;
+const Head = ({ title, sub, back, children }) => <header className="pagehead"><div>{back && <a className="back" href={'#' + back[0]}>กลับไป{back[1]}</a>}<h1>{title}</h1>{sub && <p className="soft">{sub}</p>}</div>{children && <div className="acts">{children}</div>}</header>;
+const Table = ({ heads, rows, empty, kv }) => rows.length ? <table className={'tbl' + (kv ? ' kv' : '')}><thead><tr>{heads.map((h, i) => <th key={i}>{h}</th>)}</tr></thead><tbody>{rows.map(([key, ...cells]) => <tr key={key}>{cells.map((c, i) => <td key={i} data-l={heads[i]}>{c}</td>)}</tr>)}</tbody></table> : <p className="note">{empty}</p>;
+const Five = ({ v, k = 5 }) => <span className="five" aria-hidden="true">{Array.from({ length: k }, (_, i) => <i key={i} style={{ '--f': Math.max(0, Math.min(1, v - i)) * 100 + '%' }} />)}</span>;
+const CatSelect = ({ id, value, onChange, disabled, label }) => <select id={id} aria-label={label} value={value} disabled={disabled} onChange={e => onChange(e.target.value)}><option value="">ยังไม่จัดหมวด</option>{CATS.map(([g, xs]) => <optgroup key={g} label={g}>{xs.map(x => <option key={x}>{x}</option>)}</optgroup>)}</select>;
+const RoundSelect = ({ id, value, onChange, label, list }) => <div className="field"><label htmlFor={id}>{label}</label><select id={id} value={value} onChange={e => onChange(e.target.value)}>{list.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>;
+const Hidden = ({ r }) => <div className="note"><h3>ยังแสดงผลกลุ่มนี้ไม่ได้</h3><p>มีผู้ตอบ {r.n} คน ต้องมีอย่างน้อย {MIN_GROUP} คน เพื่อไม่ให้เดาได้ว่าใครตอบอะไร{r.status === 'open' ? ' ผลจะแสดงเองเมื่อมีผู้ตอบครบ' : ' นำเข้าคำตอบเพิ่มได้ที่เมนูนำเข้าข้อมูล'}</p></div>;
+
+// แผ่นคำตอบ: หนึ่งวงกลมคือผู้ตอบหนึ่งคน (ถ้าคนเยอะ หนึ่งวงแทนหลายคน)
+function Sheet({ r, s, prev, prevS }) {
+  const qs = ratings(s);
+  if (!qs.length) return <p className="note">แบบสำรวจนี้ไม่มีคำถามแบบให้คะแนน</p>;
+  const k = Math.max(...qs.map(q => q.opts.length)), all = qs.map(q => countsOf(r, q));
+  const unit = Math.ceil(Math.max(1, ...all.flat()) / 15), means = all.map(mean), low = Math.min(...means.filter(x => x != null));
+  const Dots = ({ n, miss, c }) => <><span aria-hidden="true" style={{ '--dc': c }} className={n ? 'dots' + (miss ? ' miss' : '') : 'dots none'}>{Array.from({ length: Math.ceil(n / unit) }, (_, i) => <i key={i} />)}</span><span className="num small soft">{n}</span></>;
+  return <figure><table className="sheet" style={{ '--c': k + 1 }}>
+    <thead><tr><th>คำถาม</th>{Array.from({ length: k }, (_, i) => <th key={i}>{i + 1}</th>)}<th>ไม่ตอบ</th><th>เฉลี่ย</th></tr></thead>
+    <tbody>{qs.map((q, i) => {
+      const c = all[i], m = means[i], pq = prev && prevS.qs.find(x => x.id === q.id), pm = pq && pq.opts.length === q.opts.length ? mean(countsOf(prev, pq)) : null, d = pm != null && m != null ? m - pm : null;
+      return <tr key={q.id}><td className={m === low ? 'low' : ''}>{q.text}</td>
+        {Array.from({ length: k }, (_, j) => <td key={j}>{j < q.opts.length && <Dots n={c[j]} c={scoreColor(j, q.opts.length)} />}</td>)}
+        <td><Dots n={c[c.length - 1]} miss /></td>
+        <td><span className="mean num">{f2(m)}</span>{prev && <span className="small soft num">{d == null ? 'เทียบไม่ได้' : Math.abs(d) < .005 ? 'เท่าเดิม' : (d > 0 ? 'เพิ่ม ' : 'ลด ') + Math.abs(d).toFixed(2)}</span>}</td></tr>;
+    })}</tbody></table>
+    <figcaption className="legend"><span><i />{unit === 1 ? 'ผู้ตอบ 1 คน' : `ผู้ตอบไม่เกิน ${unit} คน`}</span><span><i className="m" />ไม่ตอบข้อนั้น (ไม่นำไปคิดค่าเฉลี่ย)</span><span>1 = {qs[0].opts[0]}, {qs[0].opts.length} = {qs[0].opts[qs[0].opts.length - 1]}</span></figcaption></figure>;
+}
+
+function Facts({ r }) {
+  return <dl className="facts"><div><dt>ผู้ตอบ (n)</dt><dd className="num">{r.n} คน</dd></div>
+    <div><dt>ผู้ได้รับเชิญ</dt><dd>{r.invited == null ? 'ไม่ทราบ' : r.invited + ' คน'}</dd></div>
+    <div><dt>อัตราการตอบ</dt><dd>{r.invited ? Math.round(r.n / r.invited * 100) + '%' : 'คำนวณไม่ได้'}</dd></div>
+    <div><dt>ช่วงเวลา</dt><dd>{day(r.open)} ถึง {day(r.close)}</dd></div></dl>;
+}
+
+// ช่องตอบหนึ่งข้อ ใช้ทั้งหน้าผู้ตอบและตัวอย่างในหน้าสร้างแบบสำรวจ
+function Answer({ q, no, value, onChange, err, pre }) {
+  const name = pre + q.id, set = v => onChange && onChange(v);
+  return <fieldset id={name}><legend>{no}. {q.text || 'ยังไม่ได้ใส่คำถาม'} {q.req ? <span className="small soft must">(ต้องตอบ)</span> : null}</legend>
+    {q.type === 'rating' && <><div className="scale" style={{ '--k': q.opts.length }}>{q.opts.map((o, i) => <label key={i}><input type="radio" name={name} checked={value === i} onChange={() => set(i)} /><span aria-label={`${i + 1} ${o}`}>{i + 1}</span></label>)}</div><div className="ends"><span>{q.opts[0]}</span>{value != null && value > 0 && value < q.opts.length - 1 && <b>{q.opts[value]}</b>}<span>{q.opts[q.opts.length - 1]}</span></div></>}
+    {q.type === 'choice' && <div className="pick">{q.opts.map((o, i) => <label key={i}><input type="radio" name={name} checked={value === i} onChange={() => set(i)} /><span>{o || 'ตัวเลือกว่าง'}</span></label>)}</div>}
+    {q.type === 'text' && <><textarea aria-label={q.text} maxLength={500} value={value || ''} onChange={e => set(e.target.value)} /><span className="small soft">ไม่ต้องใส่ชื่อหรือข้อมูลที่ระบุตัวบุคคล</span></>}
+    {err && <p className="err" role="alert">ข้อนี้ต้องตอบก่อนส่ง</p>}</fieldset>;
+}
+
+function QR({ text }) {
+  if (!window.qrcode) return null;
+  const q = window.qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(); let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 3} ${y + 3}h1v1h-1z`;
+  return <svg viewBox={`0 0 ${n + 6} ${n + 6}`} width="190" height="190" role="img" aria-label="QR Code ของลิงก์แบบสำรวจ" shapeRendering="crispEdges"><rect width="100%" height="100%" fill="#fff" /><path d={d} fill="#26282c" /></svg>;
+}
+
+function Confirm({ ask, close }) {
+  const ref = useRef();
+  const last = useRef(); if (ask) last.current = ask; const a = ask || last.current; // keep the text while the dialog fades out
+  useEffect(() => { if (ask && !ref.current.open) ref.current.showModal(); if (!ask && ref.current.open) ref.current.close(); }, [ask]);
+  return <dialog ref={ref} onClose={close} aria-labelledby="askt">{a && <><h2 id="askt">{a.title}</h2><p>{a.body}</p><div className="acts"><button className="btn fill" onClick={() => { close(); a.run(); }}>{a.ok}</button><button className="btn" onClick={close}>ยกเลิก</button></div></>}</dialog>;
+}
+
+// ---------- ภาพรวม แบบสำรวจ รอบสำรวจ นำเข้าข้อมูล ----------
+function Delta({ d, unit }) {
+  if (d == null) return <p className="delta small soft">ไม่มีรอบให้เทียบ</p>;
+  if (Math.abs(d) < .005) return <p className="delta small soft">เท่ากับรอบที่เทียบ</p>;
+  return <p className={'delta small ' + (d > 0 ? 'up' : 'down')}><Icon n={d > 0 ? 'up' : 'down'} s={15} />{d > 0 ? 'เพิ่ม' : 'ลด'} {Math.abs(d)}{unit} จากรอบที่เทียบ</p>;
+}
+
+// คะแนนเฉลี่ยรายข้อเป็นแท่งลายเฉียง แท่งเทาด้านหลังคือรอบที่เทียบ
+function MeanBars({ rows, low, prev }) {
+  const h = v => v == null ? 0 : v / 5 * 100 + '%';
+  return <div className="chart">
+    <div className="yax" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map(v => <span key={v} style={{ '--v': v }}>{v}</span>)}</div>
+    <ul className="plot" style={{ '--n': rows.length }}>{rows.map((x, i) => <li key={x.q.id} tabIndex={0} className={x === low ? 'is-low' : ''}>
+      <span className="sr">ข้อ {i + 1} {x.q.text} เฉลี่ย {f2(x.m)}{prev ? `, รอบที่เทียบ ${f2(x.pm)}` : ''}</span>
+      <span className="cols" aria-hidden="true">
+        {prev && <i className="ghost" style={{ height: h(x.pm) }} />}
+        <i className="val" style={{ height: h(x.m) }}><b className="num">{x.m == null ? '' : f2(x.m)}</b></i>
+      </span>
+      <span className="tip" aria-hidden="true"><b>{x.q.text}</b><span>รอบนี้ <b className="num">{f2(x.m)}</b></span>{prev && <span>รอบที่เทียบ <b className="num">{f2(x.pm)}</b></span>}<span>ตอบข้อนี้ {x.n} คน</span></span>
+    </li>)}</ul>
+    <ol className="xax" aria-hidden="true" style={{ '--n': rows.length }}>{rows.map((x, i) => <li key={x.q.id}><b>ข้อ {i + 1}</b><span>{x.q.text}</span></li>)}</ol>
+  </div>;
+}
+
+// มาตรครึ่งวงกลม แบ่ง 14 ช่อง ช่องที่ถึงแล้วไล่สีจากเหลืองไปเขียว
+function Gauge({ v }) {
+  const N = 14, cx = 110, cy = 106, R = 100, r0 = 74, gap = .011, on = v == null ? 0 : Math.round(Math.min(1, v) * N);
+  const P = (t, rr) => { const a = Math.PI * (1 - t); return (cx + rr * Math.cos(a)).toFixed(2) + ' ' + (cy - rr * Math.sin(a)).toFixed(2); };
+  const seg = i => { const t0 = i / N + gap, t1 = (i + 1) / N - gap; return `M${P(t0, R)}A${R} ${R} 0 0 1 ${P(t1, R)}L${P(t1, r0)}A${r0} ${r0} 0 0 0 ${P(t0, r0)}Z`; };
+  return <svg className="gauge" viewBox="0 0 220 110" aria-hidden="true">
+    <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.2" height="7" fill="rgb(255 255 255 / .38)" /></pattern></defs>
+    {Array.from({ length: N }, (_, i) => <g key={i} style={{ '--i': i }}><path d={seg(i)} fill={i < on ? SCORE[2 + Math.min(2, Math.floor(i / N * 3))] : 'var(--tint2)'} />{i < on && <path d={seg(i)} fill="url(#hatch)" />}</g>)}
+  </svg>;
+}
+
+const CGROUPS = [['PLO', 'var(--s5)'], ['CLO', 'var(--s4)'], ['บริการสนับสนุน', 'var(--s3)'], ['ยังไม่จัดหมวด', 'var(--s2)']];
+const groupOf = cat => !cat ? 'ยังไม่จัดหมวด' : (CATS.find(([g, xs]) => xs.includes(cat)) || ['ยังไม่จัดหมวด'])[0].split(' ')[0];
+
+function Dashboard() {
+  const { db, can, say } = useApp();
+  const live = db.rounds.filter(r => r.status !== 'draft');
+  const [rid, setRid] = useState('r3'), [pid, setPid] = useState('r1');
+  const r = live.find(x => x.id === rid) || live[0], s = surveyOf(db, r);
+  const others = live.filter(x => x.id !== r.id && x.n >= MIN_GROUP && surveyOf(db, x).fam === s.fam);
+  const prev = others.find(x => x.id === pid), ps = prev && surveyOf(db, prev), shown = r.n >= MIN_GROUP;
+  const rows = ratings(s).map(q => {
+    const pq = prev && ps.qs.find(x => x.id === q.id);
+    return { q, k: q.opts.length, m: mean(countsOf(r, q)), n: sum(countsOf(r, q).slice(0, -1)), pm: pq && pq.opts.length === q.opts.length ? mean(countsOf(prev, pq)) : null };
+  });
+  const low = shown ? rows.filter(x => x.m != null).sort((a, b) => a.m - b.m)[0] : null;
+  const avg = shown ? roundMean(r, s) : null, rate = pct(r.n, r.invited), prate = prev ? pct(prev.n, prev.invited) : null;
+  const open = db.rounds.find(x => x.status === 'open'), rc = db.comments.filter(c => c.r === r.id), todo = todos(db, can);
+  const goal = r.invited || 10, w = v => Math.min(100, v / goal * 100) + '%';
+  const cg = CGROUPS.map(([t, c]) => [t, c, db.comments.filter(x => groupOf(x.cat) === t).length]);
+
+  return <>
+    <Head title={low ? `“${low.q.text}” ได้คะแนนต่ำสุด เฉลี่ย ${f2(low.m)} จาก ${low.k}` : r.name}
+      sub={`${r.name} ${r.status === 'open' ? 'ยังเปิดรับคำตอบถึง ' + day(r.close) : 'ปิดรับคำตอบแล้ว'}`} />
+    <div className="bento">
+      <section className="card ga" aria-label="คะแนนเฉลี่ยรายข้อ">
+        <div className="chead">
+          <div><p className="big"><span className="num">{avg == null ? '–' : f2(avg)}</span> <small>จาก 5</small></p><p className="small soft">คะแนนเฉลี่ยทุกข้อของรอบนี้</p></div>
+          <div className="pills">
+            <select className="pill" aria-label="รอบที่ดู" value={r.id} onChange={e => setRid(e.target.value)}>{live.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+            <select className="pill" aria-label="เทียบกับ" value={prev ? prev.id : ''} onChange={e => setPid(e.target.value)}><option value="">ไม่เทียบ</option>{others.map(x => <option key={x.id} value={x.id}>เทียบ {x.name}</option>)}</select>
+          </div>
+        </div>
+        {shown ? <>
+          <ul className="key"><li><i style={{ '--c': 'var(--s5)' }} />รอบนี้</li><li><i style={{ '--c': 'var(--s1)' }} />ข้อที่ต่ำสุด</li>{prev && <li><i className="g" />{prev.name}</li>}</ul>
+          <MeanBars rows={rows} low={low} prev={!!prev} />
+        </> : <Hidden r={r} />}
+      </section>
+
+      <section className="card gb" aria-label="ตัวเลขสำคัญของรอบนี้">
+        <ul className="kpis">
+          <li><p className="small soft">ผู้ตอบ</p><p className="kpi"><span className="num">{r.n}</span> คน</p><Delta d={prev ? r.n - prev.n : null} unit=" คน" /></li>
+          <li><p className="small soft">อัตราการตอบ</p><p className="kpi">{rate == null ? 'ไม่ทราบ' : <><span className="num">{rate}</span>%</>}</p><Delta d={rate != null && prate != null ? rate - prate : null} unit=" จุด" /></li>
+          <li><p className="small soft">ความเห็นปลายเปิด</p><p className="kpi"><span className="num">{rc.length}</span> รายการ</p><p className="delta small soft">ยังไม่จัดหมวด {rc.filter(c => !c.cat).length} รายการ</p></li>
+        </ul>
+      </section>
+
+      <section className="card gc" aria-label="รอบที่เปิดอยู่">
+        <div className="chead"><div><h2>รอบที่เปิดอยู่</h2><p className="small soft">ส่งลิงก์ให้ผู้ตอบ</p></div>{can('rounds') && <a className="btn sm" href="#roundnew"><Icon n="plus" s={16} />สร้างรอบ</a>}</div>
+        {open ? <div className="live">
+          <span className="small">{open.group}</span>
+          <b>{open.name}</b>
+          <span className="live-n"><span className="num">{open.n}</span> <small>{open.invited ? `จาก ${open.invited} คน` : 'คำตอบ'}</small></span>
+          <span className="small">ปิดรับ {day(open.close)}</span>
+        </div> : <p className="note">ยังไม่มีรอบที่เปิดรับคำตอบ</p>}
+        {open && <ul className="quick">
+          <li><button onClick={() => copyText('https://p6.example/s/' + open.id, say)}><span><Icon n="link" /></span>คัดลอกลิงก์</button></li>
+          <li><a href={'#answer-' + open.id}><span><Icon n="eye" /></span>หน้าผู้ตอบ</a></li>
+          {can('results') && <li><a href={'#results-' + open.id}><span><Icon n="results" /></span>ดูผล</a></li>}
+          {can('rounds') && <li><a href={'#round-' + open.id}><span><Icon n="rounds" /></span>จัดการรอบ</a></li>}
+        </ul>}
+        <h3 className="mini">กลุ่มผู้ตอบ รอบล่าสุด</h3>
+        <ul className="people">{GROUPS.map((g, i) => {
+          const x = live.filter(a => a.group === g).sort((a, b) => b.open.localeCompare(a.open))[0];
+          return <li key={g}><span className="av" style={{ '--c': SCORE[[4, 2, 1, 3][i]] }}>{g[0]}</span><span>{g}</span><span className="small soft">{x ? x.n + ' คน' : 'ยังไม่มี'}</span></li>;
+        })}</ul>
+      </section>
+
+      <section className="card gd" aria-label="เป้าจำนวนผู้ตอบ">
+        <div className="chead"><div><h2>เป้าจำนวนผู้ตอบ</h2><p className="small soft">{r.invited ? 'เทียบกับจำนวนผู้ได้รับเชิญ' : 'ไม่ทราบผู้ได้รับเชิญ ใช้เกณฑ์นำร่อง 10 คน'}</p></div></div>
+        <div className="meter" role="img" aria-label={`ผู้ตอบ ${r.n} คน จากเป้า ${goal} คน`}><i style={{ width: w(r.n) }} /><b style={{ left: w(MIN_GROUP) }} /></div>
+        <div className="mlab"><span><b className="num">{r.n}</b> คน</span><span className="soft">เป้า {goal} คน</span></div>
+        <p className="small soft">ขีดตั้งคือ {MIN_GROUP} คน จำนวนขั้นต่ำที่ระบบแสดงผลของกลุ่มได้</p>
+      </section>
+
+      <section className="card ge" aria-label="งานที่รออยู่">
+        <div>
+          <h2>งานที่รออยู่</h2>
+          {todo.length
+            ? <ul className="todo">{todo.map(t => <li key={t[3]}><a href={'#' + t[1]}><i style={{ '--c': t[4] }} /><span>{t[3]}</span><b className="num">{t[2]}</b></a></li>)}</ul>
+            : <p className="soft">ไม่มีงานค้างสำหรับบทบาทนี้</p>}
+        </div>
+        <div className="blocks" aria-hidden="true">{todo.map(t => <span key={t[3]}>{Array.from({ length: Math.min(t[2], 5) }, (_, i) => <i key={i} style={{ '--c': t[4] }} />)}</span>)}</div>
+      </section>
+
+      <section className="card gf" aria-label="ความเห็นแยกตามหมวด">
+        <div className="chead"><div><h2>ความเห็นแยกตามหมวด</h2><p className="small soft">ทุกรอบสำรวจ</p></div></div>
+        <p className="big"><span className="num">{db.comments.length}</span> <small>ความเห็น</small></p>
+        <div className="segs" role="img" aria-label={cg.map(x => `${x[0]} ${x[2]} รายการ`).join(', ')}>{cg.filter(x => x[2]).map(x => <i key={x[0]} style={{ flexGrow: x[2], '--c': x[1] }} />)}</div>
+        <ul className="legend2">{cg.map(x => <li key={x[0]}><i style={{ '--c': x[1] }} /><span>{x[0]}</span><b className="num">{x[2]}</b><span className="num soft">{pct(x[2], db.comments.length)}%</span></li>)}</ul>
+      </section>
+
+      <section className="card gg" aria-label="อัตราการตอบ">
+        <div className="chead"><div><h2>อัตราการตอบ</h2><p className="small soft">{r.name}</p></div></div>
+        <div className="gwrap"><Gauge v={rate == null ? null : rate / 100} />
+          <p className="gval"><span className="num">{rate == null ? '–' : rate + '%'}</span><small className="soft">{r.invited ? `${r.n} จาก ${r.invited} คน` : 'ไม่ทราบผู้ได้รับเชิญ'}</small></p></div>
+        <p className="small soft">{r.n >= 10 ? 'ผ่านเกณฑ์นำร่อง อย่างน้อย 10 คำตอบต่อรอบ' : `ขาดอีก ${10 - r.n} คำตอบ ตามเกณฑ์นำร่อง 10 คำตอบต่อรอบ`}</p>
+      </section>
+
+      <section className="card gt" aria-label="ติดตามประเด็น">
+        <div className="chead"><div><h2>ติดตามประเด็น</h2><p className="small soft">จากร่างจนได้รหัส CI</p></div>{can('issues') && <a className="btn sm" href="#issues">ดูทั้งหมด</a>}</div>
+        <ul className="track">{db.issues.slice(0, 4).map(i => <li key={i.id}>
+          <span className="tile">{i.kind === 'issue' ? 'P1' : 'P2'}</span>
+          <div><p className="tt">{can('issues') ? <a href={'#issue-' + i.id}>{i.title || 'ประเด็นไม่มีชื่อ'}</a> : i.title || 'ประเด็นไม่มีชื่อ'}</p>
+            <div className="meter sm"><i style={{ width: Math.max(5, S_ISSUE[i.status][1]) + '%' }} /></div>
+            <p className="small soft">{S_ISSUE[i.status][0]}{i.ci && ', ' + i.ci}</p></div>
+        </li>)}</ul>
+      </section>
+
+      <section className="card gh" aria-label="ส่งไประบบหลัก">
+        <div className="chead"><div><h2>ส่งไประบบหลัก</h2><p className="small soft">ล่าสุดอยู่บน</p></div>{can('issues') && <a className="btn sm" href="#send">ส่งต่อ</a>}</div>
+        <ul className="hist">{db.sends.slice(0, 4).map(x => <li key={x.id}><span className="tile dark">{x.to}</span>
+          <div><p className="tt">{x.what}</p><p className="small soft">{x.at}</p></div>
+          <p className={'small st2 ' + (x.ok ? 'ok' : 'bad')}>{x.ok ? 'สำเร็จ' : 'ไม่สำเร็จ'}</p></li>)}</ul>
+        <h3 className="mini">กิจกรรมล่าสุด</h3>
+        <ul className="hist">{db.log.slice(0, 4).map((l, i) => <li key={i}><span className="tile"><Icon n="user" s={16} /></span>
+          <div><p className="tt">{l.what}</p><p className="small soft">{l.who}, {l.at}</p></div></li>)}</ul>
+      </section>
+    </div>
+  </>;
+}
+
+// ทั้งเมนูซ้ายและปุ่มในหน้ารายการมาที่ #surveynew แล้วหน้านี้สร้างร่างให้
+// ใช้ location.replace เพื่อให้ปุ่มย้อนกลับจากหน้าแก้ไขกลับไปที่รายการ ไม่วนมาสร้างร่างซ้ำ
+function SurveyNew() {
+  const { up } = useApp();
+  useEffect(() => {
+    const id = uid('s');
+    up(d => d.surveys.unshift({ id, fam: id, v: 1, title: '', desc: '', status: 'draft', qs: [rate(id + 'q', '')] }));
+    location.replace('#surveyedit-' + id);
+  }, []);
+  return null;
+}
+
+function Surveys() {
+  const { db } = useApp(), [find, setFind] = useState('');
+  const latest = db.surveys
+    .filter(s => !db.surveys.some(x => x.fam === s.fam && x.v > s.v))
+    .filter(s => s.title.includes(find.trim()));
+  return <>
+    <Head title="แบบสำรวจ" sub="สร้างคำถาม ยืนยันรุ่น แล้วนำไปเปิดรอบสำรวจ">
+      <a className="btn fill" href="#surveynew"><span aria-hidden="true" className="plus">+</span>สร้างแบบสำรวจ</a>
+    </Head>
+    <div style={{ maxWidth: 380, marginBottom: 16 }}>
+      <Field id="sf" label="ค้นหาชื่อแบบสำรวจ"><input id="sf" type="search" value={find} onChange={e => setFind(e.target.value)} /></Field>
+    </div>
+    <Table heads={['ชื่อ', 'รุ่น', 'คำถาม', 'สถานะ', 'ใช้ในรอบ']} empty="ไม่พบแบบสำรวจที่ค้นหา ลองใช้คำที่สั้นลง"
+      rows={latest.map(s => {
+        const st = surveyState(db, s);
+        return [s.id,
+          <a href={`#${st === 'draft' ? 'surveyedit' : 'survey'}-${s.id}`}>{s.title || 'แบบสำรวจไม่มีชื่อ'}</a>,
+          s.v, s.qs.length + ' ข้อ', <Status map={S_SURVEY} k={st} />, db.rounds.filter(r => r.sid === s.id).length + ' รอบ'];
+      })} />
+  </>;
+}
+
+const SCALES = { 3: ['น้อย', 'ปานกลาง', 'มาก'], 4: ['น้อยที่สุด', 'น้อย', 'มาก', 'มากที่สุด'], 5: SCALE5 };
+
+function SurveyEdit({ id }) {
+  const { db, up, ask, say } = useApp(), [show, setShow] = useState(false), [tried, setTried] = useState(false);
+  const s = db.surveys.find(x => x.id === id);
+  if (!s) return <Missing />;
+  if (s.status !== 'draft') return <SurveyView id={id} />;
+  const edit = fn => up(d => fn(d.surveys.find(x => x.id === id))), bad = problems(s);
+  const add = type => {
+    const qid = uid('q');
+    edit(x => x.qs.push({ id: qid, type, text: '', req: type !== 'text', opts: type === 'rating' ? [...SCALE5] : type === 'choice' ? ['', ''] : [] }));
+  };
+  const move = (i, j) => edit(x => { const [q] = x.qs.splice(i, 1); x.qs.splice(j, 0, q); });
+  const copy = (q, i) => { const qid = uid('q'); edit(x => x.qs.splice(i + 1, 0, { ...q, opts: [...q.opts], id: qid })); };
+  const confirm = () => {
+    setTried(true);
+    if (bad.length) return say('ยังยืนยันรุ่นไม่ได้ ดูรายการที่ต้องแก้ด้านบน');
+    ask({
+      title: `ยืนยันรุ่น ${s.v}`, body: 'หลังยืนยันจะแก้คำถามในรุ่นนี้ไม่ได้ ถ้าต้องแก้ภายหลังให้สร้างรุ่นใหม่', ok: 'ยืนยันรุ่น',
+      run: () => { up(d => { d.surveys.find(x => x.id === id).status = 'ok'; }, `ยืนยันแบบสำรวจ ${s.title} รุ่น ${s.v}`); go('survey-' + id); say('ยืนยันรุ่นแล้ว'); },
+    });
+  };
+  return <>
+    <Head back={['surveys', 'รายการแบบสำรวจ']} title={s.title || 'แบบสำรวจใหม่'} sub={`รุ่น ${s.v} เป็นร่าง บันทึกให้อัตโนมัติระหว่างแก้`}>
+      <button className="btn narrow" onClick={() => setShow(!show)}>{show ? 'ซ่อนตัวอย่าง' : 'ดูตัวอย่าง'}</button>
+      <button className="btn fill" onClick={confirm}>ยืนยันรุ่น</button>
+    </Head>
+    {tried && bad.length > 0 && <div className="note warn" role="alert" style={{ marginBottom: 20 }}>
+      <h3>แก้ {bad.length} จุดก่อนยืนยัน</h3><ul>{bad.map(b => <li key={b}>{b}</li>)}</ul></div>}
+    <div className="builder">
+      <div>
+        <div className="stackv" style={{ marginBottom: 24 }}>
+          <Field id="st" label="ชื่อแบบสำรวจ"><input id="st" value={s.title} onChange={e => edit(x => { x.title = e.target.value; })} /></Field>
+          <Field id="sd" label="คำอธิบาย (ไม่บังคับ)"><input id="sd" value={s.desc} onChange={e => edit(x => { x.desc = e.target.value; })} /></Field>
+        </div>
+        {s.qs.map((q, i) => {
+          const eq = fn => edit(x => fn(x.qs[i]));
+          const word = q.type === 'rating' ? 'ระดับ' : 'ตัวเลือก';
+          return <div className="q" key={q.id}>
+            <div className="qhead"><b>ข้อ {i + 1} {TYPES[q.type]}</b>
+              <button className="tool" disabled={!i} onClick={() => move(i, i - 1)}>เลื่อนขึ้น</button>
+              <button className="tool" disabled={i === s.qs.length - 1} onClick={() => move(i, i + 1)}>เลื่อนลง</button>
+              <button className="tool" onClick={() => copy(q, i)}>ทำสำเนา</button>
+              <button className="tool" onClick={() => edit(x => x.qs.splice(i, 1))}>ลบ</button></div>
+            <div className="qbody">
+              <Field id={'t' + q.id} label="คำถาม" err={tried && !q.text.trim() && 'ใส่ข้อความคำถาม'}>
+                <input id={'t' + q.id} value={q.text} onChange={e => eq(x => { x.text = e.target.value; })} /></Field>
+              {q.type === 'rating' && <div className="field" style={{ maxWidth: 220 }}><label htmlFor={'k' + q.id}>จำนวนระดับ</label>
+                <select id={'k' + q.id} value={q.opts.length} onChange={e => eq(x => { x.opts = [...SCALES[e.target.value]]; })}>
+                  {[3, 4, 5].map(k => <option key={k} value={k}>{k} ระดับ</option>)}</select></div>}
+              {q.type !== 'text' && <div>
+                <p className="lab">{q.type === 'rating' ? 'คำอธิบายแต่ละระดับ' : 'ตัวเลือก'}</p>
+                {q.opts.map((o, j) => <div className="opt" key={j}><span className="num">{j + 1}</span>
+                  <input aria-label={`${word} ${j + 1} ของข้อ ${i + 1}`} value={o} onChange={e => eq(x => { x.opts[j] = e.target.value; })} />
+                  {q.type === 'choice' ? <button className="tool" disabled={q.opts.length < 3} onClick={() => eq(x => x.opts.splice(j, 1))}>ลบ</button> : <span />}</div>)}
+                {q.type === 'choice' && <button className="tool" onClick={() => eq(x => x.opts.push(''))}>เพิ่มตัวเลือก</button>}
+              </div>}
+              <label className="check"><input type="checkbox" checked={q.req} onChange={e => eq(x => { x.req = e.target.checked; })} />ต้องตอบข้อนี้</label>
+            </div>
+          </div>;
+        })}
+        <p className="lab">เพิ่มคำถาม</p>
+        <div className="acts">{Object.entries(TYPES).map(([k, t]) => <button key={k} className="btn" onClick={() => add(k)}>{t}</button>)}</div>
+      </div>
+      <aside className={'phone' + (show ? ' show' : '')}><p>ตัวอย่างบนมือถือ</p>
+        <div><h2>{s.title || 'แบบสำรวจไม่มีชื่อ'}</h2>{s.desc && <p className="soft">{s.desc}</p>}<Preview s={s} /></div></aside>
+    </div>
+  </>;
+}
+
+function Preview({ s }) {
+  const [v, setV] = useState({});
+  return s.qs.map((q, i) => <Answer key={q.id} pre="pv" q={q} no={i + 1} value={v[q.id]} onChange={x => setV({ ...v, [q.id]: x })} />);
+}
+
+function SurveyView({ id }) {
+  const { db, up, say } = useApp(), s = db.surveys.find(x => x.id === id);
+  if (!s) return <Missing />;
+  const vs = db.surveys.filter(x => x.fam === s.fam).sort((a, b) => b.v - a.v), draft = vs.find(x => x.status === 'draft');
+  const next = () => {
+    if (draft) return go('surveyedit-' + draft.id);
+    const n = uid('s');
+    up(d => d.surveys.unshift({ ...structuredClone(s), id: n, v: vs[0].v + 1, status: 'draft' }), `สร้าง ${s.title} รุ่น ${vs[0].v + 1}`);
+    go('surveyedit-' + n); say('สร้างรุ่นใหม่แล้ว แก้คำถามได้เลย');
+  };
+  return <>
+    <Head back={['surveys', 'รายการแบบสำรวจ']} title={s.title} sub={s.desc}>
+      <button className="btn" onClick={next}>{draft ? `แก้ร่างรุ่น ${draft.v}` : 'สร้างรุ่นใหม่'}</button>
+      {s.status === 'ok' && <a className="btn fill" href={'#roundnew-' + s.id}>สร้างรอบสำรวจ</a>}
+    </Head>
+    <div className="split">
+      <section><h2>คำถามในรุ่น {s.v}</h2>
+        <Table heads={['คำถาม', 'ชนิด', 'ต้องตอบ']} rows={s.qs.map((q, i) => [q.id, `${i + 1}. ${q.text}`, TYPES[q.type] + (q.type === 'rating' ? ` ${q.opts.length} ระดับ` : ''), q.req ? 'ใช่' : 'ไม่'])} /></section>
+      <section style={{ marginTop: 0 }}><h2>รุ่นทั้งหมด</h2>
+        <Table heads={['รุ่น', 'สถานะ', 'ใช้ในรอบ']} rows={vs.map(x => [x.id,
+          x.id === id ? <b>รุ่น {x.v} (กำลังดู)</b> : <a href={`#${x.status === 'draft' ? 'surveyedit' : 'survey'}-${x.id}`}>รุ่น {x.v}</a>,
+          <Status map={S_SURVEY} k={surveyState(db, x)} />, db.rounds.filter(r => r.sid === x.id).length + ' รอบ'])} /></section>
+    </div>
+  </>;
+}
+
+const Chips = ({ list, value, onChange }) => <div className="filters">{list.map(([k, t]) => <button key={k} className="chip" aria-pressed={value === k} onClick={() => onChange(k)}>{t}</button>)}</div>;
+const stateChips = map => [['all', 'ทั้งหมด'], ...Object.entries(map).map(([k, v]) => [k, v[0]])];
+
+function Rounds() {
+  const { db } = useApp(), [f, setF] = useState('all');
+  return <>
+    <Head title="รอบสำรวจ" sub="หนึ่งรอบใช้แบบสำรวจหนึ่งรุ่นกับผู้ตอบหนึ่งกลุ่ม"><a className="btn fill" href="#roundnew">สร้างรอบสำรวจ</a></Head>
+    <Chips list={stateChips(S_ROUND)} value={f} onChange={setF} />
+    <Table heads={['ชื่อรอบ', 'กลุ่มผู้ตอบ', 'ช่วงเวลา', 'คำตอบ', 'สถานะ']} empty="ยังไม่มีรอบในสถานะนี้"
+      rows={db.rounds.filter(r => f === 'all' || r.status === f).map(r => [r.id,
+        <a href={'#round-' + r.id}>{r.name}</a>, r.group, `${day(r.open)} ถึง ${day(r.close)}`,
+        r.n + (r.invited ? ` จาก ${r.invited}` : '') + ' คน', <Status map={S_ROUND} k={r.status} />])} />
+  </>;
+}
+
+function RoundNew({ id }) {
+  const { db, up, say } = useApp(), ok = db.surveys.filter(s => s.status === 'ok');
+  const [v, setV] = useState({ sid: ok.some(s => s.id === id) ? id : ok[0].id, name: '', group: GROUPS[0], mode: 'anon', open: iso(0), close: iso(14), invited: '', notice: NOTICE });
+  const [tried, setTried] = useState(false);
+  const set = k => e => setV({ ...v, [k]: e.target.value });
+  const err = {
+    name: !v.name.trim() && 'ใส่ชื่อรอบ',
+    close: (!v.open || !v.close || v.close < v.open) && 'วันปิดต้องไม่ก่อนวันเปิด',
+    invited: v.invited !== '' && !(+v.invited >= 1) && 'ใส่ตั้งแต่ 1 คนขึ้นไป หรือเว้นว่าง',
+    notice: !v.notice.trim() && 'ใส่คำชี้แจงให้ผู้ตอบอ่านก่อนเริ่ม',
+  };
+  const save = e => {
+    e.preventDefault(); setTried(true);
+    if (Object.values(err).some(Boolean)) return say('ยังสร้างรอบไม่ได้ ดูช่องที่มีข้อความเตือน');
+    const n = uid('r');
+    up(d => d.rounds.unshift({ ...v, name: v.name.trim(), id: n, invited: v.invited === '' ? null : +v.invited, status: 'draft', n: 0, counts: {} }), `สร้างรอบ ${v.name.trim()}`);
+    go('round-' + n); say('สร้างรอบแล้ว ตรวจอีกครั้งก่อนเปิดรับคำตอบ');
+  };
+  return <>
+    <Head back={['rounds', 'รายการรอบสำรวจ']} title="สร้างรอบสำรวจ" />
+    <form className="stackv" style={{ maxWidth: 780 }} onSubmit={save} noValidate>
+      <Field id="rs" label="แบบสำรวจที่ใช้" hint="เลือกได้เฉพาะรุ่นที่ยืนยันแล้ว">
+        <select id="rs" value={v.sid} onChange={set('sid')}>{ok.map(s => <option key={s.id} value={s.id}>{s.title} รุ่น {s.v}</option>)}</select></Field>
+      <Field id="rn" label="ชื่อรอบ" hint="เช่น นักศึกษา ต้นภาค 2/2569" err={tried && err.name}><input id="rn" value={v.name} onChange={set('name')} /></Field>
+      <div className="grid2">
+        <Field id="rg" label="กลุ่มผู้ตอบ"><select id="rg" value={v.group} onChange={set('group')}>{GROUPS.map(g => <option key={g}>{g}</option>)}</select></Field>
+        <Field id="ri" label="จำนวนผู้ได้รับเชิญ" hint="เว้นว่างถ้าไม่ทราบ ระบบจะไม่คำนวณอัตราการตอบ" err={tried && err.invited}><input id="ri" type="number" min="1" inputMode="numeric" value={v.invited} onChange={set('invited')} /></Field>
+        <Field id="ro" label="วันเปิด"><input id="ro" type="date" value={v.open} onChange={set('open')} /></Field>
+        <Field id="rc" label="วันปิด" err={tried && err.close}><input id="rc" type="date" value={v.close} onChange={set('close')} /></Field>
+      </div>
+      <div className="pick" role="radiogroup" aria-label="โหมดการตอบ"><p className="lab">โหมดการตอบ</p>
+        {[['anon', 'นิรนาม: ไม่เก็บข้อมูลที่ระบุตัวผู้ตอบ'], ['named', 'ระบุตัวตน: เก็บรหัสผู้ตอบ และแสดงตามสิทธิ์เท่านั้น']].map(([k, t]) =>
+          <label key={k}><input type="radio" name="mode" checked={v.mode === k} onChange={() => setV({ ...v, mode: k })} /><span>{t}</span></label>)}</div>
+      <Field id="rt" label="คำชี้แจงก่อนตอบ" err={tried && err.notice}><textarea id="rt" value={v.notice} onChange={set('notice')} /></Field>
+      <div className="acts"><button className="btn fill">สร้างรอบสำรวจ</button><a className="btn quiet" href="#rounds">ยกเลิก</a></div>
+    </form>
+  </>;
+}
+
+function Round({ id }) {
+  const { db, up, ask, say, can } = useApp(), r = db.rounds.find(x => x.id === id);
+  if (!r) return <Missing />;
+  const s = surveyOf(db, r), link = 'https://p6.example/s/' + r.id;
+  const turn = (st, log) => up(d => {
+    const x = d.rounds.find(a => a.id === id); x.status = st;
+    if (st === 'open' && x.open > iso(0)) x.open = iso(0);
+    if (st === 'closed' && x.close > iso(0)) x.close = iso(0);
+  }, log + ' ' + r.name);
+  const copy = () => {
+    const fail = () => say('คัดลอกไม่ได้ เลือกข้อความลิงก์แล้วคัดลอกเอง');
+    try { navigator.clipboard.writeText(link).then(() => say('คัดลอกลิงก์แล้ว'), fail); } catch (e) { fail(); }
+  };
+  const open = () => ask({ title: 'เปิดรอบสำรวจ', body: `ผู้ที่มีลิงก์จะเริ่มตอบได้ทันที และแบบสำรวจรุ่น ${s.v} จะถูกล็อก`, ok: 'เปิดรอบ', run: () => { turn('open', 'เปิดรอบ'); say('เปิดรอบแล้ว ส่งลิงก์ให้ผู้ตอบได้เลย'); } });
+  const close = () => ask({ title: 'ปิดรอบสำรวจ', body: `ตอนนี้มี ${r.n} คำตอบ หลังปิดแล้วลิงก์จะไม่รับคำตอบเพิ่ม`, ok: 'ปิดรอบ', run: () => { turn('closed', 'ปิดรอบ'); say('ปิดรอบแล้ว'); } });
+  return <>
+    <Head back={['rounds', 'รายการรอบสำรวจ']} title={r.name} sub={<Status map={S_ROUND} k={r.status} />}>
+      {r.status === 'draft' && <button className="btn fill" onClick={open}>เปิดรอบ</button>}
+      {r.status === 'open' && <button className="btn" onClick={close}>ปิดรอบ</button>}
+      {r.status !== 'draft' && can('results') && <a className="btn fill" href={'#results-' + r.id}>ดูผล</a>}
+    </Head>
+    <Facts r={r} />
+    <div className="split">
+      <section><h2>ส่งให้ผู้ตอบ</h2>
+        {r.status === 'draft' && <p className="note">ลิงก์และ QR Code จะใช้ได้หลังเปิดรอบ</p>}
+        {r.status === 'closed' && <p className="note">รอบนี้ปิดแล้ว ผู้ที่เปิดลิงก์จะเห็นหน้าแจ้งว่าปิดรับคำตอบ <a href={'#answer-' + r.id}>ดูหน้านั้น</a></p>}
+        {r.status === 'open' && <div className="stackv">
+          <Field id="lk" label="ลิงก์แบบสำรวจ" hint="ลิงก์ตัวอย่าง ยังเปิดจากเครื่องอื่นไม่ได้"><input id="lk" readOnly value={link} onFocus={e => e.target.select()} /></Field>
+          <div className="acts"><button className="btn fill" onClick={copy}>คัดลอกลิงก์</button><a className="btn" href={'#answer-' + r.id}>เปิดหน้าผู้ตอบ</a></div>
+          <QR text={link} /></div>}
+      </section>
+      <section style={{ marginTop: 0 }}><h2>การตั้งค่า</h2>
+        <Table kv heads={['รายการ', 'ค่า']} rows={[
+          ['a', 'แบบสำรวจ', <a href={'#survey-' + s.id}>{s.title} รุ่น {s.v}</a>],
+          ['b', 'กลุ่มผู้ตอบ', r.group],
+          ['c', 'โหมดการตอบ', r.mode === 'anon' ? 'นิรนาม' : 'ระบุตัวตน'],
+          ['d', 'คำชี้แจง', r.notice]]} /></section>
+    </div>
+  </>;
+}
+
+function Import() {
+  const { db, up, ask, say, can } = useApp(), [k, setK] = useState(null);
+  const r = db.rounds.find(x => x.id === 'r4'), s = surveyOf(db, r), f = k && FILES[k], qs = s.qs.filter(q => q.type !== 'text');
+  const check = row => [
+    ...(row[1] !== s.v ? [`รุ่น ${row[1]} ไม่ตรงกับรอบนี้ (รุ่น ${s.v})`] : []),
+    ...qs.flatMap((q, i) => {
+      const v = row[i + 2];
+      if (v === '') return q.req ? [`${q.id} ต้องตอบแต่ไม่มีค่า`] : [];
+      return v < 1 || v > q.opts.length ? [`${q.id} มีค่า ${v} อยู่นอกสเกล 1–${q.opts.length}`] : [];
+    })];
+  const errs = f ? f.rows.map(check) : [], bad = errs.filter(e => e.length).length, dup = f && db.imported.includes(f.name);
+  const run = () => {
+    up(d => {
+      const x = d.rounds.find(a => a.id === 'r4');
+      f.rows.forEach(row => {
+        x.n++;
+        qs.forEach((q, i) => {
+          const c = x.counts[q.id] = x.counts[q.id] || blank(q), v = row[i + 2];
+          c[v === '' ? c.length - 1 : v - 1]++;
+        });
+      });
+      d.imported.push(f.name);
+    }, `นำเข้า ${f.name} จำนวน ${f.rows.length} คำตอบ`);
+    say(`นำเข้า ${f.rows.length} คำตอบแล้ว`);
+  };
+  return <>
+    <Head title="นำเข้าข้อมูล" sub="นำคำตอบจากไฟล์ CSV หรือ XLSX เข้ารอบสำรวจที่ปิดแล้ว" />
+    <section><h2>เลือกไฟล์</h2>
+      <p style={{ marginBottom: 12 }}>นำเข้าสู่รอบ <b>{r.name}</b> ซึ่งมี {r.n} คำตอบ ต้นแบบนี้ใช้ไฟล์ตัวอย่างแทนการอัปโหลด</p>
+      <Chips list={Object.entries(FILES).map(([a, x]) => [a, `${x.label}: ${x.name}`])} value={k} onChange={setK} /></section>
+    {f && <section>
+      <h2>{dup ? 'ไฟล์นี้นำเข้าแล้ว' : bad ? `พบข้อผิดพลาด ${bad} จาก ${f.rows.length} แถว` : `ตรวจผ่านทั้ง ${f.rows.length} แถว`}</h2>
+      <p style={{ marginBottom: 12 }}>{dup ? 'ระบบจะไม่เพิ่มคำตอบซ้ำ เลือกไฟล์อื่นเพื่อนำเข้าเพิ่ม' : bad ? 'ยังไม่มีข้อมูลถูกบันทึก แก้ไฟล์ตามรายการแล้วเลือกใหม่' : 'ตรวจตัวอย่างข้อมูล แล้วกดยืนยันเพื่อบันทึก'}</p>
+      <Table heads={['รหัสคำตอบ', 'รุ่น', ...qs.map(q => q.id), 'ผลตรวจ']}
+        rows={f.rows.map((row, i) => [row[0], ...row.map(x => x === '' ? 'ไม่ตอบ' : x), errs[i].length ? <span className="err">{errs[i].join(', ')}</span> : 'ผ่าน'])} />
+      <div className="acts" style={{ marginTop: 18 }}>
+        {dup
+          ? can('results') && <a className="btn fill" href="#results-r4">ดูผลของรอบนี้</a>
+          : <button className="btn fill" disabled={bad > 0} onClick={() => ask({ title: 'ยืนยันการนำเข้า', body: `เพิ่ม ${f.rows.length} คำตอบในรอบ ${r.name}`, ok: 'นำเข้า', run })}>ยืนยันการนำเข้า</button>}
+      </div></section>}
+  </>;
+}
+
+// ---------- ผลสำรวจ ประเด็น รายงาน ตั้งค่า ----------
+function Results({ id }) {
+  const { db } = useApp(), live = db.rounds.filter(r => r.status !== 'draft');
+  const r = live.find(x => x.id === id) || live[0], s = surveyOf(db, r), cs = db.comments.filter(c => c.r === r.id);
+  return <>
+    <Head title="ผลสำรวจ" sub={`${s.title} รุ่น ${s.v}, ${r.mode === 'anon' ? 'ตอบแบบนิรนาม' : 'ตอบแบบระบุตัวตน'}`}>
+      {r.n >= MIN_GROUP && <a className="btn fill" href={'#comments-' + r.id}>อ่านความเห็น {cs.length} รายการ</a>}
+    </Head>
+    <div style={{ maxWidth: 420, marginBottom: 22 }}><RoundSelect id="rr" label="รอบสำรวจ" value={r.id} onChange={v => go('results-' + v)} list={live} /></div>
+    {r.n < MIN_GROUP ? <Hidden r={r} /> : <>
+      <Facts r={r} /><Sheet r={r} s={s} />
+      {s.qs.filter(q => q.type === 'choice').map(q => {
+        const c = countsOf(r, q), n = sum(c.slice(0, -1));
+        return <section key={q.id}><h2>{q.text}</h2><p className="small soft">ตอบข้อนี้ {n} คน ไม่ตอบ {c[c.length - 1]} คน</p>
+          {q.opts.map((o, i) => [o, c[i], i]).sort((a, b) => b[1] - a[1]).map(([o, x, i]) =>
+            <div className="bar" key={i}><span>{o}</span><div>{x > 0 && <i style={{ width: x / n * 100 + '%' }} />}</div><b className="num">{x} คน</b></div>)}</section>;
+      })}
+      <section><h2>วิธีคำนวณ</h2><p style={{ maxWidth: '68ch' }}>ค่าเฉลี่ย = ผลรวมของ (คะแนน × จำนวนคนที่เลือก) หารด้วยจำนวนคนที่ตอบข้อนั้น คนที่ไม่ตอบจะไม่ถูกนับเป็นศูนย์</p></section>
+    </>}
+  </>;
+}
+
+function Comments({ id }) {
+  const { db, up, edit, say } = useApp(), r = db.rounds.find(x => x.id === id), [sel, setSel] = useState([]), [f, setF] = useState('all');
+  if (!r) return <Missing />;
+  const all = db.comments.filter(c => c.r === id), list = all.filter(c => f === 'all' || (f === 'none' ? !c.cat : !!c.issue));
+  const make = () => {
+    const n = uid('i'), cat = (db.comments.find(c => sel.includes(c.id) && c.cat) || { cat: '' }).cat;
+    up(d => {
+      d.issues.unshift({ id: n, v: 1, title: '', kind: 'issue', cat, rec: '', r: id, qid: '', status: 'draft', by: '', ci: '', cis: '' });
+      d.comments.forEach(c => { if (sel.includes(c.id)) c.issue = n; });
+    }, `สร้างประเด็นจาก ${sel.length} ความเห็น`);
+    go('issue-' + n); say('สร้างประเด็นแล้ว ใส่ชื่อและข้อเสนอแนะต่อได้เลย');
+  };
+  return <>
+    <Head back={['results-' + id, 'ผลสำรวจ']} title="ความเห็นปลายเปิด" sub={r.name} />
+    {r.n < MIN_GROUP ? <Hidden r={r} /> : <>
+      <Chips value={f} onChange={setF} list={[['all', `ทั้งหมด ${all.length}`], ['none', `ยังไม่จัดหมวด ${all.filter(c => !c.cat).length}`], ['used', `อยู่ในประเด็นแล้ว ${all.filter(c => c.issue).length}`]]} />
+      {!list.length && <p className="note">{all.length ? 'ไม่มีความเห็นในตัวกรองนี้' : 'รอบนี้ไม่มีความเห็นปลายเปิด'}</p>}
+      {list.map(c => {
+        const is = db.issues.find(i => i.id === c.issue);
+        return <div className="comment" key={c.id}>
+          <input type="checkbox" aria-label={'เลือก: ' + c.text} disabled={!edit || !!is} checked={sel.includes(c.id) || !!is}
+            onChange={e => setSel(e.target.checked ? [...sel, c.id] : sel.filter(x => x !== c.id))} />
+          <div><p>{c.text}</p>{is && <p className="small soft">อยู่ในประเด็น <a href={'#issue-' + is.id}>{is.title || 'ไม่มีชื่อ'}</a></p>}</div>
+          <CatSelect label={'หมวดของ: ' + c.text} value={c.cat} disabled={!edit} onChange={v => up(d => { d.comments.find(x => x.id === c.id).cat = v; })} />
+        </div>;
+      })}
+      {edit && sel.length > 0 && <div className="bulk"><b>เลือก {sel.length} ความเห็น</b>
+        <div className="acts"><button className="btn quiet" onClick={() => setSel([])}>ยกเลิกการเลือก</button><button className="btn fill" onClick={make}>สร้างประเด็น</button></div></div>}
+    </>}
+  </>;
+}
+
+const KIND = { issue: 'Issue (ส่ง P1)', need: 'Need (ส่ง P2)' };
+
+function Issues() {
+  const { db, edit } = useApp(), [f, setF] = useState('all'), n = db.issues.filter(i => i.status === 'approved').length;
+  return <>
+    <Head title="ประเด็น" sub="ปัญหาและความต้องการที่คัดจากผลสำรวจ ก่อนส่งให้ระบบหลัก">
+      {edit && <a className="btn fill" href="#send">ส่งต่อ P1/P2 ({n})</a>}
+    </Head>
+    <Chips list={stateChips(S_ISSUE)} value={f} onChange={setF} />
+    <Table heads={['ประเด็น', 'ประเภท', 'หมวด', 'สถานะ', 'รหัส CI']} empty="ไม่มีประเด็นในสถานะนี้ สร้างประเด็นได้จากหน้าความเห็นปลายเปิด"
+      rows={db.issues.filter(i => f === 'all' || i.status === f).map(i => [i.id,
+        <a href={'#issue-' + i.id}>{i.title || 'ประเด็นไม่มีชื่อ'}</a>, KIND[i.kind], i.cat || 'ยังไม่จัดหมวด',
+        <Status map={S_ISSUE} k={i.status} />, i.ci || (i.kind === 'need' ? 'ไม่ใช้' : 'ยังไม่มี')])} />
+  </>;
+}
+
+function Issue({ id }) {
+  const { db, up, ask, say, edit } = useApp(), i = db.issues.find(x => x.id === id);
+  if (!i) return <Missing />;
+  const r = db.rounds.find(x => x.id === i.r), s = surveyOf(db, r), cs = db.comments.filter(c => c.issue === id);
+  const q = s.qs.find(x => x.id === i.qid), lock = !edit || i.status !== 'draft';
+  const set = k => v => up(d => { d.issues.find(x => x.id === id)[k] = v; });
+  const need = [['ใส่ชื่อประเด็น', i.title.trim()], ['เลือกหมวด', i.cat], ['มีหลักฐานอย่างน้อย 1 รายการ', cs.length || q], ['ใส่ข้อเสนอแนะ', i.rec.trim()]];
+  const ready = need.every(x => x[1]);
+  const approve = () => ask({
+    title: 'รับรองประเด็น', body: 'หลังรับรองจะแก้ไม่ได้ และประเด็นจะพร้อมส่งให้ระบบหลัก', ok: 'รับรอง',
+    run: () => { up(d => { Object.assign(d.issues.find(x => x.id === id), { status: 'approved', by: 'ผู้วิเคราะห์หลักสูตร' }); }, 'รับรองประเด็น ' + i.title); say('รับรองแล้ว'); },
+  });
+  const reply = () => {
+    const ci = 'CI-2569-0' + (20 + db.issues.filter(x => x.ci).length);
+    up(d => { Object.assign(d.issues.find(x => x.id === id), { status: 'ci', ci, cis: 'รับเรื่องแล้ว' }); }, `ได้รับ ${ci} จาก P1`);
+    say('ได้รับรหัส CI แล้ว');
+  };
+  const revise = () => {
+    up(d => { const x = d.issues.find(a => a.id === id); Object.assign(x, { v: x.v + 1, status: 'draft', by: '' }); }, `เปิดแก้ประเด็น ${i.title} รุ่น ${i.v + 1}`);
+    say('เปิดรุ่นใหม่ให้แก้แล้ว รหัสประเด็นยังเป็นรหัสเดิม');
+  };
+  return <>
+    <Head back={['issues', 'รายการประเด็น']} title={i.title || 'ประเด็นใหม่'} sub={<><Status map={S_ISSUE} k={i.status} /> รุ่น {i.v}{i.by && `, รับรองโดย${i.by}`}</>}>
+      {edit && i.status === 'draft' && <button className="btn fill" disabled={!ready} onClick={approve}>รับรองประเด็น</button>}
+      {edit && i.status !== 'draft' && <button className="btn" onClick={revise}>แก้เป็นรุ่นใหม่</button>}
+      {edit && i.status === 'approved' && <a className="btn fill" href="#send">ส่งต่อ {i.kind === 'issue' ? 'P1' : 'P2'}</a>}
+    </Head>
+    <div className="split">
+      <div className="stackv">
+        <Field id="it" label="ชื่อประเด็น"><input id="it" value={i.title} disabled={lock} onChange={e => set('title')(e.target.value)} /></Field>
+        <div className="grid2">
+          <Field id="ik" label="ประเภท"><select id="ik" value={i.kind} disabled={lock} onChange={e => set('kind')(e.target.value)}>{Object.entries(KIND).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></Field>
+          <Field id="ic" label="หมวด"><CatSelect id="ic" value={i.cat} disabled={lock} onChange={set('cat')} /></Field></div>
+        <Field id="ir" label="ข้อเสนอแนะ"><textarea id="ir" value={i.rec} disabled={lock} onChange={e => set('rec')(e.target.value)} /></Field>
+        <section><h2>หลักฐานจาก {r.name}</h2>
+          <Field id="iq" label="คะแนนที่เกี่ยวข้อง"><select id="iq" value={i.qid} disabled={lock} onChange={e => set('qid')(e.target.value)}>
+            <option value="">ไม่ใช้คะแนน</option>{ratings(s).map(x => <option key={x.id} value={x.id}>{x.text}</option>)}</select></Field>
+          {q && <p style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', margin: '12px 0' }}>
+            <Five v={mean(countsOf(r, q)) || 0} k={q.opts.length} /><b className="num">{f2(mean(countsOf(r, q)))}</b><span className="soft">ตอบ {sum(countsOf(r, q).slice(0, -1))} คน</span></p>}
+          <Table heads={['ความเห็น']} empty="ยังไม่มีความเห็นแนบ เลือกได้จากหน้าความเห็นปลายเปิด" rows={cs.map(c => [c.id, c.text])} /></section>
+      </div>
+      <aside className="stackv">
+        {i.status === 'draft' && <div className="note"><h3>ก่อนรับรองต้องมี</h3>
+          <ul className="steps">{need.map(([t, ok]) => <li key={t} className={ok ? 'on' : ''}><i />{t}<span className="sr">{ok ? 'ครบแล้ว' : 'ยังขาด'}</span></li>)}</ul></div>}
+        <div className="note"><h3>สถานะจากระบบหลัก</h3>
+          {i.ci
+            ? <><p><b>{i.ci}</b> {i.cis}</p><p className="small soft">P1 เป็นผู้ดูแลและปิด CI หน้านี้แสดงสถานะเท่านั้น</p></>
+            : <p>{i.status === 'sent' ? (i.kind === 'issue' ? 'ส่งแล้ว รอรหัส CI จาก P1' : 'ส่งให้ P2 แล้ว') : 'ยังไม่ได้ส่ง'}</p>}
+          {i.status === 'sent' && i.kind === 'issue' && <button className="btn" style={{ marginTop: 10 }} onClick={reply}>จำลองคำตอบจาก P1</button>}</div>
+      </aside>
+    </div>
+  </>;
+}
+
+function Send() {
+  const { db, up, ask, say, edit } = useApp(), ok = db.issues.filter(i => i.status === 'approved');
+  const rs = db.rounds.filter(r => r.status === 'closed' && r.n >= MIN_GROUP && !db.sends.some(h => h.what === 'ผลสรุป: ' + r.name));
+  const [sel, setSel] = useState(ok.map(i => i.id));
+  const items = [
+    ...ok.map(i => ({ id: i.id, to: i.kind === 'issue' ? 'P1' : 'P2', what: `${i.kind === 'issue' ? 'Issue' : 'Need'}: ${i.title} (รุ่น ${i.v})`, inc: 'ชื่อ หมวด ข้อเสนอแนะ คะแนนสรุป' })),
+    ...rs.map(r => ({ id: r.id, to: 'P1', what: 'ผลสรุป: ' + r.name, inc: 'n จำนวนไม่ตอบ ค่าเฉลี่ยรายข้อ วิธีคำนวณ' }))];
+  const picked = items.filter(x => sel.includes(x.id));
+  const run = () => {
+    const ids = picked.map(() => uid('h'));
+    up(d => picked.forEach((p, n) => {
+      const i = d.issues.find(x => x.id === p.id); if (i) i.status = i.ci ? 'ci' : 'sent';
+      d.sends.unshift({ id: ids[n], at: now(), what: p.what, to: p.to, ok: true, msg: 'ปลายทางรับแล้ว' });
+    }), `ส่ง ${picked.length} รายการไประบบหลัก`);
+    setSel([]); say(`ส่งแล้ว ${picked.length} รายการ`);
+  };
+  const again = h => { up(d => { Object.assign(d.sends.find(x => x.id === h.id), { ok: true, at: now(), msg: 'ปลายทางรับแล้ว (ส่งใหม่)' }); }, 'ส่งใหม่ ' + h.what); say('ส่งใหม่สำเร็จ'); };
+  return <>
+    <Head back={['issues', 'รายการประเด็น']} title="ส่งต่อ P1/P2" sub="ส่งเฉพาะผลสรุปและประเด็นที่รับรองแล้ว ไม่ส่งคำตอบรายบุคคล" />
+    <section><h2>พร้อมส่ง</h2>
+      <Table heads={['รายการ', 'ปลายทาง', 'ข้อมูลที่ส่ง']} empty="ไม่มีรายการรอส่ง รับรองประเด็นก่อน แล้วรายการจะขึ้นที่นี่"
+        rows={items.map(x => [x.id, <label className="check"><input type="checkbox" disabled={!edit} checked={sel.includes(x.id)}
+          onChange={e => setSel(e.target.checked ? [...sel, x.id] : sel.filter(a => a !== x.id))} />{x.what}</label>, x.to, x.inc])} />
+      {edit && items.length > 0 && <div className="acts" style={{ marginTop: 18 }}><button className="btn fill" disabled={!picked.length}
+        onClick={() => ask({ title: `ส่ง ${picked.length} รายการ`, body: 'ปลายทางจะเห็นข้อมูลตามรายการที่เลือก ต้นแบบนี้จำลองการส่ง ไม่มีข้อมูลออกจากหน้านี้', ok: 'ส่ง', run })}>ส่ง {picked.length} รายการ</button></div>}</section>
+    <section><h2>ประวัติการส่ง</h2>
+      <Table heads={['รายการ', 'ปลายทาง', 'เวลา', 'ผล', '']} rows={db.sends.map(h => [h.id, h.what, h.to, h.at,
+        h.ok ? h.msg : <span className="err">ส่งไม่สำเร็จ: {h.msg}</span>, !h.ok && edit ? <button className="btn" onClick={() => again(h)}>ส่งใหม่</button> : null])} /></section>
+  </>;
+}
+
+function Reports() {
+  const { db, say } = useApp(), live = db.rounds.filter(r => r.status !== 'draft'), [id, setId] = useState('r1');
+  const r = live.find(x => x.id === id), s = surveyOf(db, r), no = t => () => say(`ต้นแบบนี้ยังไม่สร้างไฟล์ ${t} จริง`);
+  return <>
+    <Head title="รายงาน" sub="ตรวจตัวอย่างก่อนดาวน์โหลด">
+      {r.n >= MIN_GROUP && <><button className="btn" onClick={no('XLSX')}>ดาวน์โหลด XLSX</button><button className="btn fill" onClick={no('PDF')}>ดาวน์โหลด PDF</button></>}
+    </Head>
+    <div style={{ maxWidth: 420, marginBottom: 22 }}><RoundSelect id="pr" label="รอบสำรวจ" value={id} onChange={setId} list={live} /></div>
+    {r.n < MIN_GROUP ? <Hidden r={r} /> : <article className="a4">
+      <span className="demo">DEMO</span>
+      <h2 style={{ margin: '14px 0 2px', fontSize: 24 }}>รายงานผล{s.title}</h2><p style={{ marginBottom: 20 }}>{r.name}</p>
+      <Table kv heads={['รายการ', 'รายละเอียด']} rows={[
+        ['a', 'ช่วงเวลา', `${day(r.open)} ถึง ${day(r.close)}`],
+        ['b', 'แหล่งข้อมูล', `P6 แบบสำรวจรุ่น ${s.v}`],
+        ['c', 'ข้อมูล ณ', now()],
+        ['d', 'ผู้ตอบ', `${r.n} คน จากผู้ได้รับเชิญ ${r.invited == null ? 'ไม่ทราบจำนวน' : r.invited + ' คน'}`]]} />
+      <h3 style={{ margin: '26px 0 6px' }}>คะแนนรายข้อ</h3>
+      <Table heads={['คำถาม', 'ตอบ', 'ไม่ตอบ', 'เฉลี่ย']} rows={ratings(s).map(q => { const c = countsOf(r, q); return [q.id, q.text, sum(c.slice(0, -1)), c[c.length - 1], <b className="num">{f2(mean(c))}</b>]; })} />
+      <h3 style={{ margin: '26px 0 6px' }}>ประเด็นที่รับรองแล้ว</h3>
+      <Table heads={['ประเด็น', 'ข้อเสนอแนะ']} empty="ยังไม่มีประเด็นที่รับรองจากรอบนี้" rows={db.issues.filter(i => i.r === id && i.status !== 'draft').map(i => [i.id, i.title, i.rec])} />
+    </article>}
+  </>;
+}
+
+function Config() {
+  const { db, up, say } = useApp(), [t, setT] = useState('ref');
+  return <>
+    <Head title="ตั้งค่า" />
+    <Chips value={t} onChange={setT} list={[['ref', 'ข้อมูลอ้างอิง'], ['user', 'ผู้ใช้และสิทธิ์'], ['log', 'ประวัติการทำงาน']]} />
+    {t === 'ref' && <><p style={{ marginBottom: 14, maxWidth: '68ch' }}>ข้อมูลชุดนี้รับมาจากระบบอื่นผ่าน IF01 แก้ที่ P6 ไม่ได้ รายการด้านล่างเป็นตัวอย่าง</p>
+      <Table heads={['รายการ', 'ชนิด', 'ที่มา']} rows={[
+        ...GROUPS.map(g => [g, g, 'กลุ่มผู้มีส่วนได้ส่วนเสีย', 'IF01 รุ่นตัวอย่าง 1']),
+        ...CATS.flatMap(([g, xs]) => xs.map(x => [x, x, g, 'IF01 รุ่นตัวอย่าง 1']))]} /></>}
+    {t === 'user' && <Table heads={['ผู้ใช้', 'บทบาท', 'เข้าใช้งาน']} rows={db.users.map((u, i) => [u[0], u[0],
+      <select aria-label={'บทบาทของ' + u[0]} value={u[1]} onChange={e => { const v = e.target.value; up(d => { d.users[i][1] = v; }, `เปลี่ยนบทบาท ${u[0]}`); say('เปลี่ยนบทบาทแล้ว'); }}>
+        {Object.entries(ROLES).slice(1).map(([k, x]) => <option key={k} value={k}>{x}</option>)}</select>,
+      <label className="check"><input type="checkbox" checked={u[2]} onChange={e => { const v = e.target.checked; up(d => { d.users[i][2] = v; }, `${v ? 'เปิด' : 'ปิด'}การใช้งาน ${u[0]}`); }} />{u[2] ? 'เปิดอยู่' : 'ปิดอยู่'}</label>])} />}
+    {t === 'log' && <Table heads={['สิ่งที่ทำ', 'ผู้ทำ', 'เวลา']} rows={db.log.map((l, i) => [i, l.what, l.who, l.at])} />}
+  </>;
+}
+
+const Missing = () => <>
+  <Head title="ไม่พบหน้านี้" sub="รายการอาจถูกลบ หรือหน้าเพิ่งโหลดใหม่จนข้อมูลที่ลองสร้างหายไป" />
+  <a className="btn fill" href="#dashboard">ไปหน้าภาพรวม</a></>;
+
+// ---------- หน้าผู้ตอบ เข้าสู่ระบบ และโครงหลัก ----------
+const RespBox = ({ back, k, children }) => <div className="respin"><div className="rbrand"><Logo /><span>แบบสำรวจเพื่อพัฒนาหลักสูตร</span><ModeBtn /></div><div className="enter" key={k}>{children}</div>
+  <p style={{ marginTop: 40 }} className="small soft"><span className="demo">DEMO</span> หน้านี้คือสิ่งที่ผู้ตอบเห็น <a href={'#' + back}>กลับไปหลังบ้าน</a></p></div>;
+
+function Respond({ id }) {
+  const { db, up } = useApp(), r = db.rounds.find(x => x.id === id);
+  const [step, setStep] = useState('intro'), [v, setV] = useState({}), [tried, setTried] = useState(false);
+  if (!r) return <RespBox back="dashboard" k="none"><h1>ไม่พบแบบสำรวจ</h1><p>ตรวจลิงก์อีกครั้ง หรือขอลิงก์ใหม่จากผู้ส่ง</p></RespBox>;
+  const back = 'round-' + id, s = surveyOf(db, r);
+  const has = q => q.type === 'text' ? !!(v[q.id] || '').trim() : v[q.id] != null, miss = s.qs.filter(q => q.req && !has(q));
+
+  if (step === 'done') return <RespBox back={back} k="done"><h1>ส่งคำตอบแล้ว ขอบคุณ</h1>
+    <p style={{ marginTop: 12 }}>หลักสูตรจะใช้ผลรวมของทุกคนไปพิจารณาปรับปรุง ปิดหน้านี้ได้เลย</p></RespBox>;
+
+  if (r.status !== 'open') return <RespBox back={back} k="shut"><h1>{r.status === 'draft' ? 'แบบสำรวจยังไม่เปิด' : 'แบบสำรวจนี้ปิดแล้ว'}</h1>
+    <p style={{ marginTop: 12 }}>{r.status === 'draft' ? `เริ่มตอบได้วันที่ ${day(r.open)}` : `ปิดรับคำตอบเมื่อ ${day(r.close)} ขอบคุณที่สนใจให้ความเห็น`}</p></RespBox>;
+
+  if (db.answered.includes(id)) return <RespBox back={back} k="again"><h1>คุณตอบแบบสำรวจนี้แล้ว</h1><p style={{ margin: '12px 0 20px' }}>แต่ละคนตอบได้หนึ่งครั้ง</p>
+    <button className="btn" onClick={() => up(d => { d.answered = d.answered.filter(x => x !== id); })}>ลองตอบใหม่ (เฉพาะต้นแบบ)</button></RespBox>;
+
+  if (step === 'intro') return <RespBox back={back} k="intro"><h1>{s.title}</h1>
+    <p className="soft" style={{ marginBottom: 22 }}>สำหรับ{r.group} มี {s.qs.length} ข้อ ตอบได้ถึง {day(r.close)}</p>
+    <p>{r.notice}</p>
+    <div className="note" style={{ margin: '22px 0' }}><h3>{r.mode === 'anon' ? 'ตอบแบบนิรนาม' : 'ตอบแบบระบุตัวตน'}</h3>
+      <p>{r.mode === 'anon' ? 'ระบบไม่เก็บชื่อ อีเมล หรือรหัสของคุณ' : 'ระบบเก็บรหัสของคุณคู่กับคำตอบ เฉพาะผู้มีสิทธิ์เท่านั้นที่เห็น'}</p></div>
+    <button className="btn fill" onClick={() => { setStep('form'); scrollTo(0, 0); }}>เริ่มตอบ</button></RespBox>;
+
+  const send = e => {
+    e.preventDefault(); setTried(true);
+    if (miss.length) { document.getElementById('a' + miss[0].id).scrollIntoView({ block: 'center', behavior: CALM.matches ? 'auto' : 'smooth' }); return; }
+    const cid = uid('c');
+    up(d => {
+      const x = d.rounds.find(a => a.id === id); x.n++;
+      s.qs.forEach(q => {
+        if (q.type === 'text') { if (has(q)) d.comments.push({ id: cid + q.id, r: id, text: v[q.id].trim(), cat: '', issue: null }); return; }
+        const c = x.counts[q.id] = x.counts[q.id] || blank(q); c[has(q) ? v[q.id] : c.length - 1]++;
+      });
+      d.answered.push(id);
+    });
+    setStep('done'); scrollTo(0, 0);
+  };
+  return <RespBox back={back} k="form"><form onSubmit={send} noValidate>
+    <h1>{s.title}</h1>
+    <div className="prog"><span style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }} aria-hidden="true">{s.qs.map(q => <i key={q.id} className={has(q) ? 'on' : ''} />)}</span>
+      <span className="small" aria-live="polite">ตอบแล้ว {s.qs.filter(has).length} จาก {s.qs.length} ข้อ</span></div>
+    {s.qs.map((q, i) => <Answer key={q.id} pre="a" q={q} no={i + 1} value={v[q.id]} onChange={x => setV(o => ({ ...o, [q.id]: x }))} err={tried && q.req && !has(q)} />)}
+    <div className="acts" style={{ marginTop: 26 }}><button className="btn fill">ส่งคำตอบ</button>{tried && miss.length > 0 && <span className="err">เหลือข้อที่ต้องตอบ {miss.length} ข้อ</span>}</div>
+  </form></RespBox>;
+}
+
+// โลโก้: ช่องคะแนนสามช่อง ฝนช่องสุดท้ายด้วยสีเขียว
+const Logo = () => <svg className="logo" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="var(--ink)" />
+  {[10, 17, 24].map((x, i) => <circle key={x} cx={x} cy="17" r="3.4" fill={i === 2 ? 'var(--s5)' : 'none'} stroke={i === 2 ? 'var(--s5)' : 'var(--card)'} strokeWidth="1.5" />)}</svg>;
+
+const Login = () => <div className="login"><form onSubmit={e => { e.preventDefault(); go('dashboard'); }}>
+  <div className="lhead"><Logo /><ModeBtn /></div><h1>เข้าสู่ระบบ P6</h1>
+  <Field id="em" label="อีเมล"><input id="em" type="email" readOnly value="demo@p6.example" /></Field>
+  <Field id="pw" label="รหัสผ่าน"><input id="pw" type="password" readOnly value="demo-only" /></Field>
+  <button className="btn fill">เข้าสู่ระบบ</button>
+  <p className="small soft">หน้าตัวอย่าง ช่องกรอกถูกล็อกไว้และไม่มีการตรวจหรือเก็บรหัสผ่าน ผู้ตอบแบบสำรวจไม่ต้องเข้าสู่ระบบ</p></form></div>;
+
+// โหมดสว่าง/มืด: ค่าที่ผู้ใช้กดเลือกเก็บไว้ใน data-mode ของ <html> และชนะทุกอย่าง
+// ถ้ายังไม่เคยเลือก ให้ตาม data-theme ที่หน้าต่างภายนอกตั้งไว้ (ตัวดู artifact ของ Claude ตั้งตามธีมของแอป) แล้วจึงตามเครื่อง
+// ห้ามเขียน data-theme เอง เพราะตัวดูเป็นเจ้าของค่านั้นและจะเขียนทับ
+const SYS_DARK = matchMedia('(prefers-color-scheme: dark)'), CALM = matchMedia('(prefers-reduced-motion: reduce)'), ROOT = document.documentElement;
+const outerTheme = () => ['light', 'dark'].includes(ROOT.dataset.theme) ? ROOT.dataset.theme : SYS_DARK.matches ? 'dark' : 'light';
+function useTheme() {
+  const [pick, setPick] = useState(() => { try { const t = localStorage.getItem('p6-theme'); return t === 'light' || t === 'dark' ? t : null; } catch (e) { return null; } });
+  const [base, setBase] = useState(outerTheme);
+  useEffect(() => {
+    const f = () => setBase(outerTheme()), mo = new MutationObserver(f);
+    SYS_DARK.addEventListener('change', f); mo.observe(ROOT, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => { SYS_DARK.removeEventListener('change', f); mo.disconnect(); };
+  }, []);
+  const theme = pick || base;
+  useEffect(() => { if (pick) ROOT.dataset.mode = pick; else delete ROOT.dataset.mode; }, [pick]);
+  // เปลี่ยนธีมแบบวงกลมขยายออกจากปุ่มที่กด ถ้าเบราว์เซอร์รองรับและเครื่องไม่ได้ตั้งให้ลดการเคลื่อนไหว
+  const set = (t, from) => {
+    try { localStorage.setItem('p6-theme', t); } catch (e) { }
+    const apply = () => { ROOT.dataset.mode = t; ReactDOM.flushSync(() => setPick(t)); };
+    if (t === theme || !document.startViewTransition || CALM.matches) { ROOT.dataset.mode = t; setPick(t); return; }
+    const b = from ? from.getBoundingClientRect() : { left: innerWidth / 2, top: 0, width: 0, height: 0 };
+    const x = b.left + b.width / 2, y = b.top + b.height / 2, end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    try {
+      const vt = document.startViewTransition(apply);
+      vt.ready.then(() => ROOT.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+        { duration: 560, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => { });
+    } catch (e) { apply(); }
+  };
+  return [theme, set];
+}
+// ปุ่มไอคอนเดียว ใช้ที่แถบบน หน้าผู้ตอบ และหน้าเข้าสู่ระบบ
+function ModeBtn({ cls = '' }) {
+  const { theme, setTheme } = useApp(), dark = theme === 'dark';
+  const label = dark ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด';
+  return <button type="button" className={'ib tm ' + cls} aria-label={label} title={label} onClick={e => setTheme(dark ? 'light' : 'dark', e.currentTarget)}><Icon key={dark ? 'sun' : 'moon'} n={dark ? 'sun' : 'moon'} /></button>;
+}
+// ตัวเลือกสองช่องท้ายแถบเมนู ข้างปุ่มออกจากระบบ
+function ModeSwitch() {
+  const { theme, setTheme } = useApp();
+  return <div className="mode" data-on={theme} role="group" aria-label="โหมดการแสดงผล">
+    {[['light', 'sun', 'สว่าง'], ['dark', 'moon', 'มืด']].map(([k, ic, t]) =>
+      <button key={k} type="button" aria-pressed={theme === k} aria-label={'โหมด' + t} title={'โหมด' + t} onClick={e => setTheme(k, e.currentTarget)}><Icon n={ic} s={18} /></button>)}
+  </div>;
+}
+
+// ปิดกล่องที่เปิดค้างเมื่อกดนอกกล่องหรือกด Esc
+function useAway(open, close) {
+  const ref = useRef();
+  useEffect(() => {
+    if (!open) return;
+    const down = e => { if (ref.current && !ref.current.contains(e.target)) close(); };
+    const key = e => { if (e.key === 'Escape') close(); };
+    addEventListener('pointerdown', down); addEventListener('keydown', key);
+    return () => { removeEventListener('pointerdown', down); removeEventListener('keydown', key); };
+  }, [open]);
+  return ref;
+}
+
+function Bar({ menu, setMenu }) {
+  const { db, can, role } = useApp(), [q, setQ] = useState(''), [bell, setBell] = useState(false);
+  const findRef = useAway(!!q, () => setQ('')), bellRef = useAway(bell, () => setBell(false));
+  const t = q.trim().toLowerCase(), list = todos(db, can), n = sum(list.map(x => x[2]));
+  const hits = !t ? [] : [
+    ...(can('surveys') ? db.surveys.filter(s => !db.surveys.some(x => x.fam === s.fam && x.v > s.v)).map(s => ['แบบสำรวจ', s.title || 'แบบสำรวจไม่มีชื่อ', (s.status === 'draft' ? 'surveyedit-' : 'survey-') + s.id]) : []),
+    ...(can('rounds') ? db.rounds.map(r => ['รอบสำรวจ', r.name, 'round-' + r.id]) : can('results') ? db.rounds.filter(r => r.status !== 'draft').map(r => ['ผลสำรวจ', r.name, 'results-' + r.id]) : []),
+    ...(can('issues') ? db.issues.map(i => ['ประเด็น', i.title || 'ประเด็นไม่มีชื่อ', 'issue-' + i.id]) : []),
+  ].filter(h => h[1].toLowerCase().includes(t)).slice(0, 7);
+  return <header className="topbar">
+    <button className="ib menu-btn" aria-expanded={menu} aria-label={menu ? 'ปิดเมนู' : 'เปิดเมนู'} onClick={() => setMenu(!menu)}><Icon n="menu" /></button>
+    <div className="search" ref={findRef}><Icon n="search" s={18} />
+      <input type="search" aria-label="ค้นหาแบบสำรวจ รอบสำรวจ หรือประเด็น" placeholder="ค้นหาแบบสำรวจ รอบ หรือประเด็น" value={q} onChange={e => setQ(e.target.value)} />
+      {t && <div className="pop"><p className="small soft" aria-live="polite">{hits.length ? `พบ ${hits.length} รายการ` : 'ไม่พบรายการที่ตรงกัน ลองคำที่สั้นลง'}</p>
+        <ul>{hits.map(h => <li key={h[2]}><a href={'#' + h[2]} onClick={() => setQ('')}><span className="small soft">{h[0]}</span>{h[1]}</a></li>)}</ul></div>}
+    </div>
+    <div className="bar-r">
+      <div className="bell" ref={bellRef}>
+        <button className="ib" aria-expanded={bell} aria-label={`งานที่รออยู่ ${n} รายการ`} onClick={() => setBell(!bell)}><Icon n="bell" />{n > 0 && <span className="badge num">{n}</span>}</button>
+        {bell && <div className="pop right"><p className="lab">งานที่รออยู่</p>
+          {list.length ? <ul>{list.map(x => <li key={x[3]}><a href={'#' + x[1]} onClick={() => setBell(false)}><i style={{ '--c': x[4] }} />{x[3]}<b className="num">{x[2]}</b></a></li>)}</ul> : <p className="soft small">ไม่มีงานค้างสำหรับบทบาทนี้</p>}</div>}
+      </div>
+      <ModeBtn cls="hide-s" />
+      {can('config') && <a className="ib hide-s" href="#config" aria-label="ตั้งค่า"><Icon n="config" /></a>}
+      <div className="me"><span className="av"><Icon n="user" s={18} /></span><span className="me-t"><b>ผู้ใช้ตัวอย่าง</b><span className="small soft">{ROLES[role]}</span></span></div>
+      {can('surveys') && <a className="btn wide" href="#surveynew"><Icon n="plus" s={18} /><span className="wl">สร้างแบบสำรวจ</span></a>}
+    </div>
+  </header>;
+}
+
+const PAGES = { dashboard: Dashboard, surveys: Surveys, surveynew: SurveyNew, survey: SurveyView, surveyedit: SurveyEdit, rounds: Rounds, round: Round, roundnew: RoundNew, import: Import, results: Results, comments: Comments, issues: Issues, issue: Issue, send: Send, reports: Reports, config: Config };
+
+function Root() {
+  const read = () => (location.hash.slice(1) || 'dashboard').split('-');
+  const [[page, id], setAt] = useState(read), [db, setDb] = useState(SEED), [role, setRole] = useState('all');
+  const [theme, setTheme] = useTheme(), [askV, ask] = useState(null), [msg, setMsg] = useState(''), [toast, setToast] = useState(false), [menu, setMenu] = useState(false), main = useRef(), timer = useRef();
+  useEffect(() => {
+    const f = () => { setAt(read()); setMenu(false); scrollTo(0, 0); if (main.current) main.current.focus({ preventScroll: true }); };
+    addEventListener('hashchange', f); return () => removeEventListener('hashchange', f);
+  }, []);
+  const up = (fn, what) => setDb(d => {
+    const n = structuredClone(d); fn(n);
+    if (what) n.log.unshift({ at: now(), who: role === 'all' ? 'ผู้รีวิวต้นแบบ' : ROLES[role], what });
+    return n;
+  });
+  const say = t => {
+    setMsg(t); setToast(true); clearTimeout(timer.current);
+    timer.current = setTimeout(() => { setToast(false); timer.current = setTimeout(() => setMsg(''), 350); }, 3600);
+  };
+  const can = m => role === 'all' || (MENU.find(x => x[0] === m) || ['', '', []])[2].includes(role);
+  const top = PARENT[page] || page, View = PAGES[page] || Missing, known = !!PAGES[page];
+  const ctx = { db, up, ask, say, can, role, theme, setTheme, edit: role === 'all' || role === 'analyst' };
+  const firstNew = (db.comments.find(c => !c.cat) || { r: 'r3' }).r;
+  // เมนูย่อยใต้เมนูหลัก: [ลิงก์, ชื่อ, หน้าที่นับว่าอยู่ตรงนี้, จำนวนที่รอ]
+  const SUBS = {
+    surveys: [['surveynew', 'สร้างแบบสำรวจ', 'surveynew']],
+    results: [['comments-' + firstNew, 'ความเห็นปลายเปิด', 'comments', db.comments.filter(c => !c.cat).length]],
+    issues: [['send', 'ส่งต่อ P1/P2', 'send', db.issues.filter(i => i.status === 'approved').length]],
+  };
+  const link = m => <a href={'#' + m[0]} aria-current={top === m[0] && !(SUBS[m[0]] || []).some(x => x[2] === page) ? 'page' : undefined}><Icon n={m[0]} />{m[1]}</a>;
+
+  const shell = <div className="shell">
+    <aside className={'side' + (menu ? ' open' : '')}>
+      <div className="brand"><Logo /><span><b>ข้อมูลสะท้อนกลับ</b><small>หลักสูตร ระบบย่อย P6</small></span></div>
+      <nav className="nav" aria-label="เมนูหลัก">
+        {MENU.filter(m => can(m[0]) && m[0] !== 'config').map(m => <React.Fragment key={m[0]}>
+          {link(m)}
+          {(SUBS[m[0]] || []).map(x => <a key={x[0]} className="sub" href={'#' + x[0]} aria-current={page === x[2] ? 'page' : undefined}>{x[1]}{x[3] > 0 && <span className="cnt num">{x[3]}</span>}</a>)}
+        </React.Fragment>)}
+        {can('config') && <><hr />{link(MENU.find(m => m[0] === 'config'))}</>}
+      </nav>
+      <div className="promo">
+        <div className="ptop"><span className="pi"><Icon n="bolt" s={18} /></span><b>ต้นแบบสำหรับรีวิว</b></div>
+        <p className="small soft">ข้อมูลทั้งหมดเป็นตัวอย่าง โหลดหน้าใหม่เพื่อเริ่มต้นใหม่</p>
+        <Field id="role" label="ดูในบทบาท"><select id="role" value={role} onChange={e => setRole(e.target.value)}>{Object.entries(ROLES).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></Field>
+      </div>
+      <div className="foot"><a className="out" href="#login"><Icon n="logout" s={18} />ออกจากระบบ</a><ModeSwitch /></div>
+    </aside>
+    {menu && <button className="scrim" aria-label="ปิดเมนู" onClick={() => setMenu(false)} />}
+    <div className="main">
+      <Bar menu={menu} setMenu={setMenu} />
+      <main className="page" tabIndex={-1} ref={main}>
+        {known && !can(top)
+          ? <div className="panel"><Head title="บทบาทนี้เปิดหน้านี้ไม่ได้" sub={`${ROLES[role]}ไม่มีสิทธิ์ใช้เมนูนี้`} /><a className="btn fill" href="#dashboard">ไปหน้าภาพรวม</a></div>
+          : page === 'dashboard' ? <View key={page} /> : <div className="panel" key={page + (id || '')}><View id={id} /></div>}
+      </main>
+    </div>
+  </div>;
+
+  return <App.Provider value={ctx}>
+    {page === 'login' ? <Login /> : page === 'answer' ? <div className="resp"><Respond key={id} id={id} /></div> : shell}
+    <Confirm ask={askV} close={() => ask(null)} />
+    <div className={'toast' + (toast ? ' on' : '')} role="status">{msg}</div>
+  </App.Provider>;
+}
+
+ReactDOM.createRoot(document.getElementById('app')).render(<Root />);
+
+</script>
+</body>
+</html>

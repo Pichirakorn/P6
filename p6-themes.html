@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เลือกธีมหน้าหลัก P6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 1.75rem clamp(1rem, 3vw, 2.5rem) 3rem; background: #e9e9ec; color: #222226; font: 400 1rem/1.65 "Noto Sans Thai", "Leelawadee UI", sans-serif; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 1.625rem; line-height: 1.4; }
+h2 { font-size: 1.25rem; margin: 0 0 .8rem; }
+h3 { font-size: 1.125rem; }
+.set + h2 { margin-top: 2.5rem; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; margin-bottom: 1.5rem; }
+fieldset { display: flex; gap: .25rem; margin: 0; padding: .25rem; border: 0; border-radius: 10px; background: #d5d5da; }
+fieldset label { display: grid; place-items: center; min-height: 40px; padding: 0 1.1rem; border-radius: 7px; cursor: pointer; }
+fieldset label:has(:checked) { background: #fff; font-weight: 600; }
+fieldset label:has(:focus-visible), a:focus-visible { outline: 3px solid #222226; outline-offset: 2px; }
+fieldset input { position: absolute; opacity: 0; }
+.set { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 2rem 1.5rem; }
+a { display: block; color: inherit; text-decoration: none; }
+a:hover h3 { text-decoration: underline; text-underline-offset: .25em; }
+.shot { position: relative; overflow: hidden; margin-bottom: .8rem; border-radius: 10px; background: #fff; }
+.phone .shot { max-width: 300px; }
+iframe { position: absolute; inset: 0 auto auto 0; border: 0; transform-origin: 0 0; pointer-events: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>เลือกธีมหน้าหลัก</h1><p>ข้อมูลและขั้นตอนทำงานเหมือนกันทุกแบบ กดที่ภาพเพื่อเปิดลองใช้จริง</p></div>
+  <fieldset><legend class="sr">ขนาดจอที่แสดง</legend><label><input type="radio" name="v" value="pc" checked>จอคอม</label><label><input type="radio" name="v" value="phone">มือถือ</label></fieldset>
+</header>
+<main>
+<h2>แบบที่เลือก</h2>
+<div class="set">
+  <a href="p6-home-chat.html"><div class="shot"><iframe src="p6-home-chat.html" title="ตัวอย่างแบบ D ปรับใหม่" tabindex="-1" inert></iframe></div><h3>แบบ D แชต ปรับใหม่</h3><p>เสียงผู้ตอบอยู่ซ้าย สิ่งที่หลักสูตรทำต่ออยู่ขวา จัดหมวดและรับรองประเด็นได้ในแชต</p></a>
+</div>
+<h2>แบบ D, E, F</h2>
+<div class="set">
+  <a href="p6-theme-d-chat.html"><div class="shot"><iframe src="p6-theme-d-chat.html" title="ตัวอย่างแบบ D" tabindex="-1" inert></iframe></div><h3>แบบ D แชต</h3><p>จัดแบบแอปแชต อ่านเสียงผู้ตอบเป็นกล่องข้อความ เหมาะกับคนที่อยากรู้ว่าผู้ตอบพูดอะไร</p></a>
+  <a href="p6-theme-e-board.html"><div class="shot"><iframe src="p6-theme-e-board.html" title="ตัวอย่างแบบ E" tabindex="-1" inert></iframe></div><h3>แบบ E กระดานโพสต์อิท</h3><p>งานอยู่บนสุด ประเด็นเป็นโน้ตที่เดินจากซ้ายไปขวา เหมาะกับคนที่เข้ามาทำงานทุกวัน</p></a>
+  <a href="p6-theme-f-steps.html"><div class="shot"><iframe src="p6-theme-f-steps.html" title="ตัวอย่างแบบ F" tabindex="-1" inert></iframe></div><h3>แบบ F ทีละขั้น</h3><p>ตัวใหญ่ หน้าจอละหนึ่งคำถาม เหมาะกับคนที่ใช้ครั้งแรกหรือนาน ๆ ใช้ที</p></a>
+</div>
+<h2>แบบ A, B, C</h2>
+<div class="set">
+  <a href="p6-theme-a-night.html"><div class="shot"><iframe src="p6-theme-a-night.html" title="ตัวอย่างแบบ A" tabindex="-1" inert></iframe></div><h3>แบบ A กลางคืน</h3><p>พื้นเข้ม เห็นคะแนน กลุ่ม และเหตุผลพร้อมกันในจอเดียว เหมาะกับคนที่วิเคราะห์ผลนาน ๆ</p></a>
+  <a href="p6-theme-b-color.html"><div class="shot"><iframe src="p6-theme-b-color.html" title="ตัวอย่างแบบ B" tabindex="-1" inert></iframe></div><h3>แบบ B สีประจำด้าน</h3><p>สดใส ตัวเลขใหญ่ จำได้จากสีว่าเป็นเรื่องด้านไหน เหมาะกับคนที่เข้ามาดูเร็ว ๆ</p></a>
+  <a href="p6-theme-c-report.html"><div class="shot"><iframe src="p6-theme-c-report.html" title="ตัวอย่างแบบ C" tabindex="-1" inert></iframe></div><h3>แบบ C รายงานทางการ</h3><p>ตารางเทียบทุกด้านกับทุกกลุ่ม ลงสีเฉพาะจุดที่ต่ำ เหมาะกับการประชุมและงานประกันคุณภาพ</p></a>
+</div>
+</main>
+<script>
+const SIZE = { pc: [1366, 900], phone: [390, 844] };
+function fit() {
+  const v = document.querySelector('[name=v]:checked').value, [w, h] = SIZE[v];
+  document.body.className = v;
+  document.querySelectorAll('.shot').forEach(s => {
+    const k = s.clientWidth / w, f = s.firstElementChild;
+    s.style.height = h * k + 'px';
+    f.style.width = w + 17 + 'px'; // เผื่อแถบเลื่อนให้ตกนอกกรอบภาพ
+    f.style.height = h + 'px'; f.style.transform = `scale(${k})`;
+  });
+}
+document.querySelectorAll('[name=v]').forEach(i => i.onchange = fit);
+addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>

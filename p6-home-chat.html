@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>หน้าหลัก | P6 เสียงสะท้อนหลักสูตร</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.65 var(--body); }
+h1, h2, h3, h4, p, ul, ol, blockquote { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, .num { font-family: var(--head); font-weight: var(--hw); }
+h1 { font-size: 1.875rem; line-height: 1.4; text-wrap: balance; }
+h2 { font-size: 1.25rem; line-height: 1.5; }
+h3, h4 { font-size: 1rem; line-height: 1.6; font-weight: 600; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button, select, summary { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+[tabindex="-1"]:focus { outline: none; }
+.soft { color: var(--ink-2); font-size: .875rem; line-height: 1.65; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .3rem 1.2rem; border: 1px solid var(--accent); border-radius: var(--r-btn); background: var(--accent); color: var(--on-accent); font-weight: 600; white-space: nowrap; }
+.btn:hover { background: var(--accent-2); border-color: var(--accent-2); }
+.btn.alt { background: transparent; color: var(--accent); border-color: var(--edge); }
+.btn.alt:hover { background: var(--sel); border-color: var(--accent); }
+.link { border: 0; background: none; padding: .3rem 0; min-height: 36px; color: var(--accent); font-weight: 600; text-align: left; text-decoration: underline; text-underline-offset: .28em; text-decoration-thickness: 1px; }
+.link:hover { text-decoration-thickness: 2px; }
+.tag { display: inline-block; padding: .05rem .65rem; border-radius: var(--r-tag); font-size: .875rem; line-height: 1.6; font-weight: 500; white-space: nowrap; background: var(--sub); color: var(--ink-2); }
+.tag.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.tag.ok { background: var(--sel); color: var(--ink); }
+.down { color: var(--warn-ink); font-weight: 600; }
+.seg { display: flex; gap: 3px; }
+.seg i { flex: 1; height: 9px; border-radius: var(--r-seg); background: linear-gradient(90deg, var(--c, var(--accent)) var(--f), var(--empty) var(--f)) no-repeat; }
+.seg .e { background: var(--empty); }
+.seg .f { background: var(--c, var(--accent)); }
+.seg.warn { --c: var(--warn); }
+
+
+html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
+dialog { border: 0; padding: 0; color: inherit; background: var(--card); width: min(600px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; }
+dialog::backdrop { background: var(--veil); }
+dialog form { display: flex; flex-direction: column; height: 100%; }
+.dlg-h { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.2rem 1.75rem .6rem; }
+.x { flex: none; width: 44px; height: 44px; margin-right: -.6rem; border: 0; border-radius: var(--r-btn); background: none; display: grid; place-items: center; }
+.x:hover { background: var(--sel); }
+.dlg-b { flex: 1; overflow-y: auto; padding: .6rem 1.75rem 1.75rem; display: grid; align-content: start; gap: 1.4rem; }
+.dlg-f { display: flex; flex-wrap: wrap; gap: .75rem; padding: 1rem 1.75rem 1.2rem; border-top: 1px solid var(--line); }
+.dlg-f .btn:first-child { flex: 1; }
+.field > label, legend { display: block; font-weight: 600; padding: 0; }
+.field input:not([type=radio],[type=checkbox]), .field select, .field textarea { width: 100%; min-height: 48px; padding: .5rem .85rem; border: 1px solid var(--field); border-radius: var(--r-btn); background: var(--input); margin-top: .35rem; }
+.field textarea { min-height: 100px; resize: vertical; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.opts { display: grid; gap: .55rem; margin-top: .45rem; }
+.opts.in { grid-template-columns: repeat(3, 1fr); }
+.opts.two { grid-template-columns: 1fr 1fr; }
+.opts label { display: flex; gap: .65rem; align-items: start; min-height: 48px; padding: .6rem .85rem; border: 1px solid var(--field); border-radius: var(--r-btn); cursor: pointer; }
+.opts label:hover { border-color: var(--accent); }
+.opts label:has(:checked) { border-color: var(--accent); background: var(--sel); }
+.opts label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.opts input { flex: none; width: 18px; height: 18px; margin: .3rem 0 0; accent-color: var(--accent); outline: none; }
+.err { color: var(--bad); font-weight: 600; font-size: .9375rem; }
+.err:empty { display: none; }
+[aria-invalid="true"] { border-color: var(--bad) !important; box-shadow: 0 0 0 1px var(--bad); }
+.note { padding: .8rem 1.1rem; border-radius: var(--r-in); background: var(--warn-bg); color: var(--warn-ink); }
+.evi { border-radius: var(--r-in); background: var(--sub); padding: 1rem 1.2rem 1.1rem; }
+.big { font: 400 1.3125rem/1.65 var(--body); padding: .2rem 0; }
+h3.big { font-weight: 600; }
+.toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); display: flex; align-items: center; gap: 1.2rem; width: max-content; max-width: calc(100vw - 2rem); padding: .6rem 1.3rem; min-height: 52px; border-radius: var(--r-in); background: var(--toast); color: var(--on-toast); z-index: 20; }
+.toast:empty { display: none; }
+.toast button { border: 0; background: none; min-height: 40px; font-weight: 600; text-decoration: underline; text-underline-offset: .28em; white-space: nowrap; }
+.toast :focus-visible { outline-color: currentColor; }
+
+
+/* ---------- สี: ฟ้า = ปกติ, เหลือง = รอคุณทำ, สีวงกลมตัวอักษร = กลุ่มผู้ตอบ ---------- */
+:root {
+  --bg: #fff; --card: #fff; --sub: #eff5fb; --sel: #dfecf9; --input: #fff; --empty: #d3e0ec;
+  --ink: #14293e; --ink-2: #4a6178; --line: #d9e4ee; --edge: #a9c3dc; --field: #6f8ba6;
+  --accent: #0d5fc2; --accent-2: #094b9b; --on-accent: #fff;
+  --warn: #f2a31b; --warn-bg: #ffedc2; --warn-ink: #744600; --bad: #b3202c;
+  --veil: rgb(16 45 75 / .45); --toast: #14293e; --on-toast: #fff;
+  --chat: #d8e7f5; --chat-ink: #33506d; --leaf: #fff;
+  --r: 18px; --r-in: 14px; --r-btn: 12px; --r-tag: 8px; --r-seg: 5px;
+  --head: "Prompt", "Leelawadee UI", sans-serif; --body: "Prompt", "Leelawadee UI", sans-serif; --hw: 600;
+}
+h3, h4, .btn, .link, summary { font-weight: 500; }
+
+/* ---------- โครงหน้า: เมนู | รายการ | บทสนทนา | คะแนน ---------- */
+.app { display: grid; grid-template: auto minmax(0, 1fr) / 84px 324px minmax(0, 1fr) 316px; height: 100dvh; }
+.side { grid-row: 1 / 3; display: flex; flex-direction: column; align-items: center; gap: 1.3rem; padding: 1.1rem 0; background: var(--accent); color: #fff; }
+.side :focus-visible { outline-color: #fff; }
+.mark { width: 46px; height: 38px; display: grid; place-items: center; border-radius: 14px 14px 14px 3px; background: #fff; color: var(--accent); font-weight: 600; }
+.nav ul { display: grid; gap: .35rem; }
+.nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 74px; min-height: 62px; border-radius: 14px; color: #e3eefb; font-size: .875rem; text-decoration: none; }
+.nav a:hover { background: #2a73cc; }
+.nav a[aria-current] { background: #fff; color: var(--accent); font-weight: 500; }
+
+.hdr { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding: .7rem 1.25rem; border-bottom: 1px solid var(--line); }
+h1 { font-size: 1.3125rem; line-height: 1.45; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .6rem; }
+.pick select { min-height: 44px; padding: 0 .6rem; border: 1px solid var(--edge); border-radius: var(--r-btn); background: #fff; font-weight: 500; }
+
+.list, .info, .body { scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+.list { overflow-y: auto; border-right: 1px solid var(--line); padding: .9rem .7rem 1rem; }
+.info { overflow-y: auto; border-left: 1px solid var(--line); padding: 1.1rem 1.25rem 1.5rem; }
+.conv { grid-area: 2 / 3; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--chat); }
+
+/* ---------- รายการด้านซ้าย ---------- */
+.next { padding: .85rem 1rem 1rem; margin-bottom: .8rem; border-radius: var(--r-in); background: var(--warn-bg); }
+.next h2 { font-size: 1.125rem; }
+.next p { line-height: 1.5; font-size: .9375rem; }
+.next .btn { width: 100%; margin-top: .65rem; }
+.calm { display: flex; align-items: center; gap: .6rem; padding: .3rem .6rem .9rem; font-weight: 500; }
+.list h3 { padding: .5rem .6rem .25rem; }
+.rm { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 0 .8rem; align-items: center; position: relative; width: 100%; min-height: 72px; padding: .55rem .6rem; border: 0; border-radius: var(--r-in); background: none; text-align: left; }
+.rm:hover { background: var(--sub); }
+.rm[aria-current] { background: var(--sel); }
+.rm .tx { min-width: 0; display: grid; }
+.rm .nm { font-weight: 500; line-height: 1.5; }
+.rm .sm { font-size: .875rem; line-height: 1.5; color: var(--ink-2); }
+.rm:has(.badge) .nm { padding-right: 34px; }
+.rm .down { color: var(--warn-ink); font-weight: 500; }
+.ring { flex: none; width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(closest-side, #fff 80%, transparent 82%), conic-gradient(var(--c, var(--accent)) var(--p), var(--empty) 0); font-weight: 600; font-size: .9375rem; }
+.ring.hot { --c: var(--warn); }
+.ring.mail { background: var(--accent); color: #fff; }
+.badge { position: absolute; top: .6rem; right: .6rem; min-width: 26px; height: 26px; padding: 0 .45rem; display: grid; place-items: center; border-radius: 13px; background: var(--warn); color: #2b1a00; font-weight: 600; font-size: .875rem; }
+
+/* ---------- บทสนทนา ---------- */
+.ch { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .9rem; padding: .7rem 1.25rem; background: #fff; border-bottom: 1px solid var(--line); }
+.ch .ttl { flex: 1 1 auto; min-width: 0; }
+.ch h2 { font-size: 1.1875rem; line-height: 1.45; }
+.ch .soft { line-height: 1.5; }
+.back { display: none; flex: none; width: 44px; height: 44px; margin-left: -.6rem; place-items: center; border: 0; border-radius: var(--r-btn); background: none; }
+.back:hover { background: var(--sel); }
+.tabs { display: none; padding: 3px; border-radius: var(--r-btn); background: var(--sub); }
+.tabs button { min-height: 40px; padding: 0 .95rem; border: 0; border-radius: 9px; background: none; font-weight: 500; }
+.tabs [aria-pressed="true"] { background: var(--accent); color: #fff; }
+.by-g { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .4rem; }
+.by-g button, .quick > div button { min-height: 40px; padding: .2rem .9rem; border: 1px solid var(--edge); border-radius: 20px; background: #fff; line-height: 1.4; }
+.by-g button:hover, .quick > div button:hover { border-color: var(--accent); background: var(--sub); }
+.by-g [aria-pressed="true"] { background: var(--sel); border-color: var(--accent); font-weight: 500; }
+
+.body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 1.25rem 1.75rem; }
+.thread { max-width: 800px; margin: 0 auto; }
+.topic { padding-top: .9rem; }
+.topic + .topic { margin-top: 1.4rem; }
+.sepa { position: sticky; top: .5rem; z-index: 1; width: fit-content; max-width: 100%; margin: 0 auto .9rem; padding: .25rem 1rem; border-radius: 18px; background: #fff; text-align: center; line-height: 1.55; }
+.sepa small { font-size: .875rem; font-weight: 400; color: var(--ink-2); }
+.av { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: #fff; font-weight: 500; background: var(--accent); }
+.av.student { background: #1b66c9; } .av.alumni { background: #0b766d; } .av.employer { background: #7445b8; } .av.company { background: #99502a; }
+.from { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 0 .6rem; margin-top: .8rem; max-width: 84%; }
+.from > div { display: grid; justify-items: start; gap: .35rem; }
+.who { font-size: .875rem; line-height: 1.5; color: var(--chat-ink); }
+.from blockquote { padding: .55rem 1rem .6rem; border-radius: 18px; background: #fff; }
+.from .who + blockquote { border-top-left-radius: 4px; }
+.heads { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.1rem; color: var(--chat-ink); }
+.heads > span { display: flex; align-items: center; gap: .45rem; }
+
+.reply { width: min(84%, 480px); margin: 1rem 0 0 auto; padding: .85rem 1.1rem 1rem; border-radius: 18px 18px 4px 18px; background: var(--accent); color: #fff; }
+.reply.need { background: var(--warn-bg); color: var(--ink); }
+.reply.empty { background: none; border: 1.5px dashed #7d9ab6; color: var(--chat-ink); }
+.reply.mail { background: #fff; color: var(--ink); }
+.reply .st { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; font-size: .875rem; }
+.reply h4 { font-size: 1.0625rem; margin-top: .15rem; } .reply .st b { font-weight: 600; }
+.reply .btn { margin-top: .75rem; }
+.reply.need .btn, .reply.empty .btn { width: 100%; }
+.reply :focus-visible { outline-color: var(--ink); }
+.two { display: flex; flex-wrap: wrap; gap: 0 .6rem; } .two .btn { flex: 1 1 auto; }
+.track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: .7rem; font-size: .875rem; line-height: 1.5; }
+.track li { padding-top: .25rem; border-top: 5px solid; border-color: rgb(255 255 255 / .35); }
+.track .on { border-color: #fff; }
+.need .track li { border-color: #e2c98c; } .need .track .on { border-color: #a76a00; }
+.flash { animation: flash 1.1s ease-out; }
+@keyframes flash { 0%, 40% { box-shadow: 0 0 0 5px var(--accent); } 100% { box-shadow: 0 0 0 5px transparent; } }
+.tell { width: fit-content; max-width: 100%; margin: 1.2rem auto 0; padding: .35rem 1.1rem; border-radius: 18px; background: #fff; text-align: center; }
+.tell.hot { background: var(--warn-bg); color: var(--warn-ink); font-weight: 500; }
+.inv { white-space: pre-line; overflow-wrap: anywhere; margin-top: .2rem; }
+
+/* จัดหมวดข้อความใหม่: ปุ่มตอบด่วนอยู่ที่เดิมเสมอ */
+.from.now blockquote { box-shadow: 0 0 0 3px var(--accent); }
+.from.later blockquote { color: var(--ink-2); }
+.put { justify-self: end; display: flex; align-items: center; gap: .7rem; margin: .4rem 0 0 auto; width: fit-content; padding: .1rem .5rem .1rem 1rem; border-radius: 18px 18px 4px 18px; background: var(--accent); color: #fff; }
+.put .link { color: #fff; min-height: 36px; padding: 0 .5rem; } .put :focus-visible { outline-color: var(--ink); }
+.quick { padding: .85rem 1.25rem 1.1rem; background: #fff; border-top: 1px solid var(--line); }
+.quick > p { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 1rem; margin-bottom: .55rem; }
+.quick b { font-weight: 500; }
+.quick > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.quick > div button { min-height: 44px; border-color: var(--accent); border-radius: 22px; color: var(--accent-2); font-weight: 500; }
+.quick .btn { color: #fff; } .quick .btn:hover { background: var(--accent-2); }
+
+/* ---------- คะแนนด้านขวา ---------- */
+.info h3 { margin: 1.5rem 0 .7rem; }
+.info h3:first-child { margin-top: 0; }
+.top { display: flex; align-items: baseline; gap: .6rem; line-height: 1.3; } .top b { font-size: 2.25rem; font-weight: 600; }
+.grp { display: grid; gap: 1.05rem; }
+.grp li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 0 .7rem; align-items: start; }
+.grp .av { grid-row: 1 / 4; }
+.grp b { font-weight: 600; font-size: 1.0625rem; line-height: 1.5; }
+.grp .seg { grid-column: 2 / -1; margin: .2rem 0; } .grp .soft { grid-column: 2 / -1; line-height: 1.5; }
+.cnt { display: grid; gap: .55rem; } .cnt li { display: flex; justify-content: space-between; gap: 1rem; } .cnt b { font-weight: 600; }
+.facts { margin: 0; } .facts dt { color: var(--ink-2); font-size: .875rem; } .facts dd { margin: 0 0 .8rem; }
+.plot svg { display: block; width: 100%; height: 112px; overflow: visible; }
+.plot text { font: 400 13px var(--body); fill: var(--ink-2); } .plot .v { font-weight: 600; fill: var(--ink); }
+.calc { margin-top: 1rem; } .calc p { overflow-wrap: anywhere; }
+.made { margin-top: 1.4rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.toast { bottom: calc(var(--foot, 0px) + 1.25rem); }
+#print { display: none; }
+
+@media (max-width: 1240px) {
+  .app { grid-template-columns: 80px 296px minmax(0, 1fr); }
+  .tabs { display: flex; } .ch .ttl { flex-basis: 180px; }
+  .info { grid-area: 2 / 3; border: 0; display: none; padding: 1.25rem 1.5rem 2rem; }
+  .app.t-info .info { display: block; }
+  .app.t-info .conv { align-self: start; } .app.t-info .body, .app.t-info .quick, .app.t-info .by-g { display: none; }
+  .app.t-info .info { margin-top: var(--ch); border-top: 1px solid var(--line); }
+}
+@media (max-width: 760px) {
+  body { padding-bottom: 72px; }
+  body:has(.app.open) { padding-bottom: 0; }
+  .app { display: block; height: auto; }
+  .side, .mark { display: contents; } .mark { display: none; }
+  .nav { position: fixed; inset: auto 0 0; z-index: 10; background: #fff; border-top: 1px solid var(--line); }
+  .nav ul { display: flex; } .nav li { flex: 1; } .nav a { width: auto; min-height: 64px; border-radius: 0; color: var(--ink-2); } .nav a:hover, .nav a[aria-current] { background: none; color: var(--accent); }
+  .nav :focus-visible { outline-color: var(--accent); outline-offset: -3px; }
+  .hdr { padding: .9rem 1rem .8rem; } .hdr .bar { width: 100%; display: grid; grid-template-columns: 1fr 1fr; } .pick select { width: 100%; padding: 0 .35rem; } .bar .mock { justify-self: start; order: 1; } #end { order: 2; } #end .btn { width: 100%; padding: .3rem .4rem; }
+  h1 { font-size: 1.375rem; }
+  .list { border: 0; overflow: visible; padding: .9rem .7rem 1rem; }
+  .conv, .info { display: none; }
+  .app.open .hdr, .app.open .list, .app.open .nav { display: none; }
+  .app.open .conv { display: flex; min-height: 100dvh; } .app.open.t-info .conv { min-height: 0; }
+  .app.open.t-info .info { display: block; margin: 0; overflow: visible; padding: 1.25rem 1.1rem 2rem; }
+  .back { display: grid; }
+  .ch { position: sticky; top: 0; z-index: 3; padding: .6rem 1rem; gap: .5rem .6rem; }
+  .tabs button { padding: 0 .55rem; font-size: .9375rem; } .ch .ttl { flex-basis: 90px; } .ch h2 { font-size: 1.0625rem; }
+  .rm[aria-current] { background: none; }
+  .by-g { flex-wrap: nowrap; overflow-x: auto; margin: 0 -1rem; padding: 2px 1rem; scrollbar-width: none; } .by-g button { flex: none; }
+  .body { overflow: visible; padding: 0 .9rem 1.75rem; } .sepa { top: calc(var(--ch, 0px) + .5rem); border-radius: 14px; }
+  .from { max-width: 94%; } .reply { width: 92%; }
+  .quick { position: sticky; bottom: 0; z-index: 2; padding: .75rem .9rem .9rem; } .quick > div { gap: .4rem; } .quick > div button { padding: .2rem .75rem; font-size: .9375rem; }
+  .dlg-h, .dlg-b, .dlg-f { padding-left: 1.1rem; padding-right: 1.1rem; }
+  .app:not(.open) ~ .toast { bottom: 84px; }
+}
+@media (max-width: 430px) { .opts.two { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; outline: 4px solid var(--accent); } }
+@media print {
+  .app, .toast, dialog { display: none !important; }
+  body { padding: 0; font-size: 11pt; }
+  #print { display: block; }
+  #print h2 { margin: 1.4rem 0 .4rem; font-size: 13pt; }
+  #print table { width: 100%; border-collapse: collapse; } #print th, #print td { padding: .35rem .5rem; border-bottom: 1px solid #9fb0c0; text-align: left; vertical-align: top; } #print tr { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5.500v-5.500h-5V20H4Z"/></symbol>
+  <symbol id="i-survey" viewBox="0 0 24 24"><rect x="5" y="4.500" width="14" height="16.500" rx="2"/><path d="M9 4.500V3h6v1.500M8.500 13l2.500 2.500 4.500-5"/></symbol>
+  <symbol id="i-result" viewBox="0 0 24 24"><path d="M4 20V13M9.300 20V8M14.600 20v-9M20 20V4"/></symbol>
+  <symbol id="i-issue" viewBox="0 0 24 24"><path d="M6 21V4h12l-2.500 4.500L18 13H6"/></symbol>
+  <symbol id="i-report" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6ZM14 3v5h5M9.500 13h6M9.500 17h6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.500 3 3 5-6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4.500 4V16H4ZM8 9h8M8 12h5"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <div class="side"><span class="mark">P6</span><nav class="nav" aria-label="เมนูหลัก"><ul id="nav"></ul></nav></div>
+  <header class="hdr"><div id="sum"></div><div class="bar"><span class="tag warn mock">ข้อมูลจำลอง</span><div class="pick"><select aria-label="รอบสำรวจ" id="round"><option value="4">1/2569 กำลังเก็บ</option><option value="3">2/2568 ปิดแล้ว</option></select></div><div class="pick"><select aria-label="บทบาท" id="role"><option value="analyst">ผู้วิเคราะห์หลักสูตร</option><option value="admin">ผู้ดูแลแบบสำรวจ</option><option value="viewer">ผู้บริหาร</option></select></div><div id="end"></div></div></header>
+  <section class="list" id="list" aria-label="รายการ"></section>
+  <main class="conv" id="conv"></main>
+  <aside class="info" id="info" aria-label="ข้อมูลประกอบ"></aside>
+</div>
+<div id="print"></div>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ================= ข้อมูลจำลอง: แทนด้วย API ภายหลัง ================= */
+const TODAY = new Date(2026, 11, 10);
+const MIN_GROUP = 5;                     // เกณฑ์กลุ่มย่อยขั้นต่ำ: รอหลักสูตรยืนยัน
+const LEVELS = [[4.5, 'มากที่สุด'], [3.5, 'มาก'], [2.5, 'ปานกลาง'], [1.5, 'น้อย'], [0, 'น้อยที่สุด']]; // เกณฑ์แปลผล: รอหลักสูตรยืนยัน
+const ROUNDS = ['1/2567', '2/2567', '1/2568', '2/2568', '1/2569'];
+const GROUPS = [['student', 'นักศึกษา'], ['alumni', 'ศิษย์เก่า'], ['employer', 'ผู้ใช้บัณฑิต'], ['company', 'สถานประกอบการ']];
+const DIMS = { overall: 'ความพึงพอใจโดยรวม', content: 'เนื้อหาหลักสูตร', teaching: 'การเรียนการสอน', service: 'บริการสนับสนุน', ready: 'ความพร้อมทำงาน' };
+// dist = จำนวนคนที่ให้ 1..5 คะแนน; ไม่มี key = แบบสำรวจของกลุ่มนั้นไม่มีคำถามข้อนี้
+const DATA = {
+  4: { sent: { student: 34, alumni: 19, employer: 12, company: 3 }, invited: { student: 60, alumni: null, employer: 20, company: 15 }, close: new Date(2026, 11, 20), dist: {
+      overall:  { student: [1,2,7,15,8],  alumni: [0,1,4,9,4], employer: [0,0,3,6,3] },
+      content:  { student: [1,5,12,11,4], alumni: [1,5,7,4,1], employer: [0,3,5,3,0] },
+      teaching: { student: [0,3,8,15,7],  alumni: [0,1,5,9,4] },
+      service:  { student: [3,6,10,11,3], alumni: [1,2,6,7,2] },
+      ready:    { student: [0,1,6,16,11], alumni: [0,1,3,9,6], employer: [0,2,4,4,2] } } },
+  3: { sent: { student: 30, alumni: 15, employer: 10, company: 4 }, invited: { student: 58, alumni: null, employer: 18, company: 12 }, close: new Date(2026, 2, 31), dist: {
+      overall:  { student: [1,3,8,13,5],  alumni: [0,1,3,8,3], employer: [0,1,2,5,2] },
+      content:  { student: [1,4,11,10,3], alumni: [0,3,6,5,1], employer: [0,2,5,3,0] },
+      teaching: { student: [1,3,8,12,5],  alumni: [0,1,5,6,3] },
+      service:  { student: [3,6,9,9,2],   alumni: [1,2,5,5,1] },
+      ready:    { student: [0,2,6,13,9],  alumni: [0,1,3,7,4], employer: [0,1,3,4,2] } } },
+};
+// รอบเก่าเก็บเฉพาะค่าเฉลี่ยรวม; บริการสนับสนุนใช้คนละมาตรวัดจึงไม่นำมาเทียบ
+const OLD = { overall: [3.42, 3.51, 3.60], content: [3.36, 3.30, 3.29], teaching: [3.46, 3.51, 3.56], ready: [3.68, 3.73, 3.81] };
+const CATS = {
+  plo3:   { name: 'เครื่องมือและเทคโนโลยี', ref: 'PLO 3', dim: 'content' },
+  web:    { name: 'รายวิชาพัฒนาเว็บ', ref: 'รายวิชา', dim: 'content' },
+  plo5:   { name: 'การสื่อสารและนำเสนอ', ref: 'PLO 5', dim: 'ready' },
+  teach:  { name: 'วิธีสอนและงานที่มอบหมาย', ref: 'การเรียนการสอน', dim: 'teaching' },
+  lab:    { name: 'ห้องปฏิบัติการ', ref: 'บริการสนับสนุน', dim: 'service' },
+  advise: { name: 'การให้คำปรึกษา', ref: 'บริการสนับสนุน', dim: 'service' },
+};
+const C = (r, g, cat, text) => ({ r, g, cat, text });
+const COMMENTS = [
+  C(4,'employer','plo3','น้อง ๆ พื้นฐานดี แต่ต้องสอนเครื่องมือที่ทีมใช้ใหม่เกือบทั้งหมด'), C(4,'alumni','plo3','ตอนเริ่มงานต้องเรียน Docker กับ CI/CD เอง อยากให้มีในวิชาเรียน'),
+  C(4,'alumni','plo3','บางวิชายังใช้เวอร์ชันเก่าที่บริษัทเลิกใช้แล้ว'), C(4,'student','plo3','อยากใช้เครื่องมือแบบเดียวกับที่เจอตอนฝึกงาน'),
+  C(4,'student','plo3','เนื้อหาดี แต่ตัวอย่างค่อนข้างเก่า'), C(4,'employer','plo3','ควรคุ้นกับการทำงานบน Git เป็นทีมมากกว่านี้'),
+  C(4,'student','web','โจทย์เว็บคล้ายกันสองวิชา ทำระบบร้านค้าซ้ำ'), C(4,'student','web','อยากได้โจทย์จากหน่วยงานจริงแทนโจทย์เดิม'), C(4,'alumni','web','วิชาเว็บสองตัวเนื้อหาทับกันพอสมควร'),
+  C(4,'employer','plo5','เขียนโปรแกรมได้ แต่อธิบายงานให้ลูกค้าฟังยังไม่คล่อง'), C(4,'student','plo5','มีโอกาสนำเสนองานน้อย ส่วนใหญ่ส่งเป็นไฟล์'), C(4,'alumni','plo5','อยากให้ฝึกนำเสนอกับคนนอกห้องเรียนบ้าง'), C(4,'employer','plo5','การเขียนสรุปงานทางอีเมลควรฝึกเพิ่ม'),
+  C(4,'student','teach','งานหลายวิชาส่งพร้อมกันช่วงปลายภาค'), C(4,'student','teach','อยากได้คำแนะนำหลังตรวจงาน ไม่ใช่แค่คะแนน'),
+  C(4,'student','lab','ช่วงทำโครงงานห้องปิดเร็ว ต้องกลับไปทำต่อที่หอ'), C(4,'student','lab','เครื่องไม่พอเวลาหลายกลุ่มเข้าพร้อมกัน'), C(4,'student','lab','อยากให้เปิดห้องวันเสาร์ช่วงใกล้ส่งโครงงาน'), C(4,'alumni','lab','ตอนเรียนจองห้องยาก โดยเฉพาะเดือนสุดท้าย'),
+  C(4,'student','advise','ไม่รู้ว่าต้องนัดอาจารย์ผ่านช่องทางไหน'), C(4,'student','advise','แต่ละท่านใช้คนละช่องทาง บางครั้งข้อความตกหล่น'),
+  C(4,'student',null,'อินเทอร์เน็ตในห้องแล็บหลุดบ่อยตอนบ่าย'), C(4,'employer',null,'อยากให้มีประสบการณ์เขียนชุดทดสอบอัตโนมัติก่อนมาทำงาน'), C(4,'student',null,'อยากมีตารางเวลาที่เข้าพบอาจารย์ได้แบบแน่นอน'),
+  C(4,'alumni',null,'งานกลุ่มควรมีการประเมินรายคนด้วย'), C(4,'student',null,'ที่จอดรถหน้าคณะไม่พอ'),
+  C(3,'student','lab','คอมพิวเตอร์เปิดโปรแกรมหนัก ๆ แล้วค้าง'), C(3,'student','lab','ใช้เวลาเปิดเครื่องนานมาก'), C(3,'alumni','lab','เครื่องในห้องควรอัปเกรดได้แล้ว'),
+  C(3,'student','advise','เวลาคุยเรื่องโครงงานต่อครั้งสั้นไป'), C(3,'student','advise','อยากพบอาจารย์ที่ปรึกษาบ่อยกว่านี้'), C(3,'employer','plo5','รายงานภาษาอังกฤษยังต้องแก้เยอะ'), C(3,'alumni','plo5','อยากให้ฝึกเขียนเอกสารภาษาอังกฤษมากขึ้น'),
+].map((c, id) => ({ id, ...c }));
+let ISSUES = [
+  { id: 'ISS-69-012', r: 4, cat: 'plo3', title: 'เนื้อหาไม่ทันเครื่องมือที่ใช้ในงานจริง', impact: 'สูง', st: 'wait', rec: 'ทบทวนเครื่องมือในรายวิชาปฏิบัติร่วมกับผู้ใช้บัณฑิตก่อนเปิดภาคเรียน' },
+  { id: 'ISS-69-011', r: 4, cat: 'lab', title: 'ห้องปฏิบัติการเปิดไม่พอช่วงทำโครงงาน', impact: 'สูง', st: 'wait', rec: 'ขยายเวลาเปิดห้องในเดือนสุดท้ายก่อนส่งโครงงาน' },
+  { id: 'ISS-69-010', r: 4, cat: 'web', title: 'โจทย์ในรายวิชาพัฒนาเว็บซ้ำกัน', impact: 'กลาง', st: 'ok', rec: 'ให้ผู้สอนสองรายวิชาวางโจทย์ร่วมกัน' },
+  { id: 'ISS-69-009', r: 4, cat: 'plo5', title: 'นักศึกษามีโอกาสฝึกนำเสนองานน้อย', impact: 'กลาง', st: 'sent', date: '3 ธ.ค. 2569', rec: 'เพิ่มการนำเสนอต่อสถานประกอบการในรายวิชาโครงงาน' },
+  { id: 'ISS-69-004', r: 4, cat: 'advise', title: 'ช่องทางนัดอาจารย์ที่ปรึกษาไม่ชัดเจน', impact: 'ต่ำ', st: 'sent', ci: 'CI-2569-018', cis: 'กำลังดำเนินการ', rec: 'กำหนดช่องทางนัดหมายช่องทางเดียว' },
+  { id: 'ISS-68-021', r: 3, cat: 'advise', title: 'เวลาให้คำปรึกษาโครงงานน้อย', impact: 'กลาง', st: 'sent', ci: 'CI-2569-006', cis: 'กำลังดำเนินการ', rec: '' },
+  { id: 'ISS-68-018', r: 3, cat: 'lab', title: 'คอมพิวเตอร์ห้องปฏิบัติการช้า', impact: 'สูง', st: 'sent', ci: 'CI-2569-003', cis: 'ปิดแล้ว', rec: '' },
+  { id: 'ISS-68-015', r: 3, cat: 'plo5', title: 'ต้องฝึกเขียนรายงานภาษาอังกฤษเพิ่ม', impact: 'กลาง', st: 'sent', ci: 'CI-2569-002', cis: 'ปิดแล้ว', rec: '' },
+];
+const VERSIONS = ['ความพึงพอใจต่อหลักสูตร รุ่น 2', 'บริการสนับสนุนผู้เรียน รุ่น 1', 'ความพร้อมทำงานของบัณฑิต รุ่น 1'];
+let OTHER = [
+  { id: 'r-svc', name: 'บริการสนับสนุนผู้เรียน 1/2569', ver: VERSIONS[1], groups: ['student'], mode: 'anon', st: 'open', got: 41, close: '2026-12-15', notice: 'x' },
+  { id: 'r-ready', name: 'ความพร้อมทำงานของบัณฑิต 2569', ver: VERSIONS[2], groups: ['employer'], mode: 'named', st: 'draft', got: 0, close: '', notice: '' },
+];
+const NOTICE = 'แบบสำรวจนี้ใช้เพื่อปรับปรุงหลักสูตรวิศวกรรมซอฟต์แวร์ ใช้เวลาประมาณ 5 นาที ระบบแสดงผลเป็นภาพรวมและไม่ส่งคำตอบรายบุคคลให้ระบบอื่น';
+const NAV = [['i-home', 'หน้าหลัก'], ['i-survey', 'แบบสำรวจ', 'admin'], ['i-result', 'ผลสำรวจ', 'analyst viewer'], ['i-issue', 'ประเด็น', 'analyst viewer'], ['i-report', 'รายงาน']];
+
+/* ================= คำนวณ ================= */
+const $ = s => document.querySelector(s);
+const sum = a => a.reduce((x, y) => x + y, 0);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const icon = id => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
+const thDate = d => d.toLocaleDateString('th-TH-u-ca-buddhist', { day: 'numeric', month: 'short', year: 'numeric' }).replace('พ.ศ. ', '');
+const iso = s => { const [y, m, d] = s.split('-'); return new Date(+y, m - 1, +d); };
+const toISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const daysTo = d => Math.round((d - TODAY) / 864e5);
+const gName = id => GROUPS.find(g => g[0] === id)[1];
+const S = { role: 'analyst', r: 4, dim: null, draft: {}, room: null, tab: 'talk', open: false, g: null, q: null, at: null }; // room = ห้องที่เปิด, g = กรองกลุ่ม, q/at = คิวจัดหมวด
+
+function pooled(r, dim, g) {
+  const D = DATA[r], rows = (g ? [g] : GROUPS.map(x => x[0])).filter(x => D.sent[x] >= MIN_GROUP && D.dist[dim][x]).map(x => D.dist[dim][x]);
+  return rows.length ? [0,1,2,3,4].map(i => sum(rows.map(d => d[i]))) : null;
+}
+const avg = d => sum(d.map((c, i) => c * (i + 1))) / sum(d);
+function score(r, dim, g) { if (DATA[r]) { const d = pooled(r, dim, g); return d ? +avg(d).toFixed(2) : null; } return OLD[dim] && OLD[dim][r] || null; }
+const level = m => LEVELS.find(l => m >= l[0])[1];
+const diff = dim => { const b = score(S.r - 1, dim); return b == null ? null : +(score(S.r, dim) - b).toFixed(2); };
+const ranked = () => Object.keys(DIMS).filter(d => d !== 'overall').sort((a, b) => score(S.r, a) - score(S.r, b));
+const said = cat => COMMENTS.filter(c => c.r === S.r && c.cat === cat);
+const loose = () => COMMENTS.filter(c => c.r === S.r && c.cat === null);
+const issues = st => ISSUES.filter(i => i.r === S.r && (!st || i.st === st));
+const isOpen = () => daysTo(DATA[S.r].close) >= 0;
+
+/* ================= ส่วนของหน้า ================= */
+function changeText(d) { return d == null ? 'ไม่มีค่าเทียบ' : d === 0 ? 'เท่ารอบก่อน' : d > 0 ? `เพิ่มขึ้น ${d.toFixed(2)}` : `ลดลง ${(-d).toFixed(2)}`; }
+const cells = (v, max, n) => Array.from({ length: n }, (_, k) => { const f = v / max * n - k; return f <= .001 ? '<i class="e"></i>' : f >= .999 ? '<i class="f"></i>' : `<i style="--f:${f * 100}%"></i>`; }).join('');
+const seg = (v, max, n, cls = '') => `<span class="seg ${cls}" aria-hidden="true">${cells(v, max, n)}</span>`;
+const quote = c => `<blockquote>“${esc(c.text)}” <span class="soft">${gName(c.g)}</span></blockquote>`;
+const quotes = list => `<div class="quotes">${list.map(quote).join('')}</div>`;
+
+function drawTrend() {
+  const box = $('#plot'); if (!box) return;
+  const W = box.clientWidth, H = 112, L = 24, R = 24, T = 24, B = 26, n = S.r, pts = [];
+  for (let i = 0; i <= n; i++) { const s = score(i, S.dim); if (s != null) pts.push([i, s]); }
+  const x = i => L + (W - L - R) * i / n, y = v => T + (H - T - B) * (5 - v) / 4;
+  box.innerHTML = `<svg role="img" aria-label="คะแนนเฉลี่ย ${pts.map(([i, s]) => `รอบ ${ROUNDS[i]} ${s.toFixed(2)}`).join(', ')}">
+    <path d="${pts.map(([i, s], k) => `${k ? 'L' : 'M'}${x(i)} ${y(s)}`).join('')}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+    ${pts.map(([i, s]) => `<circle cx="${x(i)}" cy="${y(s)}" r="${i === n ? 7 : 5}" fill="var(--accent)" stroke="var(--leaf, var(--sel))" stroke-width="2"/><text class="${i === n ? 'v' : ''}" x="${x(i)}" y="${y(s) - 12}" text-anchor="middle">${s.toFixed(2)}</text>`).join('')}
+    ${ROUNDS.slice(0, n + 1).map((r, i) => `<text class="${i === n ? 'v' : ''}" x="${x(i)}" y="${H - 5}" text-anchor="middle">${r}</text>`).join('')}</svg>`;
+}
+
+const catsOf = dim => Object.keys(CATS).filter(k => dim === 'overall' || CATS[k].dim === dim).map(k => [k, said(k)]).filter(x => x[1].length).sort((a, b) => b[1].length - a[1].length);
+function calcBox() {
+  const all = pooled(S.r, S.dim);
+  return `<details class="calc"><summary>วิธีคิดคะแนน</summary><p class="soft">(${all.map((c, i) => `${c}×${i + 1}`).join(' + ')}) ÷ ${sum(all)} = ${score(S.r, S.dim).toFixed(2)}<br>จำนวนคน × คะแนน รวมกันแล้วหารด้วยคนที่ตอบ ไม่นับคนที่เว้นว่างและกลุ่มที่ตอบไม่ถึง ${MIN_GROUP} คน<br>ระดับ: 4.50 ขึ้นไปมากที่สุด, 3.50 มาก, 2.50 ปานกลาง, 1.50 น้อย</p></details>`;
+}
+
+const av = (g, t) => `<span class="av ${g}" aria-hidden="true">${t || { student: 'น', alumni: 'ศ', employer: 'ผ', company: 'ส' }[g]}</span>`;
+const ring = (p, text, cls = '') => `<span class="ring ${cls}" style="--p:${p}%" aria-hidden="true">${text}</span>`;
+const issueOf = k => ISSUES.find(i => i.r === S.r && i.cat === k);
+const catName = k => CATS[k] ? CATS[k].name : 'เรื่องอื่น';
+const narrow = matchMedia('(max-width: 760px)');
+
+/* งานที่รอผู้ใช้ เรียงตามลำดับที่ควรทำ: room = ห้องที่งานอยู่, at = หัวข้อในห้อง */
+function jobs() {
+  if (S.role === 'analyst') return [
+    ...issues('wait').map(i => ({ room: CATS[i.cat].dim, at: i.cat, text: `ตรวจและรับรอง “${i.title}”` })),
+    ...(loose().length ? [{ room: 'inbox', text: `จัดหมวดความคิดเห็นใหม่ ${loose().length} ข้อความ` }] : []),
+    ...issues('ok').map(i => ({ room: CATS[i.cat].dim, at: i.cat, text: `ส่งต่อ “${i.title}”` }))];
+  if (S.role === 'admin') return [
+    ...(isOpen() ? GROUPS.filter(([g]) => DATA[S.r].sent[g] < MIN_GROUP).map(([g, n]) => ({ room: g, text: `ชวน${n}ตอบอีกอย่างน้อย ${MIN_GROUP - DATA[S.r].sent[g]} คน` })) : []),
+    ...OTHER.filter(o => o.st === 'draft').map(o => ({ room: o.id, text: `กรอกร่าง “${o.name}” ให้ครบ` }))];
+  return [];
+}
+const roomIds = () => S.role === 'admin' ? [...GROUPS.map(g => g[0]), ...OTHER.map(o => o.id)] : [...(S.role === 'analyst' && (loose().length || S.q) ? ['inbox'] : []), ...ranked(), 'overall'];
+const firstRoom = () => S.role === 'admin' ? (jobs()[0] || { room: 'student' }).room : ranked()[0];
+
+/* ================= แถบบน ================= */
+function drawHead() {
+  const D = DATA[S.r], total = sum(Object.values(D.sent)), left = daysTo(D.close), admin = S.role === 'admin';
+  $('#sum').innerHTML = admin
+    ? `<h1 tabindex="-1">${left >= 0 ? `ได้คำตอบแล้ว ${total} คน เหลือเวลาอีก ${left} วัน` : `รอบนี้ปิดแล้ว ได้คำตอบ ${total} คน`}</h1><p class="soft">${left >= 0 ? 'เลือกกลุ่มเพื่อคัดลอกข้อความเชิญ' : `ปิดรับเมื่อ ${thDate(D.close)}`}</p>`
+    : `<h1 tabindex="-1">พอใจหลักสูตรในระดับ${level(score(S.r, 'overall'))} ควรดู${DIMS[ranked()[0]]}ก่อน</h1><p class="soft">จากผู้ตอบ ${total} คน ${left >= 0 ? `เปิดรับถึง ${thDate(D.close)} คะแนนอาจเปลี่ยนได้` : `ปิดรับเมื่อ ${thDate(D.close)}`}</p>`;
+  $('#nav').innerHTML = NAV.filter(n => !n[2] || n[2].includes(S.role)).map(([i, t], k) => `<li><a href="#" ${k ? `data-act="page" data-id="${t}"` : 'aria-current="page" data-act="top"'}>${icon(i)}<span>${t}</span></a></li>`).join('');
+  $('#end').innerHTML = admin ? '<button class="btn" data-act="round">สร้างรอบสำรวจ</button>' : '<button class="btn alt" data-act="print">พิมพ์สรุป</button>';
+}
+
+/* ================= รายการด้านซ้าย ================= */
+function room(id, mark, name, lines) {
+  const n = id === 'inbox' ? loose().length : jobs().filter(j => j.room === id).length;
+  return `<li><button class="rm" data-act="room" data-id="${id}" ${id === S.room ? 'aria-current="true"' : ''}>${mark}<span class="tx"><span class="nm">${name}</span>${lines.filter(Boolean).map(([t, c]) => `<span class="sm ${c || ''}">${t}</span>`).join('')}</span>${n ? `<span class="badge"><span class="sr">รอคุณ </span>${n}</span>` : ''}</button></li>`;
+}
+function drawList() {
+  const J = jobs(), low = ranked()[0], D = DATA[S.r];
+  const next = S.role === 'viewer' ? '' : J.length ? `<section class="next"><h2>มี ${J.length} เรื่องรอคุณ</h2><p>${esc(J[0].text)}</p><button class="btn" data-act="next">ไปที่เรื่องนี้</button></section>` : `<p class="calm">${icon('i-ok')}ไม่มีงานค้างในรอบนี้</p>`;
+  if (S.role === 'admin') {
+    $('#list').innerHTML = `${next}<h3>กลุ่มผู้ตอบรอบ ${ROUNDS[S.r]}</h3><ul>${GROUPS.map(([g, n]) => { const s = D.sent[g], v = D.invited[g], few = s < MIN_GROUP; return room(g, v ? ring(s / v * 100, Math.round(s / v * 100) + '%', few ? 'hot' : '') : ring(0, s), n, [[v ? `ตอบ ${s} จาก ${v} คน` : `ตอบ ${s} คน ไม่ทราบจำนวนที่เชิญ`], few && [isOpen() ? `ขาดอีก ${MIN_GROUP - s} คนจึงแสดงคะแนน` : 'ตอบน้อยเกินไป ไม่แสดงคะแนน', 'down']]); }).join('')}</ul>
+      <h3>รอบสำรวจอื่น</h3><ul>${OTHER.map(o => room(o.id, `<span class="ring mail" aria-hidden="true">${icon('i-survey')}</span>`, esc(o.name), [o.st === 'draft' ? ['ฉบับร่าง', 'down'] : [`ตอบแล้ว ${o.got} คน ปิดรับ ${thDate(iso(o.close))}`]])).join('')}</ul>`;
+    return;
+  }
+  $('#list').innerHTML = `${next}<ul>${roomIds().map(d => {
+    if (d === 'inbox') return room(d, `<span class="ring mail" aria-hidden="true">${icon('i-mail')}</span>`, 'ความคิดเห็นใหม่', [[loose().length ? 'ยังไม่ได้จัดหมวด' : 'จัดหมวดครบแล้ว']]);
+    const x = diff(d), top = catsOf(d)[0], m = score(S.r, d);
+    return room(d, `<span class="sr">${m.toFixed(2)} จาก 5</span>` + ring(m * 20, m.toFixed(2), d === low ? 'hot' : ''), DIMS[d], [[`${d === low ? 'ต่ำที่สุด ' : ''}${changeText(x)}`, x < 0 ? 'down' : ''], d !== 'overall' && top && [`พูดถึง${catName(top[0])}`]]);
+  }).join('')}</ul>`;
+}
+
+/* ================= บทสนทนา ================= */
+const cluster = (g, list) => `<div class="from">${av(g)}<div><p class="who">${gName(g)}</p>${list.map(c => `<blockquote>${esc(c.text)}</blockquote>`).join('')}</div></div>`;
+const groupsIn = list => GROUPS.map(([g]) => [g, list.filter(c => c.g === g)]).filter(x => x[1].length).sort((a, b) => b[1].length - a[1].length);
+
+// ฝั่งขวา: หลักสูตรทำอะไรต่อจากเสียงเหล่านี้
+function reply(k) {
+  const i = issueOf(k), can = S.role === 'analyst';
+  if (!i) return `<div class="reply empty"><p>หลักสูตรยังไม่ได้ตั้งเรื่องนี้เป็นประเด็น</p>${can && isOpen() ? `<button class="btn" data-act="new" data-id="${k}" aria-label="ตั้งเป็นประเด็น: ${catName(k)}">ตั้งเป็นประเด็น</button>` : ''}</div>`;
+  const at = { wait: 1, ok: 2, sent: i.cis === 'ปิดแล้ว' ? 4 : 3 }[i.st];
+  const now = ['', 'รอรับรอง', 'รับรองแล้ว รอส่งต่อ', i.ci ? `${i.ci} ${i.cis}` : `ส่งเมื่อ ${i.date} รอรหัส CI`, `${i.ci} ปิดแล้ว`][at];
+  return `<div class="reply ${at < 3 ? 'need' : ''}"><p class="st"><span>ประเด็น: <b>${now}</b></span><span>ผลกระทบ${i.impact}</span></p><h4>${esc(i.title)}</h4>${i.rec ? `<p>${esc(i.rec)}</p>` : ''}
+    <ol class="track" aria-label="ความคืบหน้า: ${now}">${['ตั้งประเด็น', 'รับรอง', 'ส่งต่อ', 'ปิดเรื่อง'].map((t, n) => `<li class="${n < at ? 'on' : ''}">${t}</li>`).join('')}</ol>
+    ${can && at === 1 ? `<button class="btn" data-act="review" data-id="${i.id}">ตรวจและรับรอง</button>` : can && at === 2 ? `<button class="btn" data-act="send" data-id="${i.id}">ดูก่อนส่ง</button>` : ''}</div>`;
+}
+
+function talk() {
+  const all = catsOf(S.dim), v = S.role === 'viewer';
+  const shown = all.map(([k, l]) => [k, S.g ? l.filter(c => c.g === S.g) : l, l.length]).filter(x => x[1].length);
+  if (!shown.length) return '<p class="tell">ยังไม่มีความคิดเห็นในด้านนี้</p>';
+  return shown.map(([k, l, n]) => `<section class="topic" id="t-${k}" aria-labelledby="h-${k}"><h3 class="sepa" id="h-${k}">${catName(k)} <small>${CATS[k].ref}, ${l.length < n ? `${l.length} จาก ` : ''}${n} ข้อความ</small></h3>
+    ${v ? `<p class="heads">${groupsIn(l).map(([g, x]) => `<span>${av(g)}${gName(g)} ${x.length}</span>`).join('')}</p>` : groupsIn(l).map(([g, x]) => cluster(g, x)).join('')}${reply(k)}</section>`).join('');
+}
+
+// ความคิดเห็นใหม่: จัดหมวดทีละข้อความด้วยปุ่มตอบด่วน ไม่ต้องเปิดหน้าต่างแยก
+const nextLoose = from => { const q = S.q, p = q.indexOf(from); return [...q.slice(p + 1), ...q.slice(0, p)].find(i => COMMENTS[i].cat === null) ?? null; };
+function inbox() {
+  return `<div class="topic">${S.q.map(id => { const c = COMMENTS[id], now = id === S.at; return `<div class="from ${now ? 'now' : c.cat === null ? 'later' : ''}" id="m-${id}">${av(c.g)}<div><p class="who">${gName(c.g)}</p><blockquote>${esc(c.text)}</blockquote></div></div>${c.cat !== null && !now ? `<p class="put">${CATS[c.cat] ? catName(c.cat) : 'เรื่องอื่น'}<button class="link" data-act="redo" data-id="${id}" aria-label="เปลี่ยนหมวดของ ${esc(c.text)}">เปลี่ยน</button></p>` : ''}`; }).join('')}</div>`;
+}
+function quick() {
+  if (S.at === null) { const left = loose().length; return `<div class="quick"><p tabindex="-1" id="ask"><b>${left ? `ข้ามไว้ ${left} ข้อความ` : 'จัดหมวดครบทุกข้อความแล้ว'}</b></p>${jobs().length ? '<button class="btn" data-act="next">ไปเรื่องถัดไป</button>' : ''}</div>`; }
+  const c = COMMENTS[S.at], skip = c.cat !== null || nextLoose(S.at) !== null;
+  return `<div class="quick"><p><b tabindex="-1" id="ask"><span class="sr">ข้อความจาก${gName(c.g)} ${esc(c.text)} </span>ข้อความในกรอบเกี่ยวกับเรื่องใด</b>${skip ? `<button class="link" data-act="skip">${c.cat !== null ? 'ใช้หมวดเดิม' : 'ข้ามไปก่อน'}</button>` : ''}</p>
+    <div>${[...Object.keys(CATS), 'none'].map(k => `<button data-act="sort" data-id="${k}">${catName(k)}</button>`).join('')}</div></div>`;
+}
+
+/* ผู้ดูแล: ข้อความเชิญพร้อมลิงก์ของแต่ละกลุ่ม */
+const inviteText = (name, g, close, id) => `เรียน ${gName(g)}\nหลักสูตรวิศวกรรมซอฟต์แวร์ขอเชิญตอบแบบสำรวจ “${name}” ใช้เวลาประมาณ 5 นาที ปิดรับ ${thDate(close)}\nhttps://example.com/s/${id}-${g}`;
+const mainName = () => `ความพึงพอใจต่อหลักสูตร ${ROUNDS[S.r]}`;
+function inviteOf(key) { const [id, g] = key.split(':'), o = OTHER.find(x => x.id === id); return o ? inviteText(o.name, g, iso(o.close), id) : inviteText(mainName(), g, DATA[S.r].close, id); }
+const invite = key => `<div class="reply mail"><p class="soft">ข้อความเชิญ${gName(key.split(':')[1])} มีลิงก์ของกลุ่มนี้แล้ว</p><p class="inv">${esc(inviteOf(key))}</p><div class="two"><button class="btn" data-act="copy" data-id="${key}">คัดลอกข้อความเชิญ</button><button class="btn alt" data-act="link" data-id="${key}">เฉพาะลิงก์</button></div></div>`;
+function adminTalk() {
+  const o = OTHER.find(x => x.id === S.room), D = DATA[S.r];
+  if (!o) { const few = MIN_GROUP - D.sent[S.room]; return !isOpen() ? '<p class="tell">รอบนี้ปิดรับแล้ว จึงไม่มีข้อความเชิญ</p>' : (few > 0 ? `<p class="tell hot">ต้องได้อีกอย่างน้อย ${few} คน จึงจะแสดงคะแนนของกลุ่มนี้</p>` : '') + invite(`main${S.r}:${S.room}`); }
+  if (o.st === 'open') return o.groups.map(g => invite(`${o.id}:${g}`)).join('');
+  const miss = [!o.ver && 'แบบสำรวจ', !o.groups.length && 'กลุ่มผู้ตอบ', !o.close && 'วันปิดรับ', !o.notice && 'ข้อความชี้แจง'].filter(Boolean);
+  return `<div class="reply need"><h4>รอบนี้ยังเป็นฉบับร่าง</h4><p>${miss.length ? `ยังขาด${miss.join(' และ')}` : 'กรอกครบแล้ว เหลือยืนยันเปิดรับ'}</p><button class="btn" data-act="round" data-id="${o.id}">กรอกให้ครบ</button></div>`;
+}
+
+function drawConv() {
+  const id = S.room, admin = S.role === 'admin', D = DATA[S.r], o = OTHER.find(x => x.id === id);
+  let name, sub, body, foot = '', filter = '', tabs = ['เสียงผู้ตอบ', 'คะแนน'];
+  if (admin) {
+    tabs = ['ข้อความเชิญ', o ? 'รายละเอียด' : 'ภาพรวมรอบ'];
+    name = o ? esc(o.name) : gName(id); body = adminTalk();
+    sub = o ? (o.st === 'draft' ? 'ฉบับร่าง' : `ตอบแล้ว ${o.got} คน`) : `ตอบแล้ว ${D.sent[id]}${D.invited[id] ? ` จาก ${D.invited[id]}` : ''} คน`;
+  } else if (id === 'inbox') {
+    tabs = ['ข้อความ', 'หมวด'];
+    name = 'ความคิดเห็นใหม่'; sub = loose().length ? `เหลือ ${loose().length} จาก ${S.q.length} ข้อความ` : 'จัดหมวดครบแล้ว'; body = inbox(); foot = quick();
+  } else {
+    const m = score(S.r, id), all = catsOf(id).flatMap(x => x[1]), gs = groupsIn(all);
+    name = DIMS[id]; sub = `คะแนน ${m.toFixed(2)} ระดับ${level(m)}`; body = talk();
+    if (gs.length > 1) filter = `<div class="by-g" role="group" aria-label="ดูเฉพาะกลุ่ม"><button data-act="only" data-id="" aria-pressed="${!S.g}">ทุกกลุ่ม ${all.length}</button>${gs.map(([g, l]) => `<button data-act="only" data-id="${g}" aria-pressed="${S.g === g}">${gName(g)} ${l.length}</button>`).join('')}</div>`;
+  }
+  $('#conv').innerHTML = `<div class="ch"><button class="back" data-act="back" aria-label="กลับไปรายการ">${icon('i-back')}</button><div class="ttl"><h2 id="rt" tabindex="-1">${name}</h2><p class="soft">${sub}</p></div>
+    <div class="tabs" role="group" aria-label="มุมมอง">${['talk', 'info'].map((t, i) => `<button data-act="tab" data-id="${t}" aria-pressed="${S.tab === t}">${tabs[i]}</button>`).join('')}</div>${filter}</div><div class="body" tabindex="0" role="region" aria-label="${tabs[0]}"><div class="thread">${body}</div></div>${foot}`;
+}
+
+/* ================= ด้านขวา ================= */
+function drawInfo() {
+  const D = DATA[S.r], o = OTHER.find(x => x.id === S.room), made = '<p class="made soft">ข้อมูล ณ 10 ธ.ค. 2569 เวลา 08:30 น. ตัวเลขและข้อความทั้งหมดเป็นข้อมูลจำลอง</p>';
+  let h;
+  if (S.role === 'admin' && o) h = `<h3>รายละเอียดรอบ</h3><dl class="facts"><dt>แบบสำรวจ</dt><dd>${esc(o.ver) || 'ยังไม่เลือก'}</dd><dt>กลุ่มผู้ตอบ</dt><dd>${o.groups.map(gName).join(', ') || 'ยังไม่เลือก'}</dd><dt>การระบุตัวตน</dt><dd>${o.mode === 'anon' ? 'ไม่ระบุตัวตน' : 'ระบุตัวตน'}</dd><dt>วันปิดรับ</dt><dd>${o.close ? thDate(iso(o.close)) : 'ยังไม่กำหนด'}</dd></dl>`;
+  else if (S.role === 'admin') h = `<h3>วันปิดรับ</h3><p>${thDate(D.close)}</p>${isOpen() ? '<button class="link" data-act="extend">เปลี่ยนวันปิดรับ</button>' : ''}<h3>กลุ่มไหนแสดงคะแนนได้แล้ว</h3><ul class="grp">${GROUPS.map(([g, n]) => `<li>${av(g)}<span>${n}</span><b>${D.sent[g]} คน</b><span class="soft ${D.sent[g] < MIN_GROUP ? 'down' : ''}">${D.sent[g] < MIN_GROUP ? (isOpen() ? `ยังไม่ได้ ขาดอีก ${MIN_GROUP - D.sent[g]} คน` : 'ไม่แสดง เพราะตอบน้อยเกินไป') : 'แสดงได้แล้ว'}</span></li>`).join('')}</ul><p class="soft" style="margin-top:1rem">กลุ่มที่ตอบไม่ถึง ${MIN_GROUP} คนจะไม่แสดงคะแนน เพื่อไม่ให้เดาได้ว่าใครตอบอะไร</p>`;
+  else if (S.room === 'inbox') h = `<h3>จำนวนข้อความในแต่ละหมวด</h3><ul class="cnt">${[...Object.keys(CATS), 'none'].map(k => `<li><span>${catName(k)}</span><b>${said(k).length}</b></li>`).join('')}</ul><p class="soft" style="margin-top:1rem">ข้อความที่จัดหมวดแล้วจะไปอยู่ในด้านที่เกี่ยวข้อง และนับเป็นหลักฐานของประเด็น</p>`;
+  else {
+    const m = score(S.r, S.dim), x = diff(S.dim);
+    h = `<p class="top"><b>${m.toFixed(2)}</b><span>จาก 5 ระดับ${level(m)}</span></p><p class="${x < 0 ? 'down' : ''}">${changeText(x)}${x ? ' จากรอบก่อน' : ''}</p>
+      <h3>แต่ละกลุ่มให้เท่าไร</h3><ul class="grp">${GROUPS.map(([g, n]) => {
+        const s = score(S.r, S.dim, g), d = D.dist[S.dim][g], got = D.sent[g], came = `ตอบ ${got}${D.invited[g] ? ` จาก ${D.invited[g]} คน` : ' คน ไม่ทราบจำนวนที่เชิญ'}`;
+        if (s == null) return `<li>${av(g)}<span>${n}</span><span></span><span class="soft">${came}<br>${got < MIN_GROUP ? `ต้องครบ ${MIN_GROUP} คนจึงแสดงคะแนน` : 'แบบสำรวจกลุ่มนี้ไม่มีคำถามด้านนี้'}</span></li>`;
+        const miss = got - sum(d);
+        return `<li>${av(g)}<span>${n}</span><b>${s.toFixed(2)}</b>${seg(s, 5, 5)}<span class="soft">${came}${miss ? `<br>ข้อนี้เว้นว่าง ${miss} คน` : ''}</span></li>`; }).join('')}</ul>
+      <h3>เทียบกับรอบก่อน ๆ</h3><div class="plot" id="plot"></div>${S.dim === 'service' ? '<p class="soft">ก่อนรอบ 2/2568 ใช้คนละมาตรวัด จึงไม่นำมาเทียบ</p>' : ''}${calcBox()}`;
+  }
+  $('#info').innerHTML = h + made;
+  if ($('#plot') && $('#plot').clientWidth) drawTrend();
+}
+
+/* ================= สรุปสำหรับพิมพ์: ไม่มีข้อความต้นฉบับ ================= */
+function report() {
+  const D = DATA[S.r], cell = v => v == null ? 'ไม่แสดง' : v.toFixed(2);
+  return `<h1>${$('h1').textContent}</h1><p>ความพึงพอใจต่อหลักสูตร รอบ ${ROUNDS[S.r]} ${$('#sum .soft').textContent} (ข้อมูลจำลอง)</p>
+    <h2>คะแนนเฉลี่ยจาก 5</h2><table><tr><th>ด้าน</th><th>รวม</th><th>เทียบรอบก่อน</th>${GROUPS.map(g => `<th>${g[1]}</th>`).join('')}</tr>${[...ranked(), 'overall'].map(d => `<tr><td>${DIMS[d]}</td><td>${cell(score(S.r, d))}</td><td>${changeText(diff(d))}</td>${GROUPS.map(([g]) => `<td>${cell(score(S.r, d, g))}</td>`).join('')}</tr>`).join('')}
+    <tr><td>จำนวนผู้ตอบ</td><td>${sum(Object.values(D.sent))}</td><td></td>${GROUPS.map(([g]) => `<td>${D.sent[g]}${D.invited[g] ? ` จาก ${D.invited[g]}` : ''}</td>`).join('')}</tr></table><p>ไม่แสดง หมายถึงกลุ่มที่ตอบไม่ถึง ${MIN_GROUP} คน หรือแบบสำรวจไม่มีคำถามด้านนั้น</p>
+    <h2>ประเด็นของหลักสูตร</h2><table><tr><th>ประเด็น</th><th>หลักฐาน</th><th>ผลกระทบ</th><th>สถานะ</th></tr>${issues().map(i => `<tr><td>${esc(i.title)}</td><td>${DIMS[CATS[i.cat].dim]} ${said(i.cat).length} ข้อความ</td><td>${i.impact}</td><td>${i.st === 'wait' ? 'รอรับรอง' : i.st === 'ok' ? 'รับรองแล้ว รอส่งต่อ' : i.ci ? `${i.ci} ${i.cis}` : 'ส่งแล้ว รอรหัส CI'}</td></tr>`).join('')}</table>`;
+}
+addEventListener('beforeprint', () => { $('#print').innerHTML = report(); });
+
+/* ================= วาดหน้าและย้ายห้อง ================= */
+function measure() {
+  const px = s => ($(s) ? $(s).offsetHeight : 0) + 'px';
+  document.body.style.setProperty('--ch', px('.ch')); document.body.style.setProperty('--foot', px('.quick'));
+}
+function render(stay = true) {
+  const a = document.activeElement, key = a && a.dataset && a.dataset.act ? `[data-act="${a.dataset.act}"]${a.dataset.id !== undefined ? `[data-id="${a.dataset.id}"]` : ''}` : null;
+  const y = $('.body') ? $('.body').scrollTop : 0;
+  if (!S.room || !roomIds().includes(S.room)) S.room = firstRoom();
+  if (S.room !== 'inbox') S.q = null; else if (!S.q) { S.q = loose().map(c => c.id); S.at = S.q[0]; }
+  if (DIMS[S.room]) S.dim = S.room;
+  $('#app').className = `app t-${S.tab}${S.open ? ' open' : ''}`;
+  drawHead(); drawList(); drawConv(); measure(); drawInfo();
+  $('.body').scrollTop = stay ? y : 0;
+  if (key && $(key)) $(key).focus({ preventScroll: true });
+}
+function enter(id) {
+  S.room = id; S.g = null; S.q = null; S.tab = 'talk';
+  if (narrow.matches && !S.open) { S.y = scrollY; history.pushState({ room: 1 }, ''); }
+  S.open = true; render(false);
+  if (narrow.matches) { scrollTo(0, 0); $('#rt').focus({ preventScroll: true }); }
+}
+function leave() { S.open = false; render(); if (narrow.matches) { scrollTo(0, S.y || 0); const b = $(`.rm[data-id="${S.room}"]`); if (b) b.focus({ preventScroll: true }); } }
+addEventListener('popstate', () => { if (S.open) leave(); });
+function goNext() {
+  const j = jobs()[0]; if (!j) return;
+  enter(j.room);
+  const box = j.at ? $(`#t-${j.at} .reply`) : $('.reply');
+  if (!box) return $('#ask') && $('#ask').focus({ preventScroll: true });
+  box.scrollIntoView({ block: 'center' }); box.classList.add('flash');
+  box.querySelector('.btn').focus({ preventScroll: true });
+}
+function showAsk() { render(); const m = S.at !== null && $('#m-' + S.at); if (m) m.scrollIntoView({ block: 'center' }); $('#ask').focus({ preventScroll: true }); }
+
+/* ================= แผงงาน ================= */
+const dlg = $('#dlg'); let onSubmit = null, opener = null, onClose = null;
+function sheet(title, body, foot, submit, close) {
+  onSubmit = submit; onClose = close || null;
+  dlg.innerHTML = `<form novalidate><div class="dlg-h"><h2 id="dlg-t" tabindex="-1">${title}</h2><button type="button" class="x" data-act="close" aria-label="ปิด">${icon('i-x')}</button></div><div class="dlg-b">${body}</div>${foot ? `<div class="dlg-f">${foot}</div>` : ''}</form>`;
+  if (!dlg.open) dlg.showModal();
+  $('#dlg-t').focus();
+}
+// อัปเดตหน้าทันทีที่ปิด ไม่รอ event close ซึ่งมาช้าได้เมื่อแท็บไม่ได้วาดภาพ
+function shut() {
+  const after = onClose; onClose = null;
+  if (after) after();
+  dlg.close();
+  (opener && $(opener) || $('#rt')).focus({ preventScroll: true });
+}
+dlg.addEventListener('cancel', e => { e.preventDefault(); shut(); });
+dlg.addEventListener('submit', e => { e.preventDefault(); onSubmit && onSubmit(new FormData(e.target), e.submitter); });
+dlg.addEventListener('click', e => { if (e.target === dlg) shut(); });
+const done = (msg, undo) => { onClose = render; shut(); toast(msg, undo); };
+
+function fail(list) { // [[selector, ข้อความ]]
+  dlg.querySelectorAll('.err').forEach(x => x.textContent = ''); dlg.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
+  list.forEach(([id, t]) => { $('#e-' + id).textContent = t; const f = $('#f-' + id); if (f.matches('input,textarea,select')) f.setAttribute('aria-invalid', 'true'); });
+  if (list.length) { const f = $('#f-' + list[0][0]); (f.matches('input,textarea,select') ? f : f.querySelector('input')).focus(); }
+  return list.length > 0;
+}
+
+function issueForm(i, isNew) {
+  const list = said(i.cat), dim = CATS[i.cat].dim, plo = CATS[i.cat].ref.startsWith('PLO');
+  sheet(isNew ? 'ตั้งเป็นประเด็น' : 'ตรวจและรับรองประเด็น', `
+    <div class="field"><label for="f-title">ประเด็นคืออะไร</label><input id="f-title" name="title" value="${esc(i.title)}" aria-describedby="e-title"><p class="err" id="e-title"></p></div>
+    <div class="evi"><h3>หลักฐาน</h3><p>${DIMS[dim]}ได้ ${score(S.r, dim).toFixed(2)} จาก 5 ${changeText(diff(dim))}${diff(dim) ? ' จากรอบก่อน' : ''}</p><p class="soft">ความคิดเห็นหมวด${CATS[i.cat].name} (${CATS[i.cat].ref}) ${list.length} ข้อความ</p>${quotes(list)}</div>
+    <div class="field"><label for="f-rec">ข้อเสนอแนะ</label><textarea id="f-rec" name="rec" aria-describedby="e-rec">${esc(i.rec)}</textarea><p class="err" id="e-rec"></p></div>
+    <fieldset class="field" id="f-impact"><legend>ผลกระทบ</legend><div class="opts in">${['สูง', 'กลาง', 'ต่ำ'].map(x => `<label><input type="radio" name="impact" value="${x}" ${i.impact === x ? 'checked' : ''}>${x}</label>`).join('')}</div><p class="err" id="e-impact"></p></fieldset>
+    ${plo ? '<p class="note">ประเด็นนี้เกี่ยวกับ PLO จึงจะส่งเป็นข้อเสนอให้พิจารณา ไม่ได้แก้ PLO โดยตรง</p>' : ''}
+    ${isNew ? '' : '<p class="soft">เมื่อรับรอง ระบบจะบันทึกชื่อคุณและเวลาไว้ ประเด็นจะยังไม่ถูกส่งจนกว่าคุณจะกดส่งเอง</p>'}`,
+    `<button class="btn">${isNew ? 'บันทึกประเด็น' : 'รับรองประเด็น'}</button>${isNew ? '<button type="button" class="btn alt" data-act="close">ยกเลิก</button>' : '<button class="btn alt" name="later" value="1">บันทึกไว้ก่อน</button>'}`,
+    (f, by) => {
+      const v = { title: f.get('title').trim(), rec: f.get('rec').trim(), impact: f.get('impact') }, later = by && by.name === 'later';
+      if (fail([!v.title && ['title', 'ใส่ชื่อประเด็น'], !later && !v.rec && ['rec', 'ใส่ข้อเสนอแนะว่าควรแก้อย่างไร'], !v.impact && ['impact', 'เลือกระดับผลกระทบ']].filter(Boolean))) return;
+      const before = ISSUES;
+      if (isNew) { ISSUES = [{ ...i, ...v, st: 'wait' }, ...ISSUES]; return done('บันทึกประเด็นแล้ว รอรับรอง', () => { ISSUES = before; }); }
+      ISSUES = ISSUES.map(x => x.id === i.id ? { ...x, ...v, st: later ? 'wait' : 'ok' } : x);
+      done(later ? 'บันทึกไว้แล้ว ยังไม่ได้รับรอง' : 'รับรองประเด็นแล้ว พร้อมส่งต่อ', () => { ISSUES = before; });
+    });
+}
+
+function sendForm(i) {
+  const plo = CATS[i.cat].ref.startsWith('PLO');
+  sheet('ส่งต่อประเด็น', `<div><h3 class="big">${esc(i.title)}</h3><p>${esc(i.rec)}</p></div>
+    <div class="evi"><h3>ส่งไปที่</h3><p>ระบบประกันคุณภาพ (P1)${plo ? ' และระบบหลักสูตร (P2) ในฐานะข้อเสนอเกี่ยวกับ PLO' : ''}</p></div>
+    <div class="evi"><h3>ข้อมูลที่ส่ง</h3><p>ชื่อประเด็น ข้อเสนอแนะ ผลกระทบ${i.impact} คะแนนสรุปของด้าน${DIMS[CATS[i.cat].dim]} และจำนวนความคิดเห็น ${said(i.cat).length} ข้อความ</p><h3 style="margin-top:.7rem">ข้อมูลที่ไม่ส่ง</h3><p>คำตอบรายบุคคลและข้อความต้นฉบับ</p></div>
+    <p class="note">ส่งแล้วเรียกคืนจากหน้านี้ไม่ได้ เมื่อ P1 รับเรื่อง รหัส CI และสถานะจะแสดงใต้ประเด็นนี้</p>`,
+    '<button class="btn">ส่งประเด็นนี้</button><button type="button" class="btn alt" data-act="close">ยกเลิก</button>',
+    () => { ISSUES = ISSUES.map(x => x.id === i.id ? { ...x, st: 'sent', date: thDate(TODAY) } : x); done('ส่งประเด็นแล้ว กำลังรอรหัส CI จาก P1'); });
+}
+
+function roundForm(o) {
+  const v = o || S.draft.round || { name: '', ver: '', groups: [], mode: 'anon', close: '', notice: '' };
+  const read = f => ({ name: f.get('name').trim(), ver: f.get('ver'), groups: f.getAll('groups'), mode: f.get('mode'), close: f.get('close'), notice: f.get('notice').trim() });
+  sheet(o ? 'แก้ไขร่างรอบสำรวจ' : 'สร้างรอบสำรวจ', `
+    <div class="field"><label for="f-ver">ใช้แบบสำรวจชุดไหน</label><select id="f-ver" name="ver" aria-describedby="h-ver e-ver"><option value="">เลือกแบบสำรวจ</option>${VERSIONS.map(x => `<option ${x === v.ver ? 'selected' : ''}>${x}</option>`).join('')}</select><p class="soft" id="h-ver">เปิดรอบแล้วจะแก้คำถามไม่ได้ ถ้าต้องแก้ให้สร้างรุ่นใหม่ก่อน</p><p class="err" id="e-ver"></p></div>
+    <div class="field"><label for="f-name">ชื่อรอบ</label><input id="f-name" name="name" value="${esc(v.name)}" placeholder="เช่น ความพึงพอใจต่อหลักสูตร 2/2569" aria-describedby="e-name"><p class="err" id="e-name"></p></div>
+    <fieldset class="field" id="f-groups"><legend>ให้ใครตอบ</legend><p class="soft">แต่ละกลุ่มจะได้ลิงก์ของตัวเอง</p><div class="opts two">${GROUPS.map(([g, n]) => `<label><input type="checkbox" name="groups" value="${g}" ${v.groups.includes(g) ? 'checked' : ''}>${n}</label>`).join('')}</div><p class="err" id="e-groups"></p></fieldset>
+    <fieldset class="field"><legend>การระบุตัวตน</legend><div class="opts"><label><input type="radio" name="mode" value="anon" ${v.mode === 'anon' ? 'checked' : ''}><span>ไม่ระบุตัวตน<br><span class="soft">ไม่บังคับเก็บข้อมูลที่บอกได้ว่าใครตอบ</span></span></label><label><input type="radio" name="mode" value="named" ${v.mode === 'named' ? 'checked' : ''}><span>ระบุตัวตน<br><span class="soft">เห็นชื่อผู้ตอบเฉพาะคนที่มีสิทธิ์</span></span></label></div></fieldset>
+    <div class="field"><label for="f-close">วันปิดรับ</label><input type="date" id="f-close" name="close" min="${toISO(TODAY)}" value="${v.close}" aria-describedby="e-close"><p class="err" id="e-close"></p></div>
+    <div class="field"><label for="f-notice">ข้อความชี้แจงก่อนตอบ</label><textarea id="f-notice" name="notice" aria-describedby="e-notice">${esc(v.notice)}</textarea><p class="err" id="e-notice"></p><button type="button" class="link" data-act="fill">ใช้ข้อความตัวอย่าง</button></div>`,
+    '<button class="btn">เปิดรับคำตอบ</button><button class="btn alt" name="later" value="1">บันทึกร่าง</button>',
+    (f, by) => {
+      const n = read(f), later = by && by.name === 'later';
+      const bad = later ? [!n.name && ['name', 'ใส่ชื่อรอบก่อนบันทึกร่าง']] : [!n.ver && ['ver', 'เลือกแบบสำรวจ'], !n.name && ['name', 'ใส่ชื่อรอบ'], !n.groups.length && ['groups', 'เลือกอย่างน้อย 1 กลุ่ม'], (!n.close || iso(n.close) < TODAY) && ['close', 'เลือกวันปิดรับตั้งแต่วันนี้เป็นต้นไป'], !n.notice && ['notice', 'ใส่ข้อความชี้แจง ผู้ตอบต้องเห็นก่อนเริ่มตอบ']];
+      if (fail(bad.filter(Boolean))) return;
+      const row = { id: o ? o.id : 'r' + OTHER.length + Date.now(), got: 0, ...n, st: later ? 'draft' : 'open' };
+      OTHER = o ? OTHER.map(x => x.id === o.id ? row : x) : [row, ...OTHER];
+      S.draft.round = null; S.room = row.id;
+      done(later ? 'บันทึกร่างแล้ว' : 'เปิดรอบแล้ว คัดลอกข้อความเชิญส่งต่อได้เลย');
+    },
+    o ? null : () => { const n = read(new FormData(dlg.querySelector('form'))); if (n.name || n.ver || n.notice || n.close || n.groups.length) { S.draft.round = n; toast('เก็บสิ่งที่กรอกไว้แล้ว กดสร้างรอบสำรวจเพื่อทำต่อ'); } });
+}
+
+function extend() {
+  const D = DATA[S.r];
+  sheet('เปลี่ยนวันปิดรับ', `<div class="field"><label for="f-close">ปิดรับวันที่</label><input type="date" id="f-close" name="close" min="${toISO(TODAY)}" value="${toISO(D.close)}" aria-describedby="e-close"><p class="err" id="e-close"></p></div><p>มีผลกับทุกกลุ่มในรอบ ${ROUNDS[S.r]} ลิงก์เดิมยังใช้ได้</p>`,
+    '<button class="btn">บันทึกวันปิดรับ</button><button type="button" class="btn alt" data-act="close">ยกเลิก</button>',
+    f => { const d = f.get('close') && iso(f.get('close')); if (fail(!d || d < TODAY ? [['close', 'เลือกวันตั้งแต่วันนี้เป็นต้นไป']] : [])) return;
+      const old = D.close; D.close = d; done(`เปลี่ยนวันปิดรับเป็น ${thDate(d)} แล้ว`, () => { D.close = old; }); });
+}
+
+/* ================= การโต้ตอบ ================= */
+let timer;
+function toast(msg, undo) {
+  const t = $('#toast'); t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button type="button">เลิกทำ</button>' : ''}`;
+  if (undo) t.querySelector('button').onclick = () => { undo(); render(); $('#rt').focus({ preventScroll: true }); toast('เลิกทำแล้ว'); };
+  clearTimeout(timer); timer = setTimeout(() => t.innerHTML = '', undo ? 10000 : 4500);
+}
+async function copy(key, onlyLink) {
+  const text = inviteOf(key), g = gName(key.split(':')[1]);
+  try { await navigator.clipboard.writeText(onlyLink ? text.split('\n').pop() : text); toast(`คัดลอก${onlyLink ? 'ลิงก์' : 'ข้อความเชิญ'}ของ${g}แล้ว (ลิงก์ตัวอย่าง)`); }
+  catch { toast('คัดลอกไม่ได้ เพราะเบราว์เซอร์ไม่อนุญาตให้ใช้คลิปบอร์ด'); }
+}
+const ACT = {
+  room: enter, next: goNext,
+  back: () => history.state && history.state.room ? history.back() : leave(),
+  tab: id => { S.tab = id; render(); if (narrow.matches) scrollTo(0, 0); },
+  only: id => { S.g = id || null; render(false); if (narrow.matches) scrollTo(0, 0); },
+  sort: id => { COMMENTS[S.at].cat = id; S.at = nextLoose(S.at); showAsk(); },
+  skip: () => { S.at = nextLoose(S.at); showAsk(); },
+  redo: id => { S.at = +id; showAsk(); },
+  review: id => issueForm(ISSUES.find(i => i.id === id)),
+  new: id => issueForm({ id: 'ISS-69-0' + (13 + ISSUES.filter(i => i.id > 'ISS-69-012').length), r: S.r, cat: id, title: '', rec: '', impact: null }, true),
+  send: id => sendForm(ISSUES.find(i => i.id === id)),
+  round: id => roundForm(OTHER.find(o => o.id === id)),
+  fill: () => { $('#f-notice').value = NOTICE; $('#f-notice').focus(); },
+  extend, copy: k => copy(k), link: k => copy(k, true), close: shut, print: () => window.print(),
+  page: t => toast(`หน้า “${t}” ยังไม่ได้ออกแบบ ตอนนี้มีเฉพาะหน้าหลัก`), top: () => scrollTo(0, 0),
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.tagName === 'A') e.preventDefault();
+  if (!dlg.contains(b)) opener = `[data-act="${b.dataset.act}"]${b.dataset.id ? `[data-id="${b.dataset.id}"]` : ''}`;
+  ACT[b.dataset.act](b.dataset.id);
+});
+$('#role').onchange = e => { S.role = e.target.value; S.room = S.q = S.g = null; render(false); };
+$('#round').onchange = e => { S.r = +e.target.value; S.room = S.q = S.g = null; render(false); };
+let rw = innerWidth; addEventListener('resize', () => { if (rw !== innerWidth) { rw = innerWidth; measure(); drawTrend(); } });
+render();
+</script>
+</body>
+</html>
