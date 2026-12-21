@@ -52,6 +52,20 @@
 # : เพิ่มคำสั่งทดสอบจริง เช่น npm test เมื่อมีการตั้งค่า test runner แล้ว
 ```
 
+**รัน linter (static analysis)**
+
+รันก่อนเปิด pull request ทุกครั้ง ใช้เกณฑ์เดียวกับ CI คือไม่มี error และไม่มี warning
+
+```bash
+cd p6-system/frontend
+npm install
+npm run lint:gate             # ESLint ตามกฎใน eslint.config.mjs
+
+cd ../backend
+npm install
+npm run lint:gate             # oxlint ตามกฎใน .oxlintrc.json
+```
+
 > ค่าลับ เช่น รหัสผ่าน, API Key, Secret และ Credential ต้องเก็บไว้ในไฟล์ `.env` หรือ secret manager ที่เหมาะสม ห้าม commit ค่าลับลง Git และให้ระบุเฉพาะชื่อตัวแปรที่จำเป็นไว้ใน `.env.example`
 
 ## 4. เอกสารของโครงงาน
@@ -71,8 +85,14 @@
 
 ## 5. การทำงานร่วมกันและการแจ้งข้อบกพร่อง
 
-- **branch หลัก:** `main` (หาก repository ใช้ชื่ออื่น ให้แก้ไขตามการตั้งค่าจริง) และควรหลีกเลี่ยงการ push งานที่ยังไม่ผ่านการตรวจทานโดยตรง
-- **วิธีรวมโค้ด:** แยก branch ตามงานหรือฟีเจอร์ เช่น `feature/survey-management` หรือ `fix/response-validation` จากนั้นเปิด Pull Request ให้สมาชิกอีกคนตรวจสอบและทดสอบก่อน merge เข้า branch หลัก
-- **CI ที่รันทุก pull request:** ยังไม่มีข้อมูลยืนยันการตั้งค่า CI ใน repository
+- **branch หลัก:** `main` ห้าม push ตรง ทุกการเปลี่ยนแปลงเข้า `main` ผ่าน pull request เท่านั้น
+- **วิธีรวมโค้ด:** แยก branch ตามงานหรือฟีเจอร์ เช่น `feature/survey-management` หรือ `fix/response-validation` เปิด pull request ตามแม่แบบ [.github/pull_request_template.md](.github/pull_request_template.md) แล้วให้สมาชิกอีกคนรีวิว
+- **กติการีวิว (ใช้ทุก Sprint):**
+  - pull request ทุกรายการต้องมีเพื่อนในทีมรีวิวอย่างน้อย 1 คน ผู้เปิด PR ไม่รีวิวและไม่ merge งานของตัวเองโดยไม่มีผู้รีวิว
+  - ผู้รีวิวเขียนความเห็นที่บรรทัดใน Files changed ขึ้นต้นด้วย `[ต้องแก้]` `[ถาม]` หรือ `[เสนอ]` บอกเหตุผลและอ้าง FR/NFR ใน SRS หรือ ADR ใน SDD ถ้ามี
+  - เจ้าของ PR แก้หรือตอบทุกความเห็น ผู้รีวิวตรวจซ้ำ แล้วกด Approve
+  - merge ได้เมื่อ check `lint` ผ่านทั้งสอง job และได้ Approve แล้ว ถ้ามี `[ต้องแก้]` ค้างอยู่ ห้าม merge
+- **CI ที่รันทุก pull request:** [.github/workflows/lint.yml](.github/workflows/lint.yml) รัน ESLint กับ frontend และ oxlint กับ backend ต้องไม่มี error และไม่มี warning · กฎที่ทีมตกลงเพิ่ม: `eqeqeq`, ห้าม `console.log`, if/for ซ้อนไม่เกิน 3 ชั้น และ cyclomatic complexity ต่อฟังก์ชันไม่เกิน 10 (frontend ใช้เฉพาะไฟล์ `.ts`) อยู่ใน [eslint.config.mjs](p6-system/frontend/eslint.config.mjs) และ [.oxlintrc.json](p6-system/backend/.oxlintrc.json)
+- **branch protection:** เจ้าของ repo ตั้งใน Settings › Branches ให้ `main` ต้องผ่าน check `lint` และได้ Approve 1 คนก่อน merge ถ้ายังไม่ได้ตั้ง ใช้กติการีวิวข้างบนแทน
 - **แจ้งข้อบกพร่อง:** เปิด GitHub Issue พร้อมอธิบายขั้นตอนที่ทำให้เกิดปัญหา ผลลัพธ์ที่คาดหวัง ผลลัพธ์ที่เกิดขึ้นจริง และหลักฐานประกอบ จากนั้นติดป้าย `type:defect` และเลือกป้ายความรุนแรงหนึ่งป้าย ได้แก่ `severity:critical`, `severity:major` หรือ `severity:minor`
 - **รุ่นของเอกสาร:** ใช้ Git tag เพื่อระบุรุ่นเอกสาร เช่น `srs-v0.9`, `srs-v1.0` และ `sdd-v1.0` โดยควรสร้าง tag เมื่อเอกสารผ่านการทบทวนและพร้อมใช้อ้างอิง

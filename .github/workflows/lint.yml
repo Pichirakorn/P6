@@ -1,0 +1,49 @@
+# ตรวจโค้ดทุก pull request ก่อน merge (D09 รายวิชา ENGSE601 · ทีม T08)
+# quality gate: lint ต้องไม่มี error และไม่มี warning ทั้ง frontend และ backend
+#   frontend: ESLint ตาม p6-system/frontend/eslint.config.mjs
+#   backend:  oxlint ตาม p6-system/backend/.oxlintrc.json (backend ใช้ TypeScript 7 ที่ typescript-eslint ยังไม่รองรับ)
+name: lint
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: lint frontend (ESLint)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: p6-system/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: p6-system/frontend/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: ESLint (quality gate)
+        run: npx eslint . --max-warnings 0
+
+  backend:
+    name: lint backend (oxlint)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: p6-system/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: p6-system/backend/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: oxlint (quality gate)
+        run: npx oxlint --max-warnings 0 --format github

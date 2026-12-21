@@ -50,6 +50,88 @@ const recentRound = {
   _count: { select: { responses: true } },
 } satisfies Prisma.SurveyRoundSelect;
 
+type RoundDetail = Prisma.SurveyRoundGetPayload<{ select: typeof selectedRound }>;
+
+const average = (scores: number[]) =>
+  scores.length
+    ? Number(
+        (scores.reduce((total, score) => total + score, 0) / scores.length).toFixed(2),
+      )
+    : null;
+
+function collectAnswerStats(round: RoundDetail) {
+  const scoreByQuestion = new Map<number, number[]>();
+  const scoredAnswers: number[] = [];
+  let textAnswerCount = 0;
+  const questionTypes = new Map(
+    round.survey.questions.map((question) => [question.id, question.type]),
+  );
+  const answers = round.responses.flatMap((roundResponse) => roundResponse.answers);
+
+  for (const answer of answers) {
+    if (questionTypes.get(answer.questionId) === "TEXT") {
+      if (answer.text?.trim()) textAnswerCount += 1;
+      continue;
+    }
+
+    const score = answer.option?.score ?? answer.numeric;
+    if (score === null || score === undefined) continue;
+
+    const questionScores = scoreByQuestion.get(answer.questionId) ?? [];
+    questionScores.push(score);
+    scoreByQuestion.set(answer.questionId, questionScores);
+    scoredAnswers.push(score);
+  }
+
+  return { scoreByQuestion, scoredAnswers, textAnswerCount };
+}
+
+function countMissingRequiredAnswers(round: RoundDetail) {
+  const requiredQuestionIds = round.survey.questions
+    .filter((question) => question.required)
+    .map((question) => question.id);
+
+  return round.responses.reduce((missingCount, roundResponse) => {
+    const answeredQuestionIds = new Set(
+      roundResponse.answers.map((answer) => answer.questionId),
+    );
+    return (
+      missingCount +
+      requiredQuestionIds.filter((id) => !answeredQuestionIds.has(id)).length
+    );
+  }, 0);
+}
+
+function summarizeRound(round: RoundDetail) {
+  const { scoreByQuestion, scoredAnswers, textAnswerCount } = collectAnswerStats(round);
+
+  return {
+    id: round.id,
+    surveyTitle: round.survey.title,
+    respondentGroup: round.respondentGroup,
+    mode: round.mode,
+    status: round.status,
+    openAt: round.openAt,
+    closeAt: round.closeAt,
+    invitedCount: round.invitedCount,
+    responseCount: round.responses.length,
+    responseRate:
+      round.invitedCount && round.invitedCount > 0
+        ? Math.round((round.responses.length / round.invitedCount) * 100)
+        : null,
+    missingRequiredAnswers: countMissingRequiredAnswers(round),
+    textAnswerCount,
+    averageScore: average(scoredAnswers),
+    questions: round.survey.questions.map((question) => ({
+      id: question.id,
+      code: question.code,
+      text: question.text,
+      type: question.type,
+      averageScore: average(scoreByQuestion.get(question.id) ?? []),
+    })),
+  };
+}
+
 analyticsRouter.get("/dashboard", async (_request, response) => {
   const [
     surveyCount,
@@ -115,83 +197,7 @@ analyticsRouter.get("/dashboard", async (_request, response) => {
       select: selectedRound,
     }));
 
-  let currentRoundData = null;
-  if (currentRound) {
-    const scoreByQuestion = new Map<number, number[]>();
-    let scoredAnswers: number[] = [];
-    let textAnswerCount = 0;
-    const questionTypes = new Map(
-      currentRound.survey.questions.map((question) => [question.id, question.type]),
-    );
-    const requiredQuestionIds = currentRound.survey.questions
-      .filter((question) => question.required)
-      .map((question) => question.id);
-
-    for (const roundResponse of currentRound.responses) {
-      for (const answer of roundResponse.answers) {
-        if (questionTypes.get(answer.questionId) === "TEXT") {
-          if (answer.text?.trim()) textAnswerCount += 1;
-          continue;
-        }
-
-        const score = answer.option?.score ?? answer.numeric;
-        if (score !== null && score !== undefined) {
-          const questionScores = scoreByQuestion.get(answer.questionId) ?? [];
-          questionScores.push(score);
-          scoreByQuestion.set(answer.questionId, questionScores);
-          scoredAnswers.push(score);
-        }
-      }
-    }
-
-    const missingRequiredAnswers = currentRound.responses.reduce(
-      (missingCount, roundResponse) => {
-        const answeredQuestionIds = new Set(
-          roundResponse.answers.map((answer) => answer.questionId),
-        );
-        return (
-          missingCount +
-          requiredQuestionIds.filter((id) => !answeredQuestionIds.has(id)).length
-        );
-      },
-      0,
-    );
-
-    const average = (scores: number[]) =>
-      scores.length
-        ? Number(
-            (scores.reduce((total, score) => total + score, 0) / scores.length).toFixed(2),
-          )
-        : null;
-
-    currentRoundData = {
-      id: currentRound.id,
-      surveyTitle: currentRound.survey.title,
-      respondentGroup: currentRound.respondentGroup,
-      mode: currentRound.mode,
-      status: currentRound.status,
-      openAt: currentRound.openAt,
-      closeAt: currentRound.closeAt,
-      invitedCount: currentRound.invitedCount,
-      responseCount: currentRound.responses.length,
-      responseRate:
-        currentRound.invitedCount && currentRound.invitedCount > 0
-          ? Math.round(
-              (currentRound.responses.length / currentRound.invitedCount) * 100,
-            )
-          : null,
-      missingRequiredAnswers,
-      textAnswerCount,
-      averageScore: average(scoredAnswers),
-      questions: currentRound.survey.questions.map((question) => ({
-        id: question.id,
-        code: question.code,
-        text: question.text,
-        type: question.type,
-        averageScore: average(scoreByQuestion.get(question.id) ?? []),
-      })),
-    };
-  }
+  const currentRoundData = currentRound ? summarizeRound(currentRound) : null;
 
   response.json({
     totals: {
