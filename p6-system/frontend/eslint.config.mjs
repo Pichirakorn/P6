@@ -1,5 +1,5 @@
 // ESLint ของ frontend ทีม T08 (D09 รายวิชา ENGSE601)
-// ชุดกฎของ Next.js (core-web-vitals + typescript) และกฎที่ทีมตกลงเพิ่ม ชุดเดียวกับ backend (.oxlintrc.json)
+// ชุดกฎของ Next.js (core-web-vitals + typescript) และกฎที่ทีมตกลงเพิ่ม ชุดเดียวกับ backend (p6-system/backend/eslint.config.mjs)
 // quality gate ใน .github/workflows/lint.yml: ต้องไม่มี error และไม่มี warning (--max-warnings 0)
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";

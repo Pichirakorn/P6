@@ -9,8 +9,8 @@
     "start": "node dist/src/index.js",
     "typecheck": "tsc --noEmit",
     "test": "node --test",
-    "lint": "oxlint",
-    "lint:gate": "oxlint --max-warnings 0"
+    "lint": "eslint .",
+    "lint:gate": "eslint . --max-warnings 0"
   },
   "keywords": [],
   "author": "",
@@ -32,7 +32,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
-    "oxlint": "^1.98.0",
+    "eslint": "^10.17.0",
     "prisma": "^7.10.1",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",

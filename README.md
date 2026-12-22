@@ -70,7 +70,7 @@ npm run lint:gate             # ESLint ตามกฎใน eslint.config.mjs
 
 cd ../backend
 npm install
-npm run lint:gate             # oxlint ตามกฎใน .oxlintrc.json
+npm run lint:gate             # ESLint ตามกฎใน eslint.config.mjs
 ```
 
 > ค่าลับ เช่น รหัสผ่าน, API Key, Secret และ Credential ต้องเก็บไว้ในไฟล์ `.env` หรือ secret manager ที่เหมาะสม ห้าม commit ค่าลับลง Git และให้ระบุเฉพาะชื่อตัวแปรที่จำเป็นไว้ใน `.env.example`
@@ -98,8 +98,8 @@ npm run lint:gate             # oxlint ตามกฎใน .oxlintrc.json
   - pull request ทุกรายการต้องมีเพื่อนในทีมรีวิวอย่างน้อย 1 คน ผู้เปิด PR ไม่รีวิวและไม่ merge งานของตัวเองโดยไม่มีผู้รีวิว
   - ผู้รีวิวเขียนความเห็นที่บรรทัดใน Files changed ขึ้นต้นด้วย `[ต้องแก้]` `[ถาม]` หรือ `[เสนอ]` บอกเหตุผลและอ้าง FR/NFR ใน SRS หรือ ADR ใน SDD ถ้ามี
   - เจ้าของ PR แก้หรือตอบทุกความเห็น ผู้รีวิวตรวจซ้ำ แล้วกด Approve
-  - merge ได้เมื่อ check `lint` ผ่านทั้งสอง job และได้ Approve แล้ว ถ้ามี `[ต้องแก้]` ค้างอยู่ ห้าม merge
-- **CI ที่รันทุก pull request:** [.github/workflows/lint.yml](.github/workflows/lint.yml) รัน ESLint กับ frontend และ oxlint กับ backend ต้องไม่มี error และไม่มี warning · กฎที่ทีมตกลงเพิ่ม: `eqeqeq`, ห้าม `console.log`, if/for ซ้อนไม่เกิน 3 ชั้น และ cyclomatic complexity ต่อฟังก์ชันไม่เกิน 10 (frontend ใช้เฉพาะไฟล์ `.ts`) อยู่ใน [eslint.config.mjs](p6-system/frontend/eslint.config.mjs) และ [.oxlintrc.json](p6-system/backend/.oxlintrc.json)
-- **branch protection:** เจ้าของ repo ตั้งใน Settings › Branches ให้ `main` ต้องผ่าน check `lint` และได้ Approve 1 คนก่อน merge ถ้ายังไม่ได้ตั้ง ใช้กติการีวิวข้างบนแทน
+  - merge ได้เมื่อ check `lint frontend (ESLint)` และ `lint backend (ESLint)` ผ่านทั้งคู่ และได้ Approve แล้ว ถ้ามี `[ต้องแก้]` ค้างอยู่ ห้าม merge
+- **CI ที่รันทุก pull request:** [.github/workflows/lint.yml](.github/workflows/lint.yml) รัน ESLint กับ frontend และ backend แยกเป็น 2 job ต้องไม่มี error และไม่มี warning · กฎที่ทีมตกลงเพิ่ม: `eqeqeq`, ห้าม `console.log`, if/for ซ้อนไม่เกิน 3 ชั้น และ cyclomatic complexity ต่อฟังก์ชันไม่เกิน 10 (frontend ใช้เฉพาะไฟล์ `.ts`) อยู่ใน [frontend/eslint.config.mjs](p6-system/frontend/eslint.config.mjs) และ [backend/eslint.config.mjs](p6-system/backend/eslint.config.mjs)
+- **branch protection:** เจ้าของ repo ตั้งใน Settings › Branches ให้ `main` ต้องได้ Approve 1 คน และต้องผ่าน required status check 2 ตัวชื่อ `lint frontend (ESLint)` และ `lint backend (ESLint)` (ชื่อ job ใน lint.yml) ก่อน merge ถ้ายังไม่ได้ตั้ง ใช้กติการีวิวข้างบนแทน
 - **แจ้งข้อบกพร่อง:** เปิด GitHub Issue พร้อมอธิบายขั้นตอนที่ทำให้เกิดปัญหา ผลลัพธ์ที่คาดหวัง ผลลัพธ์ที่เกิดขึ้นจริง และหลักฐานประกอบ จากนั้นติดป้าย `type:defect` และเลือกป้ายความรุนแรงหนึ่งป้าย ได้แก่ `severity:critical`, `severity:major` หรือ `severity:minor`
 - **รุ่นของเอกสาร:** ใช้ Git tag เพื่อระบุรุ่นเอกสาร เช่น `srs-v0.9`, `srs-v1.0` และ `sdd-v1.0` โดยควรสร้าง tag เมื่อเอกสารผ่านการทบทวนและพร้อมใช้อ้างอิง
