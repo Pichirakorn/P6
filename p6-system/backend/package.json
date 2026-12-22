@@ -9,7 +9,8 @@
     "start": "node dist/src/index.js",
     "typecheck": "tsc --noEmit",
     "test": "node --test",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "lint:gate": "eslint . --max-warnings 0"
   },
   "keywords": [],
   "author": "",
