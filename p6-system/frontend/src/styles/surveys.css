@@ -1,0 +1,377 @@
+/* Survey screens: list (Figma 02), detail (03) and editor (04). */
+
+/* 02 Survey list */
+.survey-search {
+  max-width: 380px;
+}
+
+.survey-list .table-scroll {
+  margin-top: 17px;
+}
+
+.survey-table {
+  min-width: 680px;
+}
+
+.survey-table th:nth-child(1) { width: 41.3%; }
+.survey-table th:nth-child(2) { width: 6%; }
+.survey-table th:nth-child(3) { width: 10.7%; }
+.survey-table th:nth-child(4) { width: 29.2%; }
+.survey-table th:nth-child(5) { width: 12.8%; }
+
+/* 03 Survey detail (two columns: .detail-grid in panel.css) */
+.questions-table {
+  min-width: 520px;
+}
+
+.questions-table th:nth-child(1) { width: 60.7%; }
+.questions-table th:nth-child(2) { width: 25.9%; }
+.questions-table th:nth-child(3) { width: 13.4%; }
+
+.versions-table {
+  min-width: 360px;
+}
+
+.versions-table th:nth-child(1) { width: 34%; }
+.versions-table th:nth-child(2) { width: 45.9%; }
+.versions-table th:nth-child(3) { width: 20.1%; }
+
+.version-btn[aria-pressed="true"] {
+  font-weight: 700;
+}
+
+/* 04 Survey editor */
+.editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  align-items: start;
+  gap: 36px;
+}
+
+.editor-main,
+.editor-fields {
+  min-width: 0;
+}
+
+.editor-fields > .field + .field {
+  margin-top: 20px;
+}
+
+.q-list {
+  display: grid;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.q-empty {
+  margin-top: 25px;
+  color: var(--text-soft);
+}
+
+/* Question card */
+.q {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.q-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  min-height: 53px;
+  padding: 6px 8px 6px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-tint);
+}
+
+.q-head h2 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.q-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-left: auto;
+}
+
+.tool-btn {
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--text-ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 19.6px;
+  white-space: nowrap;
+}
+
+.tool-btn:hover:not(:disabled) {
+  background: var(--bg-tint2);
+}
+
+.tool-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.q-body {
+  padding: 15px 16px 23px;
+}
+
+.q-body > .field + .field {
+  margin-top: 13px;
+}
+
+.q-body .field-label {
+  margin-bottom: 6px;
+}
+
+.levels-field > .field-label {
+  margin-bottom: 1px;
+}
+
+.levels {
+  display: grid;
+  gap: 8px;
+}
+
+.level-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding-right: 8px;
+}
+
+.option-row {
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  padding-right: 0;
+}
+
+.level-num {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 30px;
+  border-radius: 9px;
+  color: var(--fixed-ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 30px;
+}
+
+.option-num {
+  background: var(--bg-tint2);
+  color: var(--text-ink);
+}
+
+.scale-select {
+  width: 220px;
+  max-width: 100%;
+}
+
+.add-option {
+  margin-top: 10px;
+}
+
+.q-hint {
+  margin-top: 13px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 23.1px;
+}
+
+/* "ต้องตอบข้อนี้" checkbox */
+.q .check {
+  margin-top: 23px;
+}
+
+.add-question {
+  margin-top: 15px;
+}
+
+.add-question > .field-label {
+  margin-bottom: 1px;
+}
+
+.add-question-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Mobile preview; stays in view while the form scrolls */
+.phone {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 32px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--bg-card);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.phone-bar {
+  flex: none;
+  padding: 9.5px 20px 10.5px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-tint);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 21px;
+}
+
+.phone-body {
+  min-height: 0;
+  padding: 0 20px 21px;
+  overflow-y: auto;
+}
+
+.phone-title {
+  margin-top: 19px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26.1px;
+  overflow-wrap: break-word;
+}
+
+.phone-desc {
+  margin-top: 2px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 23.1px;
+}
+
+.phone-questions {
+  margin-top: 6.5px;
+}
+
+.phone-q {
+  padding: 21.5px 0 22.5px;
+  border-bottom: 1px solid var(--line);
+}
+
+.phone-q-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 27.9px;
+  overflow-wrap: break-word;
+}
+
+.phone-required {
+  color: var(--text-soft);
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 21.7px;
+}
+
+.phone-scale {
+  display: grid;
+  grid-template-columns: repeat(var(--levels, 5), minmax(0, 1fr));
+  gap: 7.5px;
+  margin-top: 12.5px;
+}
+
+.phone-scale span {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  border: 1px solid var(--line-edge);
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.phone-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6.5px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 23.1px;
+}
+
+.phone-options {
+  display: grid;
+  gap: 8px;
+  margin-top: 12.5px;
+}
+
+.phone-options li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1px solid var(--line-edge);
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.phone-options li::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--line-edge);
+  border-radius: 50%;
+}
+
+.phone-options li.is-empty {
+  color: var(--text-placeholder);
+}
+
+.phone-answer {
+  height: 96px;
+  margin-top: 12.5px;
+  padding: 9px 12px;
+  border: 1px solid var(--line-edge);
+  border-radius: 12px;
+  color: var(--text-placeholder);
+  font-size: 16px;
+  line-height: 26.4px;
+}
+
+.phone-empty {
+  padding: 22px 0;
+  color: var(--text-soft);
+}
+
+@container panel (max-width: 900px) {
+  .editor-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .phone {
+    position: static;
+    max-width: 420px;
+    max-height: none;
+  }
+}
+
+@container panel (max-width: 520px) {
+  .q-head {
+    padding: 8px 8px 8px 16px;
+  }
+
+  .q-tools {
+    gap: 2px;
+    margin-left: -6px;
+  }
+
+  .q-tools .tool-btn {
+    padding: 0 6px;
+  }
+}

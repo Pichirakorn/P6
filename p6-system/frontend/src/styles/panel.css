@@ -1,0 +1,154 @@
+/* Panel pages: one white panel holds the whole screen (surveys, rounds, ...). */
+
+.panel {
+  container: panel / inline-size;
+  padding: 30px 33px 33px 31px;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-bottom: 23px;
+}
+
+.panel-head h1 {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 40.5px;
+  letter-spacing: -0.3px;
+  overflow-wrap: break-word;
+}
+
+.panel-head p {
+  margin-top: 1px;
+  color: var(--text-soft);
+  font-size: 16px;
+  line-height: 26.4px;
+}
+
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.back-link {
+  display: block;
+  width: fit-content;
+  margin: 2.5px 0 6px;
+  color: var(--text-soft);
+  font-size: 14.5px;
+  line-height: 23.9px;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--text-ink);
+  text-decoration: underline;
+}
+
+/* Placeholder blocks while a page reads its URL (components/ui/panel.tsx) */
+.skeleton {
+  border-radius: 10px;
+  background: var(--bg-tint2);
+}
+
+.skeleton-title {
+  width: min(360px, 70%);
+  height: 34px;
+  margin-top: 6px;
+}
+
+.skeleton-text {
+  width: min(420px, 85%);
+  height: 18px;
+  margin-top: 12px;
+}
+
+.skeleton-block {
+  height: 320px;
+  margin-top: 32px;
+}
+
+.section-title {
+  margin-bottom: 10.5px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26.1px;
+}
+
+/* Two columns: main content (618) and side table (412) at 1440px */
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 618fr) minmax(0, 412fr);
+  align-items: start;
+  gap: 36px;
+}
+
+@container panel (max-width: 860px) {
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+/* Error summary at the top of a form or check (surveys editor, import) */
+.form-alert {
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--text-error);
+  border-radius: 12px;
+  background: var(--bg-tint);
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.form-alert:focus {
+  outline: 2px solid var(--text-error);
+  outline-offset: 2px;
+}
+
+.form-alert ul {
+  margin-top: 6px;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.form-alert .link-btn {
+  color: var(--text-error);
+  text-decoration: underline;
+}
+
+/* Tinted box for a short message with actions: "done" after a form, or why something is hidden */
+.notice {
+  max-width: 780px;
+  padding: 20px 22px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-tint);
+}
+
+.notice h2 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26.1px;
+}
+
+.notice p {
+  margin: 4px 0 16px;
+  color: var(--text-soft);
+}
+
+@media (max-width: 719px) {
+  .panel {
+    padding: 20px 16px 24px;
+  }
+
+  .panel-head h1 {
+    font-size: 22px;
+    line-height: 30px;
+  }
+}

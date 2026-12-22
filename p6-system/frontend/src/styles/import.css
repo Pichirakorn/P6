@@ -1,0 +1,55 @@
+/* Import (Figma 08). Panel frame: panel.css; error box and notice: panel.css. */
+
+.import-intro {
+  line-height: 26.4px;
+}
+
+.import-files {
+  margin: 12px 0 18px;
+}
+
+/* File names are long: let the chip wrap on narrow screens (one line, 40px tall, when it fits) */
+.import-files .chip {
+  max-width: 100%;
+  height: auto;
+  min-height: 40px;
+  padding-block: 8.5px;
+  white-space: normal;
+  text-align: left;
+}
+
+.import-check {
+  margin-top: 14px;
+}
+
+.import-check .form-alert p {
+  margin-top: 2px;
+  color: var(--text-soft);
+}
+
+.import-summary {
+  color: var(--text-soft);
+}
+
+.import-check .table-scroll {
+  margin-top: 8px;
+}
+
+.import-check .form-actions {
+  margin-top: 22px;
+}
+
+.mapping-table {
+  min-width: 480px;
+}
+
+.mapping-table thead th:nth-child(1) { width: 58%; }
+.mapping-table thead th:nth-child(2) { width: 42%; }
+
+.issue-table {
+  min-width: 560px;
+}
+
+.issue-table th:nth-child(1) { width: 15%; }
+.issue-table th:nth-child(2) { width: 42%; }
+.issue-table th:nth-child(3) { width: 43%; }

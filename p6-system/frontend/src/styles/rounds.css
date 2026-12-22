@@ -1,0 +1,87 @@
+/* Round screens: list (Figma 05), detail (06) and new round (07). Panel frame: panel.css. */
+
+/* 05 Round list */
+/* padding, not margin: a margin here would merge with the header's and do nothing */
+.round-list {
+  padding-top: 1px;
+}
+
+.round-list .table-scroll {
+  margin-top: 18px;
+}
+
+.round-table {
+  min-width: 760px;
+}
+
+.round-table th:nth-child(1) { width: 25%; }
+.round-table th:nth-child(2) { width: 16.3%; }
+.round-table th:nth-child(3) { width: 28.9%; }
+.round-table th:nth-child(4) { width: 14%; }
+.round-table th:nth-child(5) { width: 15.8%; }
+
+/* 06 Round detail */
+.round-state {
+  color: var(--text-soft);
+  font-size: 16px;
+  line-height: 26.4px;
+}
+
+.round-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 44px;
+  margin-bottom: 22px;
+}
+
+.round-stats dt {
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 23.1px;
+}
+
+.round-stats dd {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 29.4px;
+}
+
+.round-link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.round-qr {
+  display: block;
+  margin-top: 20px;
+}
+
+/* Two columns only, so it wraps instead of scrolling sideways */
+.settings-table thead th:nth-child(1) { width: 27.9%; }
+.settings-table thead th:nth-child(2) { width: 72.1%; }
+
+@container panel (max-width: 520px) {
+  .settings-table thead th:nth-child(1) { width: 40%; }
+  .settings-table thead th:nth-child(2) { width: 60%; }
+}
+
+/* 07 New round */
+.round-form {
+  display: grid;
+  gap: 20px;
+  max-width: 780px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+}
+
+@container panel (max-width: 560px) {
+  .form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

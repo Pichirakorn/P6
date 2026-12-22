@@ -1,0 +1,626 @@
+/* Overview page (app/dashboard). Layout and sizes follow the Figma frame "01 ภาพรวม". */
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas:
+    "score score metrics round"
+    "mid mid mid sends"
+    "comments rate issues sends";
+  gap: 16px;
+}
+
+.card-score { grid-area: score; }
+.card-metrics { grid-area: metrics; }
+.card-round { grid-area: round; }
+.bento-mid { grid-area: mid; }
+.card-sends { grid-area: sends; }
+.card-comments { grid-area: comments; }
+.card-rate { grid-area: rate; }
+.card-issues { grid-area: issues; }
+
+.bento-mid {
+  display: grid;
+  grid-template-columns: minmax(0, 362fr) minmax(0, 456fr);
+  gap: 16px;
+}
+
+/* Score card: average, round pickers, legend and bar chart */
+.score-total {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.score-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.select-current { width: 205px; max-width: 100%; }
+.select-compare { width: 224px; max-width: 100%; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 17px;
+  margin-top: 13px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 23.1px;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.chart {
+  position: relative;
+  margin-top: 20px;
+  padding-left: 32px;
+}
+
+.chart-y {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 25px;
+  height: 220px;
+}
+
+.chart-y span {
+  position: absolute;
+  right: 0;
+  color: var(--text-soft);
+  font-size: 12.5px;
+  line-height: 12.5px;
+  transform: translateY(50%);
+}
+
+/* 44px per point: grid lines at 1–5, the darker bottom border is 0 */
+.chart-plot {
+  display: grid;
+  align-items: end;
+  height: 221px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--line-edge);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 100% 44px;
+}
+
+.chart-group {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  height: 100%;
+}
+
+.bar-col {
+  position: relative;
+  flex: 0 1 40px;
+  min-width: 12px;
+}
+
+.bar-ghost {
+  border-radius: 9px 9px 0 0;
+  background: var(--bg-tint2);
+}
+
+.bar {
+  height: 100%;
+  border-radius: 9px 9px 0 0;
+}
+
+.bar-value {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 14px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.chart-x {
+  display: grid;
+  margin-top: 6px;
+}
+
+.chart-x div {
+  padding: 0 6px;
+  font-size: 13px;
+  line-height: 18.2px;
+  text-align: center;
+}
+
+.chart-x strong {
+  display: block;
+  font-weight: 600;
+}
+
+.chart-x span {
+  display: block;
+  color: var(--text-soft);
+}
+
+/* Three numbers next to the chart */
+.card-metrics {
+  display: flex;
+  flex-direction: column;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.metric {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.metric:last-child {
+  border-bottom: 0;
+}
+
+.metric .stat-number {
+  margin-top: 2px;
+}
+
+.metric-delta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 23.1px;
+}
+
+.metric-delta.down { color: var(--text-low); }
+.metric-delta.up { color: var(--text-good); }
+.metric-delta.same { color: var(--text-soft); }
+
+/* Open round */
+.live {
+  margin-top: 13px;
+  padding: 15px 18px 16px;
+  border-radius: 16px;
+  color: var(--fixed-ink);
+}
+
+.live-title {
+  max-width: 140px;
+  margin-top: 2px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 23.8px;
+}
+
+.live-count {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.live-count strong {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 36px;
+}
+
+.live-count span {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.round-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.round-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-ink);
+  font-size: 13px;
+  line-height: 17.6px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.round-action > span:last-child {
+  max-width: 46px;
+}
+
+.round-action-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-card);
+}
+
+a.round-action:hover .round-action-icon,
+button.round-action:hover .round-action-icon {
+  background: var(--bg-tint);
+}
+
+.round-action[aria-disabled="true"] {
+  cursor: default;
+}
+
+.groups-title {
+  margin-top: 14px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 21.8px;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 13px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.group-avatar {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: var(--fixed-ink);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 17px;
+}
+
+/* Names take up to three lines; the band keeps every count on the same row. */
+.group-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 46px;
+  min-height: 51px;
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 16.9px;
+}
+
+.group-count {
+  margin-top: 3px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 18.9px;
+}
+
+/* Respondent target */
+.meter {
+  position: relative;
+  height: 26px;
+  margin-top: 13px;
+  border-radius: 8px;
+  background: var(--bg-tint2);
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: 8px;
+}
+
+.meter-mark {
+  position: absolute;
+  top: -5px;
+  width: 2px;
+  height: 36px;
+  border-radius: 1px;
+  background: var(--text-ink);
+  transform: translateX(-1px);
+}
+
+.target-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 13px;
+  font-size: 15px;
+  line-height: 24.8px;
+}
+
+.target-note {
+  margin-top: 13px;
+}
+
+/* Pending work */
+.pending-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26.1px;
+}
+
+.pending-body {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.pending-list {
+  flex: 0 1 246px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pending-list a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 43px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-ink);
+  font-size: 16px;
+  line-height: 26.4px;
+  text-decoration: none;
+}
+
+.pending-list li:last-child a {
+  border-bottom: 0;
+}
+
+.pending-list a:hover span {
+  text-decoration: underline;
+}
+
+.pending-list strong {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.waffle {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.waffle-col {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 5px;
+}
+
+.waffle-tile {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+}
+
+/* Comments by category */
+.comments-total {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.segments {
+  display: flex;
+  gap: 4px;
+  margin-top: 14px;
+}
+
+.segment {
+  flex-basis: 0;
+  height: 26px;
+  border-radius: 6px;
+}
+
+.category-list {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-list li {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) 22px 33px;
+  column-gap: 10px;
+  align-items: center;
+  height: 32px;
+  font-size: 14.5px;
+  line-height: 23.9px;
+}
+
+.category-list strong {
+  font-weight: 700;
+}
+
+/* Response rate gauge */
+.gauge {
+  position: relative;
+  width: 221px;
+  max-width: 100%;
+  margin: 16px auto 0;
+}
+
+.gauge img {
+  display: block;
+}
+
+.gauge-text {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  text-align: center;
+}
+
+.gauge-text strong {
+  display: block;
+  font-size: 27px;
+  font-weight: 500;
+  line-height: 29.7px;
+}
+
+.gauge-text span {
+  display: block;
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 16.3px;
+}
+
+.rate-note {
+  margin-top: 12px;
+}
+
+/* Rows with a 40px tile (issues, deliveries, activity) */
+.row-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  padding: 8.5px 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.row-status {
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+}
+
+.row-text {
+  padding-right: 20px;
+}
+
+
+.row-status .row-text {
+  padding-right: 0;
+}
+
+.row-title {
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 21px;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--bg-tint2);
+  color: var(--text-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 13px;
+}
+
+.tile-dark {
+  background: var(--text-ink);
+  color: var(--bg-card);
+}
+
+.meter-sm {
+  height: 12px;
+  margin-top: 5px;
+  border-radius: 5px;
+  background: var(--bg-tint2);
+}
+
+.meter-sm-fill {
+  height: 100%;
+  min-width: 8px;
+  border-radius: 5px;
+}
+
+.meter-sm + p {
+  margin-top: 4px;
+}
+
+.status-low,
+.status-good {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 23.1px;
+  white-space: nowrap;
+}
+
+.status-low { color: var(--text-low); }
+.status-good { color: var(--text-good); }
+
+.activity-title {
+  margin-top: 14px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 21.8px;
+}
+
+.card-sends .row-list + .activity-title + .row-list {
+  margin-top: 4px;
+}
+
+/* Two columns on tablets, one column on phones */
+@media (max-width: 1279px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "score score"
+      "metrics round"
+      "mid mid"
+      "comments rate"
+      "issues sends";
+  }
+}
+
+@media (max-width: 719px) {
+  .bento {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "score" "metrics" "round" "mid" "comments" "rate" "issues" "sends";
+  }
+
+  .bento-mid { grid-template-columns: minmax(0, 1fr); }
+  .pending-body { flex-wrap: wrap; }
+
+  /* Too narrow for the question text under each bar; it stays in the chart's aria-label. */
+  .chart-x span { display: none; }
+}

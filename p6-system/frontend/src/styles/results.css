@@ -1,0 +1,271 @@
+/* Results (Figma 09). Panel frame: panel.css; numbers row: .round-stats in rounds.css. */
+
+.results-round {
+  max-width: 420px;
+}
+
+.results .round-stats {
+  margin: 21.5px 0 23px;
+}
+
+/* Score sheet: one dot per person, so the columns grow with the counts (auto table layout) */
+.result-sheet {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+/* Separate borders, so each row keeps its full 1px line (Figma rows are 65px with the line) */
+.sheet-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.sheet-table th,
+.sheet-table td {
+  padding: 0 8px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.sheet-table thead th {
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-tint);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 21px;
+  white-space: nowrap;
+}
+
+.sheet-table th:first-child {
+  width: 31%;
+  padding-left: 18px;
+  text-align: left;
+}
+
+.sheet-table tbody th {
+  padding-block: 18.8px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 26.4px;
+}
+
+.sheet-table tbody tr > * {
+  border-bottom: 1px solid var(--line);
+}
+
+.sheet-table tbody tr:last-child > * {
+  border-bottom-color: transparent;
+}
+
+.sheet-table tr.is-low th {
+  color: var(--text-low);
+  font-weight: 700;
+}
+
+.sheet-average {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28.6px;
+}
+
+/* Up to 10 dots a line, then they wrap */
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  max-width: 147px;
+  margin: 0 auto;
+}
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--tone);
+}
+
+.dot-none {
+  border: 1px solid var(--line);
+  background: transparent;
+}
+
+.dot-skip {
+  border: 1px solid var(--text-soft);
+  background: transparent;
+}
+
+.dot-any {
+  background: linear-gradient(90deg, var(--score-1), var(--score-3), var(--score-5));
+}
+
+.dot-count {
+  display: block;
+  margin-top: 4.45px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 23.1px;
+}
+
+.results-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 10px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 23.1px;
+}
+
+.results-legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* Choice question: one bar per option, as a share of the people who answered */
+.results-choice {
+  margin-top: 37px;
+}
+
+.results-meta {
+  margin-top: -0.5px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 23.1px;
+}
+
+.choice-bars {
+  display: grid;
+  gap: 14px;
+  margin-top: 7px;
+}
+
+.choice-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 208px) minmax(0, 1fr) 54px;
+  align-items: center;
+  gap: 14px;
+  font-size: 16px;
+  line-height: 26.4px;
+}
+
+.choice-track {
+  display: block;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--bg-tint2);
+}
+
+.choice-fill {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+}
+
+.choice-bars strong {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.results-method {
+  margin-top: 42px;
+}
+
+.results-method p {
+  max-width: 644px;
+  line-height: 26.4px;
+}
+
+/* Too few respondents to show per-question results */
+.results .notice {
+  margin-top: 4px;
+}
+
+@container panel (max-width: 560px) {
+  .choice-bars li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+
+  .choice-bars li > span:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 10 Open-ended comments */
+.comment-list {
+  margin-top: 18px;
+}
+
+.comment-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  align-items: start;
+  gap: 12px 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.comment-check {
+  align-items: flex-start;
+  gap: 14px;
+  width: auto;
+}
+
+.comment-check .check-box {
+  margin-top: 3px;
+}
+
+/* Already in an issue: only the box is greyed out, the comment stays readable */
+.comment-check:has(input:disabled) {
+  opacity: 1;
+  cursor: default;
+}
+
+.comment-check:has(input:disabled) .check-box {
+  opacity: 0.45;
+}
+
+.comment-issue {
+  margin: 2px 0 0 35px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 23.1px;
+}
+
+.comment-issue .table-link {
+  color: var(--text-ink);
+  text-decoration: underline;
+}
+
+.comment-empty {
+  padding: 16px 0;
+  color: var(--text-soft);
+}
+
+.comment-actions,
+.comment-created {
+  margin-top: 20px;
+}
+
+.comments > .table-empty {
+  margin-top: 4px;
+}
+
+@container panel (max-width: 640px) {
+  .comment-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .comment-category {
+    margin-left: 35px;
+  }
+}

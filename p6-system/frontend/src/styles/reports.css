@@ -1,0 +1,120 @@
+/* Reports (Figma 14). Panel frame: panel.css. */
+
+.report-round {
+  max-width: 420px;
+}
+
+/* A4 preview: the part that goes into the PDF */
+.report-sheet {
+  max-width: 800px;
+  margin-top: 22px;
+  padding: 52px 48px 48px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-card);
+  box-shadow: 0 1px 3px rgba(21, 21, 21, 0.06);
+}
+
+/* On its own line, so the line box does not push it down */
+.report-sheet .demo-badge {
+  display: flex;
+  width: fit-content;
+}
+
+.report-sheet h2 {
+  margin-top: 13.6px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 35.1px;
+}
+
+.report-round-name {
+  margin-top: 2.1px;
+  color: var(--text-soft);
+  line-height: 26.4px;
+}
+
+.report-sheet h3 {
+  margin-top: 26px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.report-info {
+  margin-top: 20.8px;
+}
+
+.report-scores,
+.report-issues {
+  margin-top: 6px;
+}
+
+.report-info th:nth-child(1) { width: 14.4%; }
+
+.report-scores th:nth-child(1) { width: 65.9%; }
+.report-scores th:nth-child(2) { width: 9.6%; }
+.report-scores th:nth-child(3) { width: 12.8%; }
+
+.report-issues th:nth-child(1) { width: 42.6%; }
+
+.report-empty {
+  margin-top: 6px;
+  color: var(--text-soft);
+  line-height: 26.4px;
+}
+
+@container panel (max-width: 640px) {
+  .report-sheet {
+    padding: 28px 20px 24px;
+  }
+
+  .report-sheet h2 {
+    font-size: 22px;
+    line-height: 30px;
+  }
+}
+
+/* "ดาวน์โหลด PDF" prints just the A4 preview, in light colours. */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm;
+  }
+
+  .sidebar,
+  .topbar,
+  .reports > :not(.report-sheet) {
+    display: none !important;
+  }
+
+  .app-shell,
+  body {
+    background: #fff;
+  }
+
+  .page,
+  .reports {
+    padding: 0;
+    border: 0;
+  }
+
+  .report-sheet {
+    --bg-card: #ffffff;
+    --bg-tint2: #ececea;
+    --line: #e8e8e5;
+    --text-ink: #151515;
+    --text-soft: #686964;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: var(--bg-card);
+    color: var(--text-ink);
+  }
+
+  .report-sheet tr {
+    break-inside: avoid;
+  }
+}

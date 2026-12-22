@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>หน้าหลัก | ระบบข้อมูลสะท้อนกลับหลักสูตร</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ---------- Tokens ---------- */
+:root {
+  --paper: #ffffff;
+  --wash: #fceef3;       /* แถบพิมพ์จางบนกระดาษคำตอบ */
+  --print: #e58baa;      /* หมึกพิมพ์กรอบและวงกลม */
+  --berry: #a3195b;      /* ปุ่มและลิงก์ */
+  --berry-deep: #7f1046;
+  --graphite: #34363d;   /* รอยดินสอ: ข้อมูลและตัวอักษร */
+  --graphite-soft: #62656f;
+  --rule: #dcdbe0;
+
+  --display: "Bai Jamjuree", "Leelawadee UI", sans-serif;
+  --body: "IBM Plex Sans Thai Looped", "Leelawadee UI", Tahoma, sans-serif;
+
+  --t-s: .875rem; --t-m: 1rem; --t-l: 1.25rem; --t-xl: 2rem;
+  --dot: 13px; --dot-gap: 3px;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--graphite); font: 400 var(--t-m)/1.65 var(--body); }
+h1, h2, h3, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; text-wrap: balance; }
+h2 { font-size: var(--t-l); line-height: 1.5; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--graphite); outline-offset: 2px; }
+.soft { color: var(--graphite-soft); font-size: var(--t-s); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -4rem; background: var(--graphite); color: #fff; padding: .5rem 1rem; z-index: 9; }
+.skip:focus { top: .5rem; }
+
+.btn { min-height: 44px; padding: .4rem 1.1rem; border-radius: 6px; border: 1px solid var(--berry); background: var(--berry); color: #fff; font-weight: 600; white-space: nowrap; }
+.btn:hover { background: var(--berry-deep); }
+.btn-quiet { background: transparent; color: var(--berry); }
+.btn-quiet:hover { background: var(--wash); }
+.link { border: 0; background: none; padding: .3rem 0; min-height: 32px; color: var(--berry); font-weight: 600; text-align: left; text-decoration: underline; text-decoration-color: var(--print); text-underline-offset: .28em; }
+.link:hover { color: var(--berry-deep); text-decoration-color: currentColor; }
+
+/* ---------- Top bar ---------- */
+.sample { background: var(--graphite); color: #fff; font-size: var(--t-s); text-align: center; padding: .25rem 1rem; }
+.bar { display: flex; align-items: center; gap: 2rem; padding: 0 1.75rem; min-height: 68px; border-bottom: 1px solid var(--rule); }
+.brand { font: 600 1.0625rem/1.35 var(--display); white-space: nowrap; }
+.brand small { display: block; font: 400 .8125rem/1.4 var(--body); color: var(--graphite-soft); }
+.nav { align-self: stretch; flex: 1; }
+.nav ul { display: flex; gap: 1.5rem; height: 100%; }
+.nav a { display: flex; align-items: center; gap: .45rem; height: 100%; text-decoration: none; color: var(--graphite); white-space: nowrap; }
+.nav a::before { content: ""; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--print); }
+.nav a:hover { color: var(--berry); }
+.nav a[aria-current] { font-weight: 600; }
+.nav a[aria-current]::before { background: var(--graphite); border-color: var(--graphite); }
+.role { display: flex; flex-direction: column; }
+.role label { font-size: .8125rem; line-height: 1.3; color: var(--graphite-soft); }
+.role select { border: 0; background: transparent; font-weight: 600; padding: 0; min-height: 28px; margin-left: -4px; cursor: pointer; }
+
+/* ---------- Page ---------- */
+main { max-width: 1400px; margin: 0 auto; padding: 1.75rem 1.75rem 4rem; }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 2.75rem; align-items: start; }
+
+.round { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; }
+.round strong { font-weight: 600; }
+.qhead { display: flex; justify-content: space-between; align-items: end; gap: 2rem; margin: .35rem 0 1.1rem; }
+h1 { font-size: var(--t-xl); line-height: 1.4; }
+.finding { margin-top: .15rem; max-width: 72ch; text-wrap: pretty; }
+.picker { border: 0; padding: 0; margin: 0; flex: none; }
+.picker legend { padding: 0; font-size: var(--t-s); color: var(--graphite-soft); }
+.picker div { display: flex; gap: 4px; margin: 0 -4px; }
+.picker button { width: 44px; height: 44px; padding: 4px; border: 0; background: none; border-radius: 50%; }
+.picker span { display: grid; place-items: center; height: 100%; border-radius: 50%; border: 1.5px solid var(--print); color: var(--berry); font: 600 1rem/1 var(--display); }
+.picker button:hover span { background: var(--wash); }
+.picker [aria-pressed="true"] span { background: var(--graphite); border-color: var(--graphite); color: #fff; }
+
+/* ---------- Answer sheet (จุดเด่นของหน้า) ---------- */
+.sheet { border: 1.5px solid var(--print); }
+.row { display: grid; grid-template-columns: 168px minmax(0, 1fr) 84px 132px; }
+.row + .row { border-top: 1px solid var(--print); }
+.row > * { padding: .7rem .9rem; }
+.scale { display: grid; grid-template-columns: repeat(5, 1fr); position: relative; padding: 0; }
+.scale > .col:nth-child(even) { background: var(--wash); }
+.head { font-size: var(--t-s); line-height: 1.4; color: var(--graphite-soft); align-items: end; }
+.head .col { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: .2rem; padding: .5rem 0; text-align: center; color: var(--berry-deep); }
+.head .col b { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--print); background: #fff; font: 600 .875rem/1 var(--display); }
+.head .scale { align-self: stretch; }
+.head .num { text-align: right; white-space: nowrap; }
+
+.who h3 { font-size: 1.0625rem; line-height: 1.45; }
+.who p { line-height: 1.5; }
+.row .pile { display: flex; flex-direction: column; justify-content: end; align-items: center; min-height: 104px; padding: .5rem 0 1.65rem; }
+.pile .count { font: 500 .8125rem/1.5 var(--display); color: var(--graphite-soft); }
+.dots { display: flex; flex-wrap: wrap-reverse; gap: var(--dot-gap); width: calc(var(--dot) * 5 + var(--dot-gap) * 4); justify-content: center; }
+.dots i { width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--graphite); }
+.fill .dots i { animation: pencil .22s ease-out backwards; animation-delay: calc(var(--n) * 14ms); }
+@keyframes pencil { from { transform: scale(.35); } }
+.axis { position: absolute; left: 10%; right: 10%; bottom: 15px; height: 1.5px; background: var(--print); }
+.axis span { position: absolute; top: 50%; left: var(--at); transform: translate(-50%, -50%); }
+.now { width: 5px; height: 19px; background: var(--berry); }
+.was { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--berry); background: #fff; }
+.miss { font: 500 1.0625rem/1.5 var(--display); text-align: right; align-self: center; }
+.mean { text-align: right; align-self: center; }
+.mean b { display: block; font: 700 1.875rem/1.15 var(--display); font-variant-numeric: tabular-nums; }
+.mean .soft { display: block; line-height: 1.45; }
+.mean .link { font-size: var(--t-s); }
+.note { grid-column: 2 / -1; align-self: center; max-width: 76ch; text-wrap: pretty; }
+.calc { grid-column: 1 / -1; border-top: 1px dashed var(--print); background: var(--wash); }
+.calc code { font: 600 1.0625rem/1.6 var(--display); display: block; overflow-wrap: anywhere; }
+.key { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; margin-top: .7rem; }
+.key li { display: flex; align-items: center; gap: .5rem; }
+.key i { flex: none; }
+.key .k-dot { width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--graphite); }
+
+/* ---------- Tasks ---------- */
+.tasks h2 { margin-bottom: .25rem; }
+.tasks li { padding: .9rem 0; border-bottom: 1px solid var(--rule); }
+.tasks h3 { font: 500 var(--t-m)/1.6 var(--body); text-wrap: pretty; }
+.tasks .btn { width: 100%; margin-top: 1.25rem; }
+
+/* ---------- Tables ---------- */
+.block { margin-top: 3.25rem; }
+.block-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .5rem 2rem; margin-bottom: .6rem; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; font-size: var(--t-s); color: var(--graphite-soft); padding: .45rem 1rem .45rem 0; border-bottom: 1.5px solid var(--graphite); vertical-align: bottom; }
+td { padding: .85rem 1rem .85rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td:last-child, th:last-child { padding-right: 0; text-align: right; }
+td .link { padding: 0; min-height: 28px; white-space: nowrap; }
+td strong { font-weight: 600; }
+td .soft { display: block; line-height: 1.55; }
+.steps { display: grid; grid-template-columns: repeat(4, 74px); margin-left: -12px; }
+.steps li { position: relative; font-size: .8125rem; line-height: 1.4; text-align: center; color: var(--graphite-soft); padding-top: 22px; }
+.steps li::before { content: ""; position: absolute; top: 2px; left: calc(50% - 7px); width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--print); background: #fff; z-index: 1; }
+.steps li + li::after { content: ""; position: absolute; top: 8px; right: calc(50% + 7px); width: calc(100% - 14px); height: 1.5px; background: var(--print); }
+.steps .done { color: var(--graphite); }
+.steps .done::before { background: var(--graphite); border-color: var(--graphite); }
+.steps .done + .done::after { background: var(--graphite); }
+
+.toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2rem); background: var(--graphite); color: #fff; padding: .7rem 1.2rem; border-radius: 6px; z-index: 8; }
+.toast:empty { display: none; }
+
+/* ---------- Narrow ---------- */
+@media (max-width: 1180px) {
+  .bar { flex-wrap: wrap; gap: 0 2rem; padding-top: .6rem; }
+  .brand { flex: 1; }
+  .nav { order: 3; flex-basis: 100%; height: 48px; }
+  .top { grid-template-columns: 1fr; gap: 2rem; }
+}
+@media (max-width: 760px) {
+  :root { --t-xl: 1.5rem; --dot: 10px; --dot-gap: 2px; }
+  body { padding-bottom: 68px; }
+  .bar { padding: .6rem 1rem; gap: .25rem 1rem; }
+  .brand { font-size: 1rem; white-space: normal; }
+  .role select { font-size: var(--t-s); }
+  .nav { position: fixed; inset: auto 0 0; height: 64px; background: #fff; border-top: 1px solid var(--rule); z-index: 5; }
+  .nav ul { gap: 0; }
+  .nav li { flex: 1; }
+  .nav a { flex-direction: column; justify-content: center; gap: .2rem; font-size: .8125rem; line-height: 1.4; }
+  .nav .wide { display: none; }
+  main { padding: 1.1rem 1rem 2.5rem; }
+  .qhead { flex-direction: column; align-items: start; gap: .9rem; }
+
+  .row { grid-template-columns: minmax(0, 1fr) auto; }
+  .row > * { padding: .7rem .75rem; }
+  .row .scale { grid-column: 1 / -1; grid-row: 2; padding: 0; border-top: 1px solid var(--wash); }
+  .row .mean { grid-column: 2; grid-row: 1; }
+  .row .miss { grid-column: 1 / -1; grid-row: 3; text-align: left; font: 400 var(--t-s)/1.5 var(--body); color: var(--graphite-soft); padding-top: .35rem; padding-bottom: .45rem; }
+  .row .miss::before { content: "เว้นว่าง "; }
+  .row .miss::after { content: " คน"; }
+  .head > .who, .head > .num { display: none; }
+  .head .scale { border: 0; }
+  .head .col { font-size: .75rem; }
+  .row .pile { min-height: 84px; }
+  .note { grid-column: 1 / -1; padding-top: 0 !important; }
+
+  .block { margin-top: 2.5rem; }
+  .block-head .btn { width: 100%; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table, tbody, tr, td { display: block; }
+  tbody { border-top: 1.5px solid var(--graphite); }
+  tr { padding: .9rem 0; border-bottom: 1px solid var(--rule); }
+  td, td:last-child { border: 0; padding: .15rem 0; text-align: left; }
+  td .link { min-height: 44px; }
+  .steps { grid-template-columns: repeat(4, 1fr); margin: .5rem 0; }
+  .toast { bottom: 80px; }
+}
+@media (prefers-reduced-motion: reduce) { .fill .dots i { animation: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">ข้ามไปเนื้อหา</a>
+<p class="sample">ข้อมูลจำลองสำหรับออกแบบหน้าจอ ไม่ใช่ผลสำรวจจริง</p>
+
+<header class="bar">
+  <div class="brand">ข้อมูลสะท้อนกลับหลักสูตร<small>วิศวกรรมซอฟต์แวร์ มทร.ล้านนา</small></div>
+  <nav class="nav" aria-label="เมนูหลัก">
+    <ul>
+      <li><a href="#main" aria-current="page">หน้าหลัก</a></li>
+      <li><a href="#" data-todo="แบบสำรวจ">แบบสำรวจ</a></li>
+      <li><a href="#" data-todo="รอบสำรวจ">รอบสำรวจ</a></li>
+      <li><a href="#" data-todo="ผลสรุป">ผลสรุป</a></li>
+      <li><a href="#" data-todo="ประเด็น">ประเด็น</a></li>
+      <li class="wide"><a href="#" data-todo="นำเข้าข้อมูล">นำเข้าข้อมูล</a></li>
+    </ul>
+  </nav>
+  <div class="role">
+    <label for="role">ใช้งานในบทบาท</label>
+    <select id="role">
+      <option value="analyst">ผู้วิเคราะห์หลักสูตร</option>
+      <option value="admin">ผู้ดูแลแบบสำรวจ</option>
+      <option value="viewer">ผู้บริหาร</option>
+    </select>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="top">
+    <section aria-labelledby="question">
+      <p class="round"><strong>ความพึงพอใจต่อหลักสูตร รอบ 1/2569</strong> <span class="soft">กำลังเก็บคำตอบ ปิดรับ 20 ธ.ค. 2569</span></p>
+      <div class="qhead">
+        <div aria-live="polite">
+          <h1 id="question"></h1>
+          <p class="finding" id="finding"></p>
+        </div>
+        <fieldset class="picker"><legend>เลือกข้อคำถาม</legend><div id="picker"></div></fieldset>
+      </div>
+      <div class="sheet" id="sheet"></div>
+      <ul class="key soft">
+        <li><i class="k-dot"></i>1 จุดคือ 1 คำตอบ</li>
+        <li><i class="now"></i>ค่าเฉลี่ยรอบนี้</li>
+        <li><i class="was"></i>ค่าเฉลี่ยรอบ 1/2568</li>
+      </ul>
+    </section>
+
+    <aside class="tasks" aria-labelledby="tasks-h">
+      <h2 id="tasks-h"></h2>
+      <div id="tasks"></div>
+    </aside>
+  </div>
+
+  <section class="block" aria-labelledby="issues-h">
+    <div class="block-head">
+      <div><h2 id="issues-h">ประเด็นที่กำลังติดตาม</h2>
+      <p class="soft">ระบบนี้ติดตามถึงขั้นได้รหัส CI ส่วนการปิดเรื่องทำในระบบประกันคุณภาพ (P1)</p></div>
+      <button class="link" data-todo="ประเด็น">ดูประเด็นทั้งหมด</button>
+    </div>
+    <table>
+      <thead><tr><th>ประเด็น</th><th>เกี่ยวข้องกับ</th><th>ความคืบหน้า</th><th>ขั้นต่อไป</th></tr></thead>
+      <tbody id="issues"></tbody>
+    </table>
+  </section>
+
+  <section class="block" aria-labelledby="rounds-h">
+    <div class="block-head">
+      <h2 id="rounds-h">รอบสำรวจ</h2>
+      <button class="link" data-todo="รอบสำรวจ">ดูรอบสำรวจทั้งหมด</button>
+    </div>
+    <table>
+      <thead><tr><th>รอบ</th><th>กลุ่มผู้ตอบ</th><th>การระบุตัวตน</th><th>คำตอบที่ได้รับ</th><th>กำหนดปิด</th><th>ลิงก์</th></tr></thead>
+      <tbody id="rounds"></tbody>
+    </table>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ---------- ข้อมูลจำลอง: แทนด้วย API ภายหลัง ----------
+   dist = จำนวนคนที่ให้คะแนน 1..5, คนเว้นว่าง = sent - ผลรวม dist */
+const MIN_GROUP = 5; // เกณฑ์กลุ่มย่อยขั้นต่ำ: รอหลักสูตรยืนยัน
+const GROUPS = [
+  { id: 'student',  name: 'นักศึกษา',       sent: 34, invited: 60 },
+  { id: 'alumni',   name: 'ศิษย์เก่า',       sent: 19, invited: null },
+  { id: 'employer', name: 'ผู้ใช้บัณฑิต',     sent: 12, invited: 20 },
+  { id: 'company',  name: 'สถานประกอบการ', sent: 3,  invited: 15 },
+];
+const QUESTIONS = [
+  { text: 'ความพึงพอใจโดยรวมต่อหลักสูตร',
+    dist: { student: [1,2,7,15,8], alumni: [0,1,4,9,4], employer: [0,0,3,6,3] },
+    prev: { student: 3.61, alumni: 3.94, employer: 3.80 } },
+  { text: 'เนื้อหารายวิชาทันกับงานที่ใช้จริง',
+    dist: { student: [1,5,12,11,4], alumni: [1,5,7,4,1], employer: [0,3,5,3,0] },
+    prev: { student: 3.30, alumni: 3.25, employer: 3.10 } },
+  { text: 'ความพร้อมด้านการสื่อสารและทำงานเป็นทีม',
+    dist: { student: [0,1,6,16,11], alumni: [0,1,3,9,6], employer: [0,2,4,4,2] },
+    prev: { student: 3.92, alumni: 4.05, employer: 3.70 } },
+  { text: 'บริการห้องปฏิบัติการและการให้คำปรึกษา',
+    dist: { student: [3,6,10,11,3], alumni: [1,2,6,7,2] },
+    prev: null }, // รุ่นก่อนใช้คนละมาตรวัด จึงไม่เทียบ
+];
+const TASKS = {
+  analyst: { title: 'งานที่รอคุณ', items: [
+    ['ประเด็น 2 รายการรอการรับรอง', 'ตรวจหลักฐานก่อนส่งต่อ', 'ตรวจประเด็น', 'ประเด็น'],
+    ['ความคิดเห็น 14 ข้อความยังไม่จัดหมวด', 'จากรอบ 1/2569', 'จัดหมวดความคิดเห็น', 'จัดหมวดความคิดเห็น'],
+    ['ประเด็น 1 รายการยังไม่ได้รหัส CI', 'ส่งต่อไปเมื่อ 3 ธ.ค. 2569', 'ดูสถานะการส่ง', 'สถานะการส่ง'],
+  ], main: ['บันทึกประเด็นใหม่', 'บันทึกประเด็นใหม่'] },
+  admin: { title: 'งานที่รอคุณ', items: [
+    ['สถานประกอบการตอบแล้ว 3 คน', 'ต้องมีอีก 2 คนจึงจะแสดงคะแนนได้', 'คัดลอกลิงก์แบบสำรวจ', null],
+    ['ไฟล์นำเข้ามี 3 แถวไม่ผ่านการตรวจ', 'รหัสคำถามไม่ตรงกับแบบสำรวจรุ่น 2', 'ดูแถวที่ต้องแก้', 'นำเข้าข้อมูล'],
+    ['ร่างรอบ “ความพร้อมทำงานของบัณฑิต” ยังเปิดไม่ได้', 'ยังไม่มีข้อความชี้แจงก่อนตอบ', 'เขียนข้อความชี้แจง', 'แก้ไขรอบสำรวจ'],
+  ], main: ['สร้างรอบสำรวจ', 'สร้างรอบสำรวจ'] },
+  viewer: { title: 'รายงานรอบ 1/2569', items: [
+    ['รายงานผลสำรวจ (PDF)', 'คะแนนแยกตามกลุ่มและรายการประเด็น', 'ดาวน์โหลด PDF', 'ดาวน์โหลด PDF'],
+    ['ผลสรุปรายคำถาม (XLSX)', 'มีจำนวนคำตอบและจำนวนที่เว้นว่าง', 'ดาวน์โหลด XLSX', 'ดาวน์โหลด XLSX'],
+  ], main: null },
+};
+const STEPS = ['คัดเลือก', 'รับรอง', 'ส่งต่อ', 'ได้รหัส CI'];
+const ISSUES = [
+  { id: 'ISS-69-012', title: 'เนื้อหาบางรายวิชาไม่ทันเครื่องมือที่ใช้ในงานจริง', about: 'PLO 3', sub: 'เสนอเป็นความต้องการ', step: 1 },
+  { id: 'ISS-69-011', title: 'ห้องปฏิบัติการเปิดไม่พอในช่วงทำโครงงาน', about: 'บริการสนับสนุน', sub: 'ห้องปฏิบัติการ', step: 1 },
+  { id: 'ISS-69-009', title: 'ขอโอกาสฝึกนำเสนองานกับสถานประกอบการมากขึ้น', about: 'PLO 5', sub: 'การสื่อสาร', step: 3 },
+  { id: 'ISS-69-004', title: 'ช่องทางนัดอาจารย์ที่ปรึกษาไม่ชัดเจน', about: 'บริการสนับสนุน', sub: 'การให้คำปรึกษา', step: 4, ci: 'CI-2569-018' },
+];
+const ROUNDS = [
+  { name: 'ความพึงพอใจต่อหลักสูตร 1/2569', ver: 'แบบสำรวจรุ่น 2', who: 'ทั้ง 4 กลุ่ม', mode: 'นิรนาม',
+    got: GROUPS.reduce((s, g) => s + g.sent, 0), invited: null, close: '20 ธ.ค. 2569', sub: 'อีก 10 วัน', open: true },
+  { name: 'บริการสนับสนุนผู้เรียน 1/2569', ver: 'แบบสำรวจรุ่น 1', who: 'นักศึกษา', mode: 'นิรนาม',
+    got: 41, invited: 60, close: '15 ธ.ค. 2569', sub: 'อีก 5 วัน', open: true },
+  { name: 'ความพร้อมทำงานของบัณฑิต 2569', ver: 'แบบสำรวจรุ่น 1', who: 'ผู้ใช้บัณฑิต', mode: 'ระบุตัวตน',
+    got: null, close: 'ยังไม่กำหนด', sub: 'ฉบับร่าง', open: false },
+];
+
+/* ---------- แสดงผล ---------- */
+const $ = id => document.getElementById(id);
+const sum = a => a.reduce((x, y) => x + y, 0);
+const mean = d => sum(d.map((c, i) => c * (i + 1))) / sum(d);
+const at = m => `--at:${(m - 1) * 25}%`;
+let q = 0, openCalc = null;
+
+function delta(m, p) {
+  if (p == null) return 'ไม่มีค่าเทียบ';
+  const d = +(m.toFixed(2) - p).toFixed(2);
+  return d === 0 ? 'เท่ารอบก่อน' : `${d > 0 ? 'เพิ่มขึ้น' : 'ลดลง'} ${Math.abs(d).toFixed(2)}`;
+}
+
+function rowHTML(g) {
+  const Q = QUESTIONS[q], d = Q.dist[g.id];
+  const who = `<div class="who"><h3>${g.name}</h3><p class="soft">ตอบ ${g.sent} คน<br>${g.invited ? `จากที่เชิญ ${g.invited} คน` : 'ไม่ทราบจำนวนที่เชิญ'}</p></div>`;
+  if (g.sent < MIN_GROUP) return `<div class="row">${who}<p class="note">ยังไม่แสดงคะแนน เพราะคนตอบน้อยจนอาจเดาได้ว่าใครตอบอะไร จะแสดงเมื่อครบ ${MIN_GROUP} คน</p></div>`;
+  if (!d) return `<div class="row">${who}<p class="note">แบบสำรวจของกลุ่มนี้ไม่มีคำถามข้อนี้</p></div>`;
+  const n = sum(d), m = mean(d), p = Q.prev && Q.prev[g.id], isOpen = openCalc === g.id;
+  let k = 0;
+  const piles = d.map((c, i) => `<div class="col pile" role="img" aria-label="${c} คนให้ ${i + 1} คะแนน"><span class="count">${c || ''}</span><div class="dots">${Array.from({ length: c }, () => `<i style="--n:${k++}"></i>`).join('')}</div></div>`).join('');
+  const calc = isOpen ? `<div class="calc" id="calc-${g.id}"><code>(${d.map((c, i) => `${c}×${i + 1}`).join(' + ')}) ÷ ${n} = ${m.toFixed(2)}</code><p class="soft">จำนวนคน × คะแนน รวมกันแล้วหารด้วยคนที่ตอบข้อนี้ ${n} คน ${g.sent - n ? `ไม่นับ ${g.sent - n} คนที่เว้นว่าง` : 'ไม่มีคนเว้นว่าง'}</p></div>` : '';
+  return `<div class="row">${who}
+    <div class="scale">${piles}<div class="axis" aria-hidden="true">${p ? `<span class="was" style="${at(p)}"></span>` : ''}<span class="now" style="${at(m)}"></span></div></div>
+    <div class="miss">${g.sent - n}</div>
+    <div class="mean"><b>${m.toFixed(2)}</b><span class="soft">${delta(m, p)}</span><button class="link" data-calc="${g.id}" aria-expanded="${isOpen}" aria-label="${isOpen ? 'ซ่อน' : 'ดู'}วิธีคิดคะแนนของ${g.name}">${isOpen ? 'ซ่อนวิธีคิด' : 'ดูวิธีคิด'}</button></div>${calc}</div>`;
+}
+
+function renderSheet(animate) {
+  const Q = QUESTIONS[q];
+  $('question').textContent = Q.text;
+  const low = GROUPS.filter(g => g.sent >= MIN_GROUP && Q.dist[g.id])
+    .map(g => ({ g, m: mean(Q.dist[g.id]) })).sort((a, b) => a.m - b.m)[0];
+  $('finding').textContent = `${low.g.name}ให้คะแนนต่ำที่สุด เฉลี่ย ${low.m.toFixed(2)} จาก 5 ` +
+    (Q.prev ? `${delta(low.m, Q.prev[low.g.id])} จากรอบก่อน`.replace('เท่ารอบก่อน จากรอบก่อน', 'เท่ารอบก่อน') : 'เทียบรอบก่อนไม่ได้เพราะใช้คนละมาตรวัด');
+  $('picker').innerHTML = QUESTIONS.map((x, i) => `<button data-q="${i}" aria-pressed="${i === q}" aria-label="ข้อ ${i + 1} ${x.text}" title="${x.text}"><span>${i + 1}</span></button>`).join('');
+  const ends = ['น้อยที่สุด', 'น้อย', 'ปานกลาง', 'มาก', 'มากที่สุด'];
+  $('sheet').classList.toggle('fill', animate);
+  $('sheet').innerHTML = `<div class="row head"><div class="who">กลุ่มผู้ตอบ</div><div class="scale">${ends.map((e, i) => `<div class="col">${e}<b>${i + 1}</b></div>`).join('')}</div><div class="num">เว้นว่าง</div><div class="num">คะแนนเฉลี่ย</div></div>` + GROUPS.map(rowHTML).join('');
+}
+
+function renderRole() {
+  const role = $('role').value, t = TASKS[role];
+  $('tasks-h').textContent = t.title;
+  $('tasks').innerHTML = `<ul>${t.items.map(([a, b, c, to]) => `<li><h3>${a}</h3><p class="soft">${b}</p><button class="link" ${to ? `data-todo="${to}"` : 'data-copy'}>${c}</button></li>`).join('')}</ul>` +
+    (t.main ? `<button class="btn" data-todo="${t.main[1]}">${t.main[0]}</button>` : '');
+  $('issues').innerHTML = ISSUES.map(i => {
+    const next = i.step === 1 ? (role === 'analyst' ? `<button class="link" data-todo="ตรวจและรับรองประเด็น" aria-label="ตรวจและรับรอง ${i.id}">ตรวจและรับรอง</button>` : 'รอผู้วิเคราะห์รับรอง')
+      : i.step === 3 ? 'รอรหัส CI จาก P1' : `<strong>${i.ci}</strong>`;
+    return `<tr><td><strong>${i.title}</strong><span class="soft">${i.id}</span></td><td>${i.about}<span class="soft">${i.sub}</span></td>
+      <td><ol class="steps">${STEPS.map((s, k) => `<li class="${k < i.step ? 'done' : ''}">${s}<span class="sr">${k < i.step ? ' เสร็จแล้ว' : ' ยังไม่ถึง'}</span></li>`).join('')}</ol></td><td>${next}</td></tr>`;
+  }).join('');
+  $('rounds').innerHTML = ROUNDS.map(r => {
+    const got = r.got == null ? 'ยังไม่เปิดรับ' : `${r.got} คน<span class="soft">${r.invited ? `จาก ${r.invited} คน คิดเป็น ${Math.round(r.got / r.invited * 100)}%` : 'ไม่ทราบจำนวนที่เชิญทั้งหมด'}</span>`;
+    const act = role !== 'admin' ? (r.open ? 'เปิดรับอยู่' : 'ยังไม่เปิด')
+      : r.open ? `<button class="link" data-copy aria-label="คัดลอกลิงก์ ${r.name}">คัดลอกลิงก์</button>` : `<button class="link" data-todo="แก้ไขรอบสำรวจ">แก้ไขร่าง</button>`;
+    return `<tr><td><strong>${r.name}</strong><span class="soft">${r.ver}</span></td><td>${r.who}</td><td>${r.mode}</td><td>${got}</td><td>${r.close}<span class="soft">${r.sub}</span></td><td>${act}</td></tr>`;
+  }).join('');
+}
+
+let timer;
+function toast(t) { $('toast').textContent = t; clearTimeout(timer); timer = setTimeout(() => $('toast').textContent = '', 3200); }
+
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-q],[data-calc],[data-todo],[data-copy]');
+  if (!el) return;
+  if (el.dataset.q) { q = +el.dataset.q; openCalc = null; renderSheet(true); document.querySelector(`[data-q="${q}"]`).focus(); }
+  else if (el.dataset.calc) { const id = el.dataset.calc; openCalc = openCalc === id ? null : id; renderSheet(false); document.querySelector(`[data-calc="${id}"]`).focus(); }
+  else if (el.dataset.todo) { e.preventDefault(); toast(`“${el.dataset.todo}” ยังไม่มีในต้นแบบนี้`); }
+  else {
+    try { await navigator.clipboard.writeText('https://example.com/s/sample-round'); toast('คัดลอกลิงก์แล้ว (ลิงก์ตัวอย่าง)'); }
+    catch { toast('คัดลอกไม่ได้ เบราว์เซอร์ไม่อนุญาตให้ใช้คลิปบอร์ด'); }
+  }
+});
+$('role').addEventListener('change', renderRole);
+renderSheet(false); renderRole();
+</script>
+</body>
+</html>
