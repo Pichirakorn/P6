@@ -118,7 +118,7 @@ analyticsRouter.get("/dashboard", async (_request, response) => {
   let currentRoundData = null;
   if (currentRound) {
     const scoreByQuestion = new Map<number, number[]>();
-    let scoredAnswers: number[] = [];
+    const scoredAnswers: number[] = [];
     let textAnswerCount = 0;
     const questionTypes = new Map(
       currentRound.survey.questions.map((question) => [question.id, question.type]),
