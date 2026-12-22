@@ -8,7 +8,8 @@
     "build": "tsc --noEmit false --outDir dist",
     "start": "node dist/src/index.js",
     "typecheck": "tsc --noEmit",
-    "test": "node --test"
+    "test": "node --test",
+    "lint": "eslint ."
   },
   "keywords": [],
   "author": "",
@@ -24,13 +25,16 @@
     "pg": "^8.23.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
+    "eslint": "^10.17.0",
     "prisma": "^7.10.1",
     "tsx": "^4.23.16",
-    "typescript": "^7.0.2"
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
   }
 }
