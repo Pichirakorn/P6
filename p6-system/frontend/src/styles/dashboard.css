@@ -25,9 +25,10 @@
   gap: 16px;
 }
 
-/* Score card: average, round pickers, legend and bar chart */
+/* Score card: overall average, survey and year pickers, one bar per round, scores per question */
 .score-total {
   display: flex;
+  flex: none;
   align-items: baseline;
   gap: 7px;
 }
@@ -39,8 +40,12 @@
   margin-top: 9px;
 }
 
-.select-current { width: 205px; max-width: 100%; }
-.select-compare { width: 224px; max-width: 100%; }
+.select-survey { width: 280px; max-width: 100%; }
+.select-year { width: 132px; max-width: 100%; }
+
+.chart-note {
+  margin-top: 4px;
+}
 
 .legend {
   display: flex;
@@ -109,10 +114,43 @@
   height: 100%;
 }
 
+/* Each round's column is a tab (button): choosing it shows that round's scores below the chart */
+button.chart-group {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px 10px 0 0;
+  background: none;
+  color: inherit;
+}
+
 .bar-col {
   position: relative;
   flex: 0 1 40px;
   min-width: 12px;
+}
+
+.chart-group .bar {
+  display: block;
+}
+
+/* The chosen round stays solid, the others step back */
+.chart-group[aria-selected="false"] .bar {
+  opacity: 0.45;
+}
+
+.chart-group[aria-selected="false"]:hover .bar {
+  opacity: 0.7;
+}
+
+/* A round with no score to show: a short grey stub with the reason above it */
+.bar-blank {
+  height: 14px;
+}
+
+.bar-blank .bar-value {
+  color: var(--text-soft);
+  font-weight: 500;
 }
 
 .bar-ghost {
@@ -159,6 +197,74 @@
   color: var(--text-soft);
 }
 
+.chart-x div:not(.is-selected) strong {
+  color: var(--text-soft);
+  font-weight: 500;
+}
+
+/* Scores per question of the chosen round (the tab panel under the chart) */
+.round-detail {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.round-detail:focus-visible {
+  outline: 2px solid var(--score-5);
+  outline-offset: 4px;
+}
+
+.round-detail-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 21.8px;
+}
+
+.round-detail-note {
+  margin-top: 8px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 23.1px;
+}
+
+.round-questions {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.round-questions li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14.5px;
+  line-height: 21px;
+}
+
+.round-questions li:last-child {
+  border-bottom: 0;
+}
+
+.round-question-no {
+  color: var(--text-soft);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.round-question-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.round-question-score strong {
+  font-weight: 600;
+}
+
 /* Three numbers next to the chart */
 .card-metrics {
   display: flex;
@@ -197,7 +303,11 @@
 .metric-delta.up { color: var(--text-good); }
 .metric-delta.same { color: var(--text-soft); }
 
-/* Open round */
+/* Open round. The picker shows when several rounds are open; the three round cards follow it. */
+.round-picker {
+  margin-top: 12px;
+}
+
 .live {
   margin-top: 13px;
   padding: 15px 18px 16px;
@@ -630,6 +740,10 @@ button.round-action:hover .round-action-icon {
   .bento-mid { grid-template-columns: minmax(0, 1fr); }
   .pending-body { flex-wrap: wrap; }
 
-  /* Too narrow for the question text under each bar; it stays in the chart's aria-label. */
+  /* Too narrow for the respondent group under each bar; it stays in each bar's aria-label. */
   .chart-x span { display: none; }
+
+  /* The score moves under the question text */
+  .round-questions li { grid-template-columns: 44px minmax(0, 1fr); }
+  .round-question-score { grid-column: 2; margin-top: 4px; }
 }

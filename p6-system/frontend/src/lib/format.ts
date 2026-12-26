@@ -10,6 +10,20 @@ export function formatThaiDate(isoDate: string): string {
   return thaiDate.format(new Date(isoDate));
 }
 
+const gregorianYear = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  timeZone: "Asia/Bangkok",
+});
+
+// Buddhist-era year in Thai time, e.g. "2026-12-31T18:00:00Z" (1 Jan 2027 in Bangkok) -> 2570.
+// null when the date is missing or not a date.
+export function thaiYear(isoDate: string | null | undefined): number | null {
+  if (!isoDate) return null;
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return null;
+  return Number(gregorianYear.format(date)) + 543;
+}
+
 export function percent(part: number, whole: number): number {
   return whole === 0 ? 0 : Math.round((part / whole) * 100);
 }

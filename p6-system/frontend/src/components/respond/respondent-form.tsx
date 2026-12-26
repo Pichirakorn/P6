@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { formatThaiDate } from "@/lib/format";
@@ -183,11 +182,6 @@ export function RespondentForm({ round, surveyTitle, questions, token }: Respond
           <p>ขอบคุณที่ช่วยพัฒนาหลักสูตร คำตอบของคุณจะแสดงรวมกับผู้ตอบคนอื่นเท่านั้น ปิดหน้านี้ได้เลย</p>
         </div>
       )}
-
-      <p className="respond-demo">
-        <span className="demo-badge">DEMO</span> หน้านี้คือสิ่งที่ผู้ตอบเห็น{" "}
-        <Link href={`/rounds/${round.id}`}>กลับไปหลังบ้าน</Link>
-      </p>
     </div>
   );
 }

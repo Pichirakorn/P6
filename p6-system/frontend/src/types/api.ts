@@ -25,12 +25,16 @@ export interface DashboardQuestion {
   text: string;
   type: "RATING" | "CHOICE" | "TEXT";
   averageScore: number | null;
+  // Number of score levels (5 = a 1–5 scale). Optional until the backend sends it.
+  levels?: number;
 }
 
 export interface DashboardRound {
   id: number;
   name: string;
   surveyTitle: string;
+  // Version of the survey the round uses. Optional until the backend sends it.
+  surveyVersion?: number;
   respondentGroup: string;
   mode: "ANONYMOUS" | "IDENTIFIED";
   status: "DRAFT" | "OPEN" | "CLOSED";
@@ -42,6 +46,9 @@ export interface DashboardRound {
   missingRequiredAnswers: number;
   textAnswerCount: number | null;
   averageScore: number | null;
+  // Number of scored answers behind averageScore, the weight when rounds are averaged together.
+  // Optional until the backend sends it.
+  scoredAnswerCount?: number;
   questions: DashboardQuestion[];
 }
 

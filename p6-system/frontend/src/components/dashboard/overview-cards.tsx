@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Card, CardHead } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { formatThaiDate, percent } from "@/lib/format";
@@ -9,20 +10,34 @@ import type {
   Delivery,
   PendingTask,
   RespondentGroup,
-  SurveyRound,
   TrackedIssue,
 } from "@/types/overview";
+import type { Round } from "@/types/round";
 import { CopyLinkButton } from "@/components/ui/copy-link-button";
 
+// The round shown by the three round cards (open round, respondent target, response rate),
+// as /survey-rounds returns it.
+export type CardRound = Pick<
+  Round,
+  "id" | "name" | "group" | "surveyTitle" | "status" | "invited" | "respondents" | "closesOn"
+>;
+
+export function roundLabel(round: CardRound): string {
+  return `${round.surveyTitle ?? round.name} · ${round.group}`;
+}
+
 // รอบที่เปิดอยู่: the open round, quick actions and respondents per group.
+// picker is the round choice, shown when several rounds are open.
 export function OpenRoundCard({
   round,
   respondentLink,
   groups,
+  picker,
 }: {
-  round: SurveyRound | null;
+  round: CardRound | null;
   respondentLink: string | null;
   groups: RespondentGroup[];
+  picker?: ReactNode;
 }) {
   if (!round) {
     return (
@@ -41,23 +56,26 @@ export function OpenRoundCard({
     <Card className="card-round" label="รอบที่เปิดอยู่">
       <CardHead
         action={{ label: "สร้างรอบ", href: "/rounds/new", icon: "plus-sm" }}
-        subtitle="ส่งลิงก์ให้ผู้ตอบ"
+        subtitle={round.status === "open" ? "ส่งลิงก์ให้ผู้ตอบ" : "ไม่มีรอบที่เปิดอยู่ แสดงรอบล่าสุด"}
         title="รอบที่เปิดอยู่"
       />
+      {picker}
 
       <div className="live hatch tone-5">
         <p className="small">{round.group}</p>
-        <p className="live-title">{round.label}</p>
+        <p className="live-title">{roundLabel(round)}</p>
         <p className="live-count">
           <strong>{round.respondents}</strong>
           <span>{round.invited === null ? "คำตอบ" : `จาก ${round.invited} คน`}</span>
         </p>
         <p className="small">
-          {round.isOpen
+          {round.status === "open"
             ? round.closesOn
               ? `ปิดรับ ${formatThaiDate(round.closesOn)}`
               : "ยังไม่กำหนดวันปิดรับ"
-            : "ปิดรับคำตอบแล้ว"}
+            : round.status === "draft"
+              ? "ยังไม่เปิดรับคำตอบ"
+              : "ปิดรับคำตอบแล้ว"}
         </p>
       </div>
 
@@ -88,7 +106,7 @@ export function OpenRoundCard({
         </Link>
       </div>
 
-      <h3 className="groups-title">กลุ่มผู้ตอบ รอบล่าสุด</h3>
+      <h3 className="groups-title">กลุ่มผู้ตอบของรอบนี้</h3>
       {groups.length > 0 ? (
         <ul className="groups">
           {groups.map((group) => (
@@ -109,7 +127,7 @@ export function OpenRoundCard({
 }
 
 // เป้าจำนวนผู้ตอบ: respondents against invitations, with the minimum group size marked.
-export function TargetCard({ round, minimumGroupSize }: { round: SurveyRound | null; minimumGroupSize: number }) {
+export function TargetCard({ round, minimumGroupSize }: { round: CardRound | null; minimumGroupSize: number }) {
   if (!round) {
     return (
       <Card className="card-target" label="เป้าจำนวนผู้ตอบ">
@@ -125,7 +143,7 @@ export function TargetCard({ round, minimumGroupSize }: { round: SurveyRound | n
 
   return (
     <Card className="card-target" label="เป้าจำนวนผู้ตอบ">
-      <CardHead subtitle="เทียบกับจำนวนผู้ได้รับเชิญ" title="เป้าจำนวนผู้ตอบ" />
+      <CardHead subtitle={`${roundLabel(round)} เทียบกับผู้ได้รับเชิญ`} title="เป้าจำนวนผู้ตอบ" />
       {hasInvited ? (
         <div
           aria-label={`ตอบแล้ว ${round.respondents} จาก ${round.invited} คน`}
@@ -224,7 +242,7 @@ export function CommentsCard({
 }
 
 // อัตราการตอบ: response rate gauge of the open round.
-export function RateCard({ round, pilotMinimum }: { round: SurveyRound | null; pilotMinimum: number }) {
+export function RateCard({ round, pilotMinimum }: { round: CardRound | null; pilotMinimum: number }) {
   if (!round) {
     return (
       <Card className="card-rate" label="อัตราการตอบ">
@@ -237,7 +255,7 @@ export function RateCard({ round, pilotMinimum }: { round: SurveyRound | null; p
 
   return (
     <Card className="card-rate" label="อัตราการตอบ">
-      <CardHead subtitle={round.label} title="อัตราการตอบ" />
+      <CardHead subtitle={roundLabel(round)} title="อัตราการตอบ" />
       <div className="gauge">
         {/* The gauge picture comes from Figma and is drawn at 60%. */}
         <Image alt="" height={111} src="/icons/gauge.svg" width={221} />

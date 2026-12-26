@@ -4,24 +4,31 @@ import {
   CommentsCard,
   DeliveriesCard,
   IssuesCard,
-  OpenRoundCard,
   PendingCard,
-  RateCard,
-  TargetCard,
 } from "@/components/dashboard/overview-cards";
+import {
+  ChosenOpenRoundCard,
+  ChosenRateCard,
+  ChosenTargetCard,
+  RoundChoiceProvider,
+} from "@/components/dashboard/round-cards";
 import { RoundComparison } from "@/components/dashboard/round-comparison";
 import { PanelFallback } from "@/components/ui/panel";
 import { issueProgress, issueStatusLabels, issueTargets } from "@/lib/issue";
 import { formatThaiDate } from "@/lib/format";
 import { getApiData } from "@/services/api";
-import type { ApiIssue, ApiRound, ApiSurvey, DashboardData, DashboardRound } from "@/types/api";
+import type {
+  ApiIssue,
+  ApiRound,
+  ApiSurvey,
+  DashboardData,
+  DashboardQuestion,
+} from "@/types/api";
 import type {
   Activity,
   CommentCategory,
   Delivery,
   PendingTask,
-  RespondentGroup,
-  SurveyRound,
   TrackedIssue,
 } from "@/types/overview";
 
@@ -31,6 +38,9 @@ const categoryTones: Record<CommentCategory["name"], CommentCategory["tone"]> = 
   "บริการสนับสนุน": 3,
   "ยังไม่จัดหมวด": 2,
 };
+
+// Pilot target from the SRS (CON-08): at least 10 responses per round.
+const pilotMinimumResponses = 10;
 
 export default function DashboardPage() {
   return (
@@ -50,6 +60,9 @@ async function DashboardContent() {
     getApiData<ApiIssue[]>("/issues"),
     getApiData<ApiSurvey[]>("/surveys"),
   ]);
+  // Until /analytics/dashboard sends surveyVersion, take it from the round list, so rounds of
+  // different survey versions are never averaged together (FR-03.05).
+  const versionByRoundId = new Map(rounds.map((round) => [round.id, round.surveyVersion]));
   const chartRounds = [
     ...new Map(
       [...(data.currentRound ? [data.currentRound] : []), ...data.recentRounds].map((round) => [
@@ -57,23 +70,14 @@ async function DashboardContent() {
         round,
       ]),
     ).values(),
-  ];
-  const defaultCompareRoundId =
-    chartRounds.find((round) => round.id !== data.currentRound?.id)?.id ?? null;
+  ].map((round) => ({
+    ...round,
+    surveyVersion: round.surveyVersion ?? versionByRoundId.get(String(round.id)),
+  }));
   const currentRound = data.currentRound ?? data.recentRounds[0] ?? null;
   const currentApiRound = currentRound
     ? rounds.find((round) => round.id === String(currentRound.id))
     : undefined;
-  const round = currentRound ? toSurveyRound(currentRound, currentApiRound) : null;
-  const respondentGroups: RespondentGroup[] =
-    round && currentRound
-      ? [{
-          name: round.group,
-          initial: Array.from(round.group)[0] ?? "?",
-          tone: 5,
-          respondents: currentRound.responseCount,
-        }]
-      : [];
   const commentCategories = data.commentCategories.map((category) => ({
     name: category.name,
     count: category.count,
@@ -129,15 +133,21 @@ async function DashboardContent() {
     on: item.createdAt,
   }));
   const deliveries: Delivery[] = [];
-  const lowest = currentRound?.questions
-    .filter((question) => question.type === "RATING" && question.averageScore !== null)
-    .reduce<DashboardRound["questions"][number] | undefined>(
-      (result, question) =>
-        !result || (question.averageScore ?? Infinity) < (result.averageScore ?? Infinity)
-          ? question
-          : result,
-      undefined,
-    );
+  const scoredQuestions =
+    currentRound?.questions.filter(
+      (question) => question.type === "RATING" && question.averageScore !== null,
+    ) ?? [];
+  // Questions on different scales are not ranked against each other (FR-03.05).
+  const oneScale = new Set(scoredQuestions.map((question) => question.levels ?? 5)).size <= 1;
+  const lowest = oneScale
+    ? scoredQuestions.reduce<DashboardQuestion | undefined>(
+        (result, question) =>
+          !result || (question.averageScore ?? Infinity) < (result.averageScore ?? Infinity)
+            ? question
+            : result,
+        undefined,
+      )
+    : undefined;
   const closeAt = currentApiRound?.closesOn || currentRound?.closeAt;
 
   return (
@@ -145,60 +155,42 @@ async function DashboardContent() {
       <header className="page-header">
         <h1>
           {lowest
-            ? `“${lowest.text}” ได้คะแนนต่ำสุด เฉลี่ย ${lowest.averageScore?.toFixed(2)} จาก 5`
+            ? `“${lowest.text}” ได้คะแนนต่ำสุด เฉลี่ย ${lowest.averageScore?.toFixed(2)} จาก ${lowest.levels ?? 5}`
             : "ภาพรวม"}
         </h1>
         <p>
-          {round
-            ? `${round.label} ${
-                round.isOpen
+          {currentRound
+            ? `${currentRound.surveyTitle} · ${currentRound.respondentGroup} ${
+                currentRound.status === "OPEN"
                   ? closeAt
                     ? `ยังเปิดรับคำตอบถึง ${formatThaiDate(closeAt)}`
                     : "ยังเปิดรับคำตอบ"
-                  : "ปิดรับคำตอบแล้ว"
+                  : currentRound.status === "DRAFT"
+                    ? "ยังไม่เปิดรับคำตอบ"
+                    : "ปิดรับคำตอบแล้ว"
               }`
             : "สร้างแบบสำรวจและรอบแรกเพื่อเริ่มรับข้อมูล"}
         </p>
       </header>
 
-      <div className="bento">
-        <RoundComparison defaultCompareRoundId={defaultCompareRoundId} rounds={chartRounds} />
-        <OpenRoundCard
-          groups={respondentGroups}
-          respondentLink={currentApiRound?.link ?? null}
-          round={round}
-        />
-        <div className="bento-mid">
-          <TargetCard minimumGroupSize={data.minimumRespondents} round={round} />
-          <PendingCard tasks={pendingTasks} />
+      {/* The round cards follow one chosen round: an open round, or the latest round when none is open. */}
+      <RoundChoiceProvider rounds={rounds}>
+        <div className="bento">
+          <RoundComparison minimumRespondents={data.minimumRespondents} rounds={chartRounds} />
+          <ChosenOpenRoundCard />
+          <div className="bento-mid">
+            <ChosenTargetCard minimumGroupSize={data.minimumRespondents} />
+            <PendingCard tasks={pendingTasks} />
+          </div>
+          <DeliveriesCard activities={activities} deliveries={deliveries} />
+          <CommentsCard
+            categories={commentCategories}
+            subtitle={`รอบที่มีผู้ตอบอย่างน้อย ${data.minimumRespondents} คน`}
+          />
+          <ChosenRateCard pilotMinimum={pilotMinimumResponses} />
+          <IssuesCard issues={trackedIssues} />
         </div>
-        <DeliveriesCard activities={activities} deliveries={deliveries} />
-        <CommentsCard
-          categories={commentCategories}
-          subtitle={`รอบที่มีผู้ตอบอย่างน้อย ${data.minimumRespondents} คน`}
-        />
-        <RateCard pilotMinimum={1} round={round} />
-        <IssuesCard issues={trackedIssues} />
-      </div>
+      </RoundChoiceProvider>
     </>
   );
-}
-
-function toSurveyRound(round: DashboardRound, apiRound?: ApiRound): SurveyRound {
-  return {
-    id: String(round.id),
-    group: round.respondentGroup,
-    label: `${round.surveyTitle} · ${round.respondentGroup}`,
-    isOpen: round.status === "OPEN",
-    invited: round.invitedCount,
-    respondents: round.responseCount,
-    closesOn: apiRound?.closesOn || round.closeAt || "",
-    questions: round.questions.flatMap((question, index) =>
-      question.type === "RATING" && question.averageScore !== null
-        ? [{ no: index + 1, text: question.text, average: question.averageScore }]
-        : [],
-    ),
-    openComments: round.textAnswerCount ?? 0,
-    uncategorizedComments: 0,
-  };
 }

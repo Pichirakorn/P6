@@ -325,17 +325,3 @@
 .respond-done p {
   margin-bottom: 0;
 }
-
-.respond-demo {
-  margin-top: 39.5px;
-  color: var(--text-soft);
-  font-size: 14px;
-  line-height: 24px;
-}
-
-.respond-demo a {
-  color: var(--text-ink);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}

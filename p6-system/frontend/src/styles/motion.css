@@ -135,6 +135,11 @@ tbody tr:nth-child(n + 8) { animation-delay: 0.21s; }
 .chart-group:nth-child(4) .bar-col:not(.bar-ghost) { animation-delay: 0.36s; }
 .chart-group:nth-child(n + 5) .bar-col:not(.bar-ghost) { animation-delay: 0.42s; }
 
+/* Choosing a round brightens its bar */
+.chart-group .bar {
+  transition: opacity 0.18s var(--ease);
+}
+
 .meter-fill,
 .meter-sm-fill,
 .choice-fill {
