@@ -7,7 +7,10 @@ import { Icon } from "@/components/ui/icon";
 import { BackLink } from "@/components/ui/panel";
 import { ScoreMeter } from "@/components/ui/score-meter";
 import { issueKindLabels, issueStatusLabels, issueTargets } from "@/lib/issue";
+import { getApiErrorMessage } from "@/lib/api-error";
+import { api } from "@/services/api";
 import type { Issue, IssueKind } from "@/types/issue";
+import type { ApiIssue } from "@/types/api";
 import { IssueStatusLabel } from "./issue-status";
 
 export interface IssueEvidence {
@@ -26,12 +29,7 @@ interface IssueDetailProps {
 type Field = "title" | "recommendation";
 const fieldIds: Record<Field, string> = { title: "issue-title", recommendation: "issue-recommendation" };
 const kinds: IssueKind[] = ["issue", "need"];
-// Who approves issues in the sample roles (role picker in the sidebar).
-const approver = "ผู้วิเคราะห์หลักสูตร";
-
-// Issue detail (Figma 12). A draft can be edited and approved. Once approved it is locked:
-// "แก้เป็นรุ่นใหม่" starts the next version as a draft, and the version already sent stays as it was.
-// Changes stay on this page until the API is connected.
+// Issue detail (Figma 12). A draft can be edited and approved. Once approved it is locked.
 export function IssueDetail({ issue, evidence, categories }: IssueDetailProps) {
   const [saved, setSaved] = useState(issue);
   const [title, setTitle] = useState(issue.title);
@@ -42,6 +40,8 @@ export function IssueDetail({ issue, evidence, categories }: IssueDetailProps) {
   // CI code of the version before this draft, so it stays visible after "แก้เป็นรุ่นใหม่".
   const [previousCi, setPreviousCi] = useState<{ version: number; code: string; status: string } | null>(null);
   const [attempted, setAttempted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const pendingFocus = useRef<string | null>(null);
 
   useEffect(() => {
@@ -64,38 +64,66 @@ export function IssueDetail({ issue, evidence, categories }: IssueDetailProps) {
     if (!categories[next].includes(category)) setCategory(categories[next][0]);
   };
 
-  const approve = () => {
+  const approve = async () => {
     setAttempted(true);
     const invalid = (Object.keys(fieldIds) as Field[]).find((field) => errors[field]);
     if (invalid) {
       document.getElementById(fieldIds[invalid])?.focus();
       return;
     }
+    if (!questionId && evidence.comments.length === 0) {
+      setSaveError("เลือกคะแนนหรือแนบความเห็นเป็นหลักฐานก่อนรับรอง");
+      return;
+    }
     if (!window.confirm(`รับรองประเด็น “${title.trim()}” รุ่น ${saved.version}? หลังรับรองจะแก้ได้โดยสร้างรุ่นใหม่เท่านั้น`)) {
       return;
     }
-    setTitle(title.trim());
-    setRecommendation(recommendation.trim());
-    setSaved({
-      ...saved,
-      title: title.trim(),
-      kind,
-      category,
-      recommendation: recommendation.trim(),
-      evidence: { ...saved.evidence, questionId: questionId || null },
-      status: "approved",
-      approvedBy: approver,
-    });
-    pendingFocus.current = "issue-send";
+    const approverName = window.prompt("ชื่อผู้รับรอง (โหมดพัฒนา; ยังไม่ตรวจสอบตัวตน)")?.trim();
+    if (!approverName) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const { data: draft } = await api.put<ApiIssue>(`/issues/${saved.id}`, {
+        title: title.trim(),
+        kind,
+        category,
+        recommendation: recommendation.trim(),
+        questionId: questionId || null,
+      });
+      const { data: approved } = await api.post<ApiIssue>(`/issues/${draft.id}/approve`, { approverName });
+      setSaved(approved);
+      setTitle(approved.title);
+      setRecommendation(approved.recommendation);
+      setQuestionId(approved.evidence.questionId ?? "");
+      pendingFocus.current = "issue-send";
+    } catch (error) {
+      setSaveError(getApiErrorMessage(error));
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const startNewVersion = () => {
+  const startNewVersion = async () => {
     const next = saved.version + 1;
     if (!window.confirm(`สร้างรุ่น ${next} เป็นร่าง? รุ่น ${saved.version} ที่รับรองแล้วยังอยู่ตามเดิม`)) return;
-    if (saved.ci) setPreviousCi({ version: saved.version, ...saved.ci });
-    setSaved({ ...saved, status: "draft", version: next, approvedBy: null, ci: null });
-    setAttempted(false);
-    pendingFocus.current = fieldIds.title;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const { data: draft } = await api.post<ApiIssue>(`/issues/${saved.id}/versions`);
+      if (saved.ci) setPreviousCi({ version: saved.version, ...saved.ci });
+      setSaved(draft);
+      setTitle(draft.title);
+      setKind(draft.kind);
+      setCategory(draft.category);
+      setRecommendation(draft.recommendation);
+      setQuestionId(draft.evidence.questionId ?? "");
+      setAttempted(false);
+      pendingFocus.current = fieldIds.title;
+    } catch (error) {
+      setSaveError(getApiErrorMessage(error));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const statusText = `${issueStatusLabels[saved.status]} รุ่น ${saved.version}${
@@ -143,12 +171,12 @@ export function IssueDetail({ issue, evidence, categories }: IssueDetailProps) {
         </div>
         <div className="panel-actions">
           {saved.status === "draft" ? (
-            <button className="btn btn-text btn-fill" id="issue-approve" onClick={approve} type="button">
-              รับรองประเด็น
+            <button className="btn btn-text btn-fill" disabled={saving} id="issue-approve" onClick={approve} type="button">
+              {saving ? "กำลังบันทึก..." : "รับรองประเด็น"}
             </button>
           ) : (
-            <button className="btn btn-text" id="issue-new-version" onClick={startNewVersion} type="button">
-              แก้เป็นรุ่นใหม่
+            <button className="btn btn-text" disabled={saving} id="issue-new-version" onClick={startNewVersion} type="button">
+              {saving ? "กำลังบันทึก..." : "แก้เป็นรุ่นใหม่"}
             </button>
           )}
           {saved.status === "approved" && (
@@ -158,6 +186,7 @@ export function IssueDetail({ issue, evidence, categories }: IssueDetailProps) {
           )}
         </div>
       </header>
+      {saveError && <p className="respond-alert" role="alert">{saveError}</p>}
 
       <div className="detail-grid">
         <div>

@@ -11,6 +11,7 @@ export interface Round {
   name: string;
   group: string;
   surveyId: string;
+  surveyTitle?: string;
   surveyVersion: number;
   opensOn: string; // ISO date
   closesOn: string; // ISO date
@@ -20,6 +21,7 @@ export interface Round {
   mode: AnswerMode;
   instructions: string;
   link: string;
+  token?: string;
 }
 
 // One row of the round list, already formatted for display.

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { formatThaiDate } from "@/lib/format";
+import { getApiErrorMessage } from "@/lib/api-error";
+import { api } from "@/services/api";
 import type { Round } from "@/types/round";
 import type { SurveyQuestion } from "@/types/survey";
 
@@ -15,6 +17,7 @@ interface RespondentFormProps {
   round: Pick<Round, "id" | "group" | "status" | "mode" | "opensOn" | "closesOn" | "instructions">;
   surveyTitle: string;
   questions: SurveyQuestion[];
+  token: string;
 }
 
 const isAnswered = (value: Answer | undefined) =>
@@ -22,10 +25,13 @@ const isAnswered = (value: Answer | undefined) =>
 
 // What a respondent sees (Figma 17: start, 17b: questions), on a phone first.
 // Answers stay in this page: nothing is sent yet, so "ส่งคำตอบ" only shows the thank-you step.
-export function RespondentForm({ round, surveyTitle, questions }: RespondentFormProps) {
+export function RespondentForm({ round, surveyTitle, questions, token }: RespondentFormProps) {
   const [step, setStep] = useState<Step>("start");
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
+  const [respondentCode, setRespondentCode] = useState("");
   const [attempted, setAttempted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const pendingFocus = useRef<string | null>(null);
 
   useEffect(() => {
@@ -44,14 +50,34 @@ export function RespondentForm({ round, surveyTitle, questions }: RespondentForm
     window.scrollTo(0, 0);
   };
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (missing.length > 0) {
       setAttempted(true);
       pendingFocus.current = `answer-${missing[0].id}-0`;
       return;
     }
-    goTo("done", "respond-done");
+    if (round.mode === "identified" && !respondentCode.trim()) {
+      setAttempted(true);
+      setSubmitError("กรอกรหัสผู้ตอบก่อนส่งคำตอบ");
+      document.getElementById("respondent-code")?.focus();
+      return;
+    }
+
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      await api.post("/survey-rounds/public/responses", {
+        token,
+        respondentCode: round.mode === "identified" ? respondentCode.trim() : null,
+        answers: Object.entries(answers).map(([questionId, value]) => ({ questionId, value })),
+      });
+      goTo("done", "respond-done");
+    } catch (error) {
+      setSubmitError(getApiErrorMessage(error));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const note =
@@ -113,6 +139,18 @@ export function RespondentForm({ round, surveyTitle, questions }: RespondentForm
           </div>
 
           <form noValidate onSubmit={submit}>
+            {round.mode === "identified" && (
+              <label className="field-label" htmlFor="respondent-code">
+                รหัสผู้ตอบ
+                <input
+                  aria-required="true"
+                  className="input"
+                  id="respondent-code"
+                  onChange={(event) => setRespondentCode(event.target.value)}
+                  value={respondentCode}
+                />
+              </label>
+            )}
             {questions.map((question, index) => (
               <Question
                 error={attempted && missing.includes(question)}
@@ -129,8 +167,9 @@ export function RespondentForm({ round, surveyTitle, questions }: RespondentForm
                 ยังไม่ได้ตอบข้อ {missing.map((question) => questions.indexOf(question) + 1).join(", ")} ซึ่งต้องตอบ
               </p>
             )}
-            <button className="btn btn-fill public-wide-btn respond-submit" type="submit">
-              ส่งคำตอบ
+            {submitError && <p className="respond-alert" role="alert">{submitError}</p>}
+            <button className="btn btn-fill public-wide-btn respond-submit" disabled={submitting} type="submit">
+              {submitting ? "กำลังส่ง..." : "ส่งคำตอบ"}
             </button>
           </form>
         </>

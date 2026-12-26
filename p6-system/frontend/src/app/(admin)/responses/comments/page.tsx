@@ -1,8 +1,10 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
+import { notFound } from "next/navigation";
 import { CommentBoard } from "@/components/results/comment-board";
 import { PanelFallback } from "@/components/ui/panel";
-import { allRoundResults } from "@/lib/results";
-import { commentsMock, issuesMock } from "@/mocks/issues";
+import { getApiData } from "@/services/api";
+import type { ApiComments, ApiRound } from "@/types/api";
 
 type SearchParams = Promise<{ round?: string | string[] }>;
 
@@ -19,19 +21,26 @@ export default function CommentsPage({ searchParams }: { searchParams: SearchPar
 }
 
 async function CommentsForRound({ searchParams }: { searchParams: SearchParams }) {
+  await connection();
   const { round } = await searchParams;
-  const results = allRoundResults();
-  const current = results.find((item) => item.roundId === round) ?? results[0];
-  const issueTitles = Object.fromEntries(issuesMock.map((issue) => [issue.id, issue.title]));
+  const rounds = await getApiData<ApiRound[]>("/survey-rounds");
+  if (rounds.length === 0) {
+    return <p className="card panel table-empty">ยังไม่มีรอบสำรวจ</p>;
+  }
+  const requestedRound = Array.isArray(round) ? round[0] : round;
+  const current = rounds.find((item) => item.id === requestedRound) ?? (requestedRound ? null : rounds[0]);
+  if (!current) notFound();
+  const result = await getApiData<ApiComments>(
+    `/issues/comments?roundId=${encodeURIComponent(current.id)}`,
+  );
 
   return (
     <CommentBoard
-      comments={commentsMock.filter((comment) => comment.roundId === current.roundId)}
-      hidden={current.hidden ? { respondents: current.respondents, minimum: current.minimumRespondents } : null}
-      issueTitles={issueTitles}
-      key={current.roundId}
-      roundId={current.roundId}
-      roundName={current.roundName}
+      comments={result.comments}
+      hidden={result.hidden}
+      key={current.id}
+      roundId={current.id}
+      roundName={current.name}
     />
   );
 }

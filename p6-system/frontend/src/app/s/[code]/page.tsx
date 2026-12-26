@@ -1,19 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { RespondentForm } from "@/components/respond/respondent-form";
-import { respondentCode } from "@/lib/round";
-import { roundsMock } from "@/mocks/rounds";
-import { findSurvey, findSurveyVersion } from "@/mocks/surveys";
+import { getApiDataOrNull } from "@/services/api";
+import type { PublicSurveyRound } from "@/types/api";
 
 export const metadata: Metadata = { title: "แบบสำรวจเพื่อพัฒนาหลักสูตร" };
 
 type Params = Promise<{ code: string }>;
-
-// One page per round link ("/s/r3"), prepared ahead of time.
-export function generateStaticParams() {
-  return roundsMock.map((round) => ({ code: respondentCode(round) }));
-}
 
 // Respondent page (Figma 17, 17b), outside the admin shell: no sign-in, no menus.
 export default function RespondentPage({ params }: { params: Params }) {
@@ -27,11 +22,20 @@ export default function RespondentPage({ params }: { params: Params }) {
 }
 
 async function Respondent({ params }: { params: Params }) {
+  await connection();
   const { code } = await params;
-  const round = roundsMock.find((item) => respondentCode(item) === code);
-  const survey = round && findSurvey(round.surveyId);
-  const version = round && findSurveyVersion(round.surveyId, round.surveyVersion);
-  if (!round || !survey || !version) notFound();
+  const round = await getApiDataOrNull<PublicSurveyRound>(
+    `/survey-rounds/public/${encodeURIComponent(code)}`,
+  );
+  if (!round) notFound();
 
-  return <RespondentForm key={round.id} questions={version.questions} round={round} surveyTitle={survey.title} />;
+  return (
+    <RespondentForm
+      key={round.id}
+      questions={round.questions}
+      round={round}
+      surveyTitle={round.surveyTitle}
+      token={round.token}
+    />
+  );
 }

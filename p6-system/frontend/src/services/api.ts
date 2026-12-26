@@ -11,3 +11,17 @@ export const api = axios.create({
     "Content-Type": "application/json",
   },
 });
+
+export async function getApiData<T>(path: string): Promise<T> {
+  const { data } = await api.get<T>(path);
+  return data;
+}
+
+export async function getApiDataOrNull<T>(path: string): Promise<T | null> {
+  try {
+    return await getApiData<T>(path);
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) return null;
+    throw error;
+  }
+}

@@ -9,6 +9,8 @@ import { answerModeLabels, respondentPath } from "@/lib/round";
 import type { Round } from "@/types/round";
 import { RoundStats } from "./round-stats";
 import { RoundStatus } from "./round-status";
+import { api } from "@/services/api";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 interface RoundDetailProps {
   round: Round;
@@ -20,6 +22,8 @@ interface RoundDetailProps {
 // Opening or closing the round only changes this page; nothing is sent to the server yet.
 export function RoundDetail({ round, surveyLabel, period }: RoundDetailProps) {
   const [status, setStatus] = useState(round.status);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const pendingFocus = useRef<string | null>(null);
 
   // Opening or closing swaps the buttons, so move focus to the one that replaces the pressed one.
@@ -29,17 +33,26 @@ export function RoundDetail({ round, surveyLabel, period }: RoundDetailProps) {
     pendingFocus.current = null;
   });
 
-  const openRound = () => {
-    if (!window.confirm(`เปิดรับคำตอบรอบ “${round.name}” ตอนนี้?`)) return;
-    pendingFocus.current = "round-close";
-    setStatus("open");
+  const updateStatus = async (nextStatus: "open" | "closed", focusId: string) => {
+    const message = nextStatus === "open"
+      ? `เปิดรับคำตอบรอบ “${round.name}” ตอนนี้?`
+      : `ปิดรอบ “${round.name}”? หลังปิดแล้วผู้ตอบจะส่งคำตอบไม่ได้อีก`;
+    if (!window.confirm(message)) return;
+    pendingFocus.current = focusId;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const { data: updated } = await api.patch<Round>(`/survey-rounds/${round.id}/status`, { status: nextStatus });
+      setStatus(updated.status);
+    } catch (error) {
+      setSaveError(getApiErrorMessage(error));
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const closeRound = () => {
-    if (!window.confirm(`ปิดรอบ “${round.name}”? หลังปิดแล้วผู้ตอบจะส่งคำตอบไม่ได้อีก`)) return;
-    pendingFocus.current = "round-results";
-    setStatus("closed");
-  };
+  const openRound = () => void updateStatus("open", "round-close");
+  const closeRound = () => void updateStatus("closed", "round-results");
 
   return (
     <section aria-labelledby="round-heading" className="card panel">
@@ -53,12 +66,12 @@ export function RoundDetail({ round, surveyLabel, period }: RoundDetailProps) {
         </div>
         <div className="panel-actions">
           {status === "draft" && (
-            <button className="btn btn-text btn-fill" id="round-open" onClick={openRound} type="button">
+            <button className="btn btn-text btn-fill" disabled={saving} id="round-open" onClick={openRound} type="button">
               เปิดรับคำตอบ
             </button>
           )}
           {status === "open" && (
-            <button className="btn btn-text" id="round-close" onClick={closeRound} type="button">
+            <button className="btn btn-text" disabled={saving} id="round-close" onClick={closeRound} type="button">
               ปิดรอบ
             </button>
           )}
@@ -69,6 +82,7 @@ export function RoundDetail({ round, surveyLabel, period }: RoundDetailProps) {
           )}
         </div>
       </header>
+      {saveError && <p className="respond-alert" role="alert">{saveError}</p>}
 
       <RoundStats invited={round.invited} period={period} respondents={round.respondents} />
 
@@ -89,7 +103,7 @@ export function RoundDetail({ round, surveyLabel, period }: RoundDetailProps) {
             value={round.link}
           />
           <p className="field-hint" id="round-link-hint">
-            {status === "draft" ? "ลิงก์ใช้ได้เมื่อเปิดรับคำตอบแล้ว" : "ลิงก์ตัวอย่าง ยังเปิดจากเครื่องอื่นไม่ได้"}
+            {status === "draft" ? "ลิงก์ใช้ได้เมื่อเปิดรับคำตอบแล้ว" : "เปิดลิงก์เพื่อดูแบบสำรวจ"}
           </p>
           <div className="round-link-actions">
             <CopyLinkButton className="btn btn-text btn-fill" path={round.link} />

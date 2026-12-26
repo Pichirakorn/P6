@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { FormField } from "@/components/forms/form-field";
 import { Icon } from "@/components/ui/icon";
 import { BackLink } from "@/components/ui/panel";
 import { answerModeDescriptions } from "@/lib/round";
 import type { AnswerMode, SurveyVersionOption } from "@/types/round";
+import { api } from "@/services/api";
+import { getApiErrorMessage } from "@/lib/api-error";
+import type { ApiRound } from "@/types/api";
 
 interface RoundFormProps {
   options: SurveyVersionOption[];
@@ -32,6 +36,7 @@ const describedBy = (id: string, hint: boolean, error?: string) =>
 // New round (Figma 07). Nothing is sent to the server yet: after "สร้างรอบสำรวจ"
 // the page confirms the round, but it does not appear in the list.
 export function RoundForm({ options, groups, initialVersion, defaults }: RoundFormProps) {
+  const router = useRouter();
   const [version, setVersion] = useState(initialVersion);
   const [name, setName] = useState("");
   const [group, setGroup] = useState(groups[0]);
@@ -41,7 +46,8 @@ export function RoundForm({ options, groups, initialVersion, defaults }: RoundFo
   const [mode, setMode] = useState<AnswerMode>("anonymous");
   const [instructions, setInstructions] = useState(defaults.instructions);
   const [attempted, setAttempted] = useState(false);
-  const [created, setCreated] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const pendingFocus = useRef<string | null>(null);
 
   useEffect(() => {
@@ -63,7 +69,7 @@ export function RoundForm({ options, groups, initialVersion, defaults }: RoundFo
   // Errors appear only after the first try, then follow the input as it is fixed.
   const error = (field: Field) => (attempted ? problems[field] : undefined);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const firstProblem = fieldOrder.find((field) => problems[field]);
     if (firstProblem) {
@@ -71,16 +77,31 @@ export function RoundForm({ options, groups, initialVersion, defaults }: RoundFo
       document.getElementById(fieldIds[firstProblem])?.focus();
       return;
     }
-    pendingFocus.current = "round-created";
-    setCreated(name.trim());
-  };
-
-  const startAgain = () => {
-    setName("");
-    setInvited("");
-    setAttempted(false);
-    setCreated(null);
-    pendingFocus.current = fieldIds.name;
+    const [surveyId, surveyVersion] = version.split(":");
+    if (!surveyId || !surveyVersion) {
+      setSaveError("เลือกแบบสำรวจและรุ่นที่ยืนยันแล้ว");
+      return;
+    }
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const { data: round } = await api.post<ApiRound>("/survey-rounds", {
+        name: name.trim(),
+        group,
+        surveyId,
+        surveyVersion: Number(surveyVersion),
+        invited: invitedText ? Number(invitedText) : null,
+        opensOn,
+        closesOn,
+        mode,
+        instructions,
+      });
+      router.push(`/rounds/${round.id}`);
+    } catch (error) {
+      setSaveError(getApiErrorMessage(error));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -92,23 +113,7 @@ export function RoundForm({ options, groups, initialVersion, defaults }: RoundFo
         </div>
       </header>
 
-      {created ? (
-        <div className="notice">
-          <h2 id="round-created" tabIndex={-1}>
-            สร้างรอบ “{created}” เป็นร่างแล้ว
-          </h2>
-          <p>ต้นแบบนี้ยังไม่บันทึกลงระบบ รอบนี้จึงยังไม่ขึ้นในรายการรอบสำรวจ</p>
-          <div className="form-actions">
-            <Link className="btn btn-text btn-fill" href="/rounds">
-              กลับไปรายการรอบสำรวจ
-            </Link>
-            <button className="btn btn-text" onClick={startAgain} type="button">
-              สร้างอีกรอบ
-            </button>
-          </div>
-        </div>
-      ) : (
-        <form className="round-form" noValidate onSubmit={submit}>
+      <form className="round-form" noValidate onSubmit={submit}>
           <FormField hint="เลือกได้เฉพาะรุ่นที่ยืนยันแล้ว" id="round-survey" label="แบบสำรวจที่ใช้">
             <div className="select select-lg">
               <select
@@ -117,6 +122,7 @@ export function RoundForm({ options, groups, initialVersion, defaults }: RoundFo
                 onChange={(event) => setVersion(event.target.value)}
                 value={version}
               >
+                {options.length === 0 && <option value="">ไม่มีรุ่นที่ยืนยันแล้ว</option>}
                 {options.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
@@ -224,15 +230,15 @@ export function RoundForm({ options, groups, initialVersion, defaults }: RoundFo
           </FormField>
 
           <div className="form-actions">
-            <button className="btn btn-text btn-fill" type="submit">
-              สร้างรอบสำรวจ
+            <button className="btn btn-text btn-fill" disabled={saving || options.length === 0} type="submit">
+              {saving ? "กำลังบันทึก..." : "สร้างรอบสำรวจ"}
             </button>
             <Link className="btn btn-quiet" href="/rounds">
               ยกเลิก
             </Link>
           </div>
-        </form>
-      )}
+      </form>
+      {saveError && <p className="respond-alert" role="alert">{saveError}</p>}
     </section>
   );
 }

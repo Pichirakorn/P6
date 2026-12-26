@@ -135,5 +135,5 @@ const taskCount = (id: PendingTask["id"]) =>
 export const navCounts = {
   uncategorizedComments: taskCount("uncategorizedComments"),
   readyToSend: taskCount("readyToSend"),
-  pendingTasks: overviewMock.pendingTasks.reduce((sum, task) => sum + task.count, 0),
+  pendingTasks: overviewMock.pendingTasks.reduce((sum, task) => sum + (task.count ?? 0), 0),
 };

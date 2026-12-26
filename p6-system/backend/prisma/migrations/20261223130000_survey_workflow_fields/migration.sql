@@ -1,0 +1,7 @@
+ALTER TABLE "Survey"
+ADD COLUMN "description" TEXT NOT NULL DEFAULT '',
+ADD COLUMN "confirmed" BOOLEAN NOT NULL DEFAULT false;
+
+ALTER TABLE "SurveyRound"
+ADD COLUMN "name" TEXT NOT NULL DEFAULT 'รอบสำรวจ',
+ADD COLUMN "instructions" TEXT NOT NULL DEFAULT '';

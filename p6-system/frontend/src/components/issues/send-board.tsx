@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { BackLink } from "@/components/ui/panel";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { formatThaiDate } from "@/lib/format";
+import { api } from "@/services/api";
 import type { Delivery, SendItem } from "@/types/issue";
 
 interface SendBoardProps {
@@ -14,13 +16,14 @@ interface SendBoardProps {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-// Send approved issues and round summaries to P1/P2 (Figma 13). Sending only moves the rows
-// to the history as "waiting for a reply"; nothing reaches P1 or P2 until the API is connected.
+// Persist issue status locally; the external P1/P2 integrations are not connected yet.
 export function SendBoard({ items: initialItems, history: initialHistory, initialSelected }: SendBoardProps) {
   const [items, setItems] = useState(initialItems);
   const [history, setHistory] = useState(initialHistory);
   const [selected, setSelected] = useState(initialSelected);
   const [announcement, setAnnouncement] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
   const pendingFocus = useRef<string | null>(null);
 
   useEffect(() => {
@@ -32,28 +35,39 @@ export function SendBoard({ items: initialItems, history: initialHistory, initia
   const toggle = (id: string) =>
     setSelected((list) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id]));
 
-  const send = () => {
+  const send = async () => {
     const sending = items.filter((item) => selected.includes(item.id));
     if (sending.length === 0) return;
     const targets = [...new Set(sending.map((item) => item.target))].join(" และ ");
     if (!window.confirm(`ส่ง ${sending.length} รายการไปยัง ${targets}?`)) return;
 
-    const sentOn = today();
-    setHistory((list) => [
-      ...sending.map((item) => ({
-        id: `d-${item.id}-${sentOn}`,
-        title: item.title,
-        target: item.target,
-        sentOn,
-        result: "pending" as const,
-        message: `รอ ${item.target} ตอบรับ`,
-      })),
-      ...list,
-    ]);
-    setItems((list) => list.filter((item) => !selected.includes(item.id)));
-    setSelected([]);
-    setAnnouncement(`ส่ง ${sending.length} รายการแล้ว รอระบบปลายทางตอบรับ`);
-    pendingFocus.current = "send-history-heading";
+    setSaving(true);
+    setSendError(null);
+    try {
+      const { data } = await api.post<{ sentAt: string }>("/issues/send", {
+        issueIds: sending.map((item) => item.id),
+      });
+      const sentOn = data.sentAt.slice(0, 10);
+      setHistory((list) => [
+        ...sending.map((item) => ({
+          id: `d-${item.id}-${sentOn}`,
+          title: item.title,
+          target: item.target,
+          sentOn,
+          result: "pending" as const,
+          message: `รอ ${item.target} ตอบรับ`,
+        })),
+        ...list,
+      ]);
+      setItems((list) => list.filter((item) => !selected.includes(item.id)));
+      setSelected([]);
+      setAnnouncement(`ส่ง ${sending.length} รายการแล้ว รอระบบปลายทางตอบรับ`);
+      pendingFocus.current = "send-history-heading";
+    } catch (error) {
+      setSendError(getApiErrorMessage(error));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const resend = (delivery: Delivery) => {
@@ -128,8 +142,9 @@ export function SendBoard({ items: initialItems, history: initialHistory, initia
             </tbody>
           </table>
         </div>
-        <button className="btn btn-text btn-fill send-button" disabled={count === 0} onClick={send} type="button">
-          ส่ง {count} รายการ
+        {sendError && <p className="respond-alert" role="alert">{sendError}</p>}
+        <button className="btn btn-text btn-fill send-button" disabled={count === 0 || saving} onClick={() => void send()} type="button">
+          {saving ? "กำลังส่ง..." : `ส่ง ${count} รายการ`}
         </button>
       </section>
 

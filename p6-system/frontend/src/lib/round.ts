@@ -1,6 +1,7 @@
 import type { StatusFill } from "@/components/ui/status";
 import { surveysMock } from "@/mocks/surveys";
 import type { AnswerMode, Round, RoundStatus, RoundSummary, SurveyVersionOption } from "@/types/round";
+import type { Survey } from "@/types/survey";
 import { formatThaiDate } from "./format";
 
 export const roundStatusLabels: Record<RoundStatus, string> = {
@@ -58,8 +59,8 @@ export function summarizeRound(round: Round): RoundSummary {
 }
 
 // Survey versions a new round can use: only versions that are no longer drafts.
-export function surveyVersionOptions(): SurveyVersionOption[] {
-  return surveysMock.flatMap((survey) =>
+export function surveyVersionOptions(surveys: Survey[]): SurveyVersionOption[] {
+  return surveys.flatMap((survey) =>
     survey.versions
       .filter((version) => version.status !== "draft")
       .map((version) => ({
@@ -70,7 +71,10 @@ export function surveyVersionOptions(): SurveyVersionOption[] {
   );
 }
 
-export function surveyVersionLabel(round: Pick<Round, "surveyId" | "surveyVersion">): string {
+export function surveyVersionLabel(
+  round: Pick<Round, "surveyId" | "surveyTitle" | "surveyVersion">,
+): string {
+  if (round.surveyTitle) return `${round.surveyTitle} รุ่น ${round.surveyVersion}`;
   const survey = surveysMock.find((item) => item.id === round.surveyId);
   return survey ? `${survey.title} รุ่น ${round.surveyVersion}` : `รุ่น ${round.surveyVersion}`;
 }

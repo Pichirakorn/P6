@@ -67,7 +67,9 @@ model User {
 model Survey {
   id           Int      @id @default(autoincrement())
   title        String
+  description  String   @default("")
   version      Int
+  confirmed    Boolean  @default(false)
   sourceSystem String?
   sourceCode   String?
   createdAt    DateTime @default(now())
@@ -87,6 +89,7 @@ model Question {
   required   Boolean      @default(false)
   options    QuestionOption[]
   answers    Answer[]
+  evidenceIssues Issue[] @relation("IssueEvidenceQuestion")
   @@unique([surveyId, code])
 }
 
@@ -101,9 +104,11 @@ model QuestionOption {
 
 model SurveyRound {
   id              Int          @id @default(autoincrement())
+  name            String       @default("รอบสำรวจ")
   surveyId        Int
   survey          Survey       @relation(fields: [surveyId], references: [id])
   respondentGroup String
+  instructions    String       @default("")
   mode            ResponseMode
   status          RoundStatus  @default(DRAFT)
   openAt          DateTime?
@@ -133,22 +138,33 @@ model Answer {
   option     QuestionOption? @relation(fields: [optionId], references: [id])
   numeric    Int?
   text       String?
+  commentCategory String?
+  issueId    Int?
+  issue      Issue?          @relation(fields: [issueId], references: [id], onDelete: SetNull)
 }
 
 model Issue {
   id           Int         @id @default(autoincrement())
   code         String      @unique
+  title        String      @default("")
+  kind         String      @default("issue")
   roundId      Int
   round        SurveyRound @relation(fields: [roundId], references: [id])
   category     String
   detail       String
+  recommendation String   @default("")
+  evidenceQuestionId Int?
+  evidenceQuestion Question? @relation("IssueEvidenceQuestion", fields: [evidenceQuestionId], references: [id], onDelete: SetNull)
   version      Int         @default(1)
   sourceRef    String?
   status       IssueStatus @default(DRAFT)
   approvedById Int?
   approvedBy   User?       @relation(fields: [approvedById], references: [id])
+  approvedByName String?
   approvedAt   DateTime?
+  sentAt       DateTime?
   ciRefs       CiReference[]
+  answers      Answer[]
 }
 
 model CiReference {

@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { BackLink } from "@/components/ui/panel";
 import { commentCategories, commentCategoryLabels } from "@/lib/issue";
 import type { CommentCategory, OpenComment } from "@/types/issue";
+import { api } from "@/services/api";
+import { getApiErrorMessage } from "@/lib/api-error";
+import type { ApiIssue } from "@/types/api";
 
 type Filter = "all" | "uncategorized" | "linked";
 
@@ -15,33 +19,22 @@ interface CommentBoardProps {
   // Fewer respondents than the minimum: comments stay hidden, as on the results page.
   hidden: { respondents: number; minimum: number } | null;
   comments: OpenComment[];
-  issueTitles: Record<string, string>;
 }
-
-// Stands for the draft issue made on this page; it is not saved, so it has no page of its own yet.
-const newIssueId = "new-draft";
 
 const matches = (comment: OpenComment, filter: Filter) =>
   filter === "all" ||
   (filter === "uncategorized" ? comment.category === "uncategorized" : comment.issueId !== null);
 
-// Open-ended comments of one round (Figma 10): sort each into a category, or tick several to make an issue.
-// Changes stay on this page until the API is connected.
-export function CommentBoard({ roundId, roundName, hidden, comments: initial, issueTitles }: CommentBoardProps) {
+export function CommentBoard({ roundId, roundName, hidden, comments: initial }: CommentBoardProps) {
+  const router = useRouter();
   const [comments, setComments] = useState(initial);
   const [filter, setFilter] = useState<Filter>("all");
   // Rows shown for the current filter. Fixed when a chip is pressed, so a row does not vanish
   // the moment its category changes.
   const [shownIds, setShownIds] = useState(() => initial.map((comment) => comment.id));
   const [selected, setSelected] = useState<string[]>([]);
-  const [created, setCreated] = useState<number | null>(null);
-  const pendingFocus = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (!pendingFocus.current) return;
-    document.getElementById(pendingFocus.current)?.focus();
-    pendingFocus.current = null;
-  });
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const counts: Record<Filter, number> = {
     all: comments.length,
@@ -59,23 +52,35 @@ export function CommentBoard({ roundId, roundName, hidden, comments: initial, is
     setShownIds(comments.filter((comment) => matches(comment, value)).map((comment) => comment.id));
   };
 
-  const setCategory = (id: string, category: CommentCategory) =>
-    setComments((list) => list.map((comment) => (comment.id === id ? { ...comment, category } : comment)));
+  const setCategory = async (id: string, category: CommentCategory) => {
+    setSaveError(null);
+    try {
+      await api.patch(`/issues/comments/${id}/category`, { category });
+      setComments((list) => list.map((comment) => (comment.id === id ? { ...comment, category } : comment)));
+    } catch (error) {
+      setSaveError(getApiErrorMessage(error));
+    }
+  };
 
   const toggle = (id: string) =>
     setSelected((list) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id]));
 
-  const createIssue = () => {
-    setComments((list) =>
-      list.map((comment) => (selected.includes(comment.id) ? { ...comment, issueId: newIssueId } : comment)),
-    );
-    setCreated(selected.length);
-    setSelected([]);
-    pendingFocus.current = "comments-created";
+  const createIssue = async () => {
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const { data: issue } = await api.post<ApiIssue>("/issues/from-comments", {
+        commentIds: selected,
+      });
+      router.push(`/issues/${issue.id}`);
+    } catch (error) {
+      setSaveError(getApiErrorMessage(error));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const shown = comments.filter((comment) => shownIds.includes(comment.id));
-  const titles: Record<string, string> = { ...issueTitles, [newIssueId]: "ประเด็นใหม่ (ร่าง)" };
 
   return (
     <section aria-labelledby="comments-heading" className="card panel comments">
@@ -137,9 +142,9 @@ export function CommentBoard({ roundId, roundName, hidden, comments: initial, is
                         อยู่ในประเด็น{" "}
                         <Link
                           className="table-link"
-                          href={comment.issueId === newIssueId ? "/issues" : `/issues/${comment.issueId}`}
+                          href={`/issues/${comment.issueId}`}
                         >
-                          {titles[comment.issueId] ?? comment.issueId}
+                          {comment.issueTitle ?? comment.issueId}
                         </Link>
                       </p>
                     )}
@@ -148,7 +153,7 @@ export function CommentBoard({ roundId, roundName, hidden, comments: initial, is
                     <select
                       aria-describedby={textId}
                       aria-label="หมวด"
-                      onChange={(event) => setCategory(comment.id, event.target.value as CommentCategory)}
+                      onChange={(event) => void setCategory(comment.id, event.target.value as CommentCategory)}
                       value={comment.category}
                     >
                       {commentCategories.map((category) => (
@@ -167,8 +172,8 @@ export function CommentBoard({ roundId, roundName, hidden, comments: initial, is
 
           {selected.length > 0 && (
             <div className="comment-actions form-actions">
-              <button className="btn btn-text btn-fill" onClick={createIssue} type="button">
-                สร้างประเด็นจาก {selected.length} ความเห็น
+              <button className="btn btn-text btn-fill" disabled={saving} onClick={() => void createIssue()} type="button">
+                {saving ? "กำลังบันทึก..." : `สร้างประเด็นจาก ${selected.length} ความเห็น`}
               </button>
               <button className="btn btn-text btn-quiet" onClick={() => setSelected([])} type="button">
                 ยกเลิกการเลือก
@@ -176,19 +181,9 @@ export function CommentBoard({ roundId, roundName, hidden, comments: initial, is
             </div>
           )}
 
-          {created !== null && (
-            <div className="notice comment-created">
-              <h2 id="comments-created" tabIndex={-1}>
-                สร้างประเด็นร่างจาก {created} ความเห็นแล้ว
-              </h2>
-              <p>ต้นแบบนี้ยังไม่บันทึกลงระบบ ประเด็นใหม่จึงยังไม่ขึ้นในรายการประเด็น</p>
-              <Link className="btn btn-text" href="/issues">
-                ไปที่รายการประเด็น
-              </Link>
-            </div>
-          )}
         </>
       )}
+      {saveError && <p className="respond-alert" role="alert">{saveError}</p>}
     </section>
   );
 }
