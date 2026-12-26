@@ -74,7 +74,6 @@ export function ReportView({ reports, initialRoundId }: ReportViewProps) {
       </div>
 
       <article aria-labelledby="report-title" className="report-sheet">
-        <span className="demo-badge">DEMO</span>
         <h2 id="report-title">
           รายงานผล <span>{report.surveyTitle}</span>
         </h2>

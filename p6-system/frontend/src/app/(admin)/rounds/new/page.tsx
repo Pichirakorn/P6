@@ -1,8 +1,11 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { RoundForm } from "@/components/rounds/round-form";
 import { PanelFallback } from "@/components/ui/panel";
 import { surveyVersionOptions } from "@/lib/round";
 import { defaultInstructions, respondentGroupNames } from "@/mocks/rounds";
+import { getApiData } from "@/services/api";
+import type { ApiSurvey } from "@/types/api";
 
 type SearchParams = Promise<{ survey?: string | string[] }>;
 
@@ -19,16 +22,17 @@ export default function NewRoundPage({ searchParams }: { searchParams: SearchPar
 }
 
 async function RoundFormForSurvey({ searchParams }: { searchParams: SearchParams }) {
+  await connection();
   const { survey } = await searchParams;
-  const options = surveyVersionOptions();
+  const surveys = await getApiData<ApiSurvey[]>("/surveys");
+  const options = surveyVersionOptions(surveys);
   // Options list each survey's newest version first, so the first match is the newest.
   const preselected = options.find((option) => option.surveyId === survey) ?? options[0];
-
   return (
     <RoundForm
-      defaults={{ opensOn: "2026-12-12", closesOn: "2026-12-26", instructions: defaultInstructions }}
+      defaults={{ opensOn: "", closesOn: "", instructions: defaultInstructions }}
       groups={respondentGroupNames}
-      initialVersion={preselected.value}
+      initialVersion={preselected?.value ?? ""}
       options={options}
     />
   );

@@ -18,6 +18,15 @@ export function ResultsView({ results, initialRoundId }: ResultsViewProps) {
   const [roundId, setRoundId] = useState(initialRoundId);
   const current = results.find((item) => item.roundId === roundId) ?? results[0];
 
+  if (!current) {
+    return (
+      <section aria-labelledby="results-heading" className="card panel results">
+        <h1 id="results-heading">ผลสำรวจ</h1>
+        <p>ยังไม่มีรอบสำรวจที่มีคำตอบ</p>
+      </section>
+    );
+  }
+
   const selectRound = (id: string) => {
     setRoundId(id);
     window.history.replaceState(null, "", `?round=${encodeURIComponent(id)}`);

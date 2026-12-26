@@ -1,7 +1,9 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { ResultsView } from "@/components/results/results-view";
 import { PanelFallback } from "@/components/ui/panel";
-import { allRoundResults } from "@/lib/results";
+import { getApiData } from "@/services/api";
+import type { ApiRoundResults } from "@/types/results";
 
 type SearchParams = Promise<{ round?: string | string[] }>;
 
@@ -19,7 +21,16 @@ export default function ResponsesPage({ searchParams }: { searchParams: SearchPa
 
 async function ResultsForRound({ searchParams }: { searchParams: SearchParams }) {
   const { round } = await searchParams;
-  const results = allRoundResults();
+  await connection();
+  const results = await getApiData<ApiRoundResults[]>("/analytics/results");
+  if (results.length === 0) {
+    return (
+      <section className="card panel">
+        <h1>ผลสำรวจ</h1>
+        <p>ยังไม่มีรอบสำรวจที่มีคำตอบ</p>
+      </section>
+    );
+  }
   const initial = results.find((item) => item.roundId === round) ?? results[0];
 
   // Keyed by round so a link to another round (same page, new URL) starts from that round.

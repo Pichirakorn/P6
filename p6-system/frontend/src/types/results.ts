@@ -45,3 +45,7 @@ export interface RoundResults {
   // Number of open-ended comments in this round.
   comments: number;
 }
+
+export interface ApiRoundResults extends RoundResults {
+  dataAsOf: string;
+}

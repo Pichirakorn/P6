@@ -1,17 +1,13 @@
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { IssueDetail, type IssueEvidence } from "@/components/issues/issue-detail";
 import { PanelFallback } from "@/components/ui/panel";
-import { allRoundResults } from "@/lib/results";
-import { answeredCount } from "@/lib/score";
-import { commentsMock, findIssue, issueCategories, issuesMock } from "@/mocks/issues";
-import { findRound } from "@/mocks/rounds";
+import { issueCategories } from "@/mocks/issues";
+import { getApiDataOrNull } from "@/services/api";
+import type { ApiIssue } from "@/types/api";
 
 type Params = Promise<{ id: string }>;
-
-export function generateStaticParams() {
-  return issuesMock.map((issue) => ({ id: issue.id }));
-}
 
 // Issue detail (Figma frame 12). The id is read inside Suspense, as on the round and survey pages.
 export default function IssuePage({ params }: { params: Params }) {
@@ -25,21 +21,15 @@ export default function IssuePage({ params }: { params: Params }) {
 }
 
 async function IssueById({ params }: { params: Params }) {
+  await connection();
   const { id } = await params;
-  const issue = findIssue(id);
+  const issue = await getApiDataOrNull<ApiIssue>(`/issues/${id}`);
   if (!issue) notFound();
 
-  const results = allRoundResults().find((item) => item.roundId === issue.evidence.roundId);
   const evidence: IssueEvidence = {
-    roundName: findRound(issue.evidence.roundId)?.name ?? issue.evidence.roundId,
-    questions: (results?.ratings ?? []).map((rating) => ({
-      id: rating.id,
-      text: rating.text,
-      average: rating.average,
-      answered: answeredCount(rating.counts),
-      levels: rating.levels,
-    })),
-    comments: commentsMock.filter((comment) => comment.issueId === issue.id).map((comment) => comment.text),
+    roundName: issue.evidence.roundName,
+    questions: issue.evidence.questions,
+    comments: issue.evidence.comments,
   };
 
   return <IssueDetail categories={issueCategories} evidence={evidence} issue={issue} />;

@@ -1,16 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { createQuestion, questionTypeLabels, ratingScales, resizeLevels } from "@/lib/survey";
 import type { QuestionType, SurveyDraft, SurveyQuestion } from "@/types/survey";
 import { BackLink } from "@/components/ui/panel";
+import { api } from "@/services/api";
+import { getApiErrorMessage } from "@/lib/api-error";
+import type { ApiSurvey } from "@/types/api";
 import { SurveyPreview } from "./survey-preview";
 
 interface SurveyEditorProps {
   initial: SurveyDraft;
   versionNumber: number;
+  surveyId?: string;
   // Set when this draft starts as a copy of an earlier, confirmed version.
   copiedFrom?: number;
 }
@@ -65,12 +70,16 @@ function findProblems(title: string, questions: SurveyQuestion[]) {
 
 // Create or edit one survey version (Figma 04). Nothing is sent to the server yet:
 // the data lives in this page until it is reloaded.
-export function SurveyEditor({ initial, versionNumber, copiedFrom }: SurveyEditorProps) {
+export function SurveyEditor({ initial, versionNumber, surveyId, copiedFrom }: SurveyEditorProps) {
+  const router = useRouter();
   const [title, setTitle] = useState(initial.title);
   const [description, setDescription] = useState(initial.description);
   const [questions, setQuestions] = useState(initial.questions);
   const [showErrors, setShowErrors] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
+  const [currentSurveyId, setCurrentSurveyId] = useState(surveyId);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const idCount = useRef(0);
   const pendingFocus = useRef<string | null>(null);
@@ -136,7 +145,7 @@ export function SurveyEditor({ initial, versionNumber, copiedFrom }: SurveyEdito
     focusLater(neighbour ? `${neighbour.id}-text` : "add-rating");
   };
 
-  const confirmVersion = () => {
+  const confirmVersion = async () => {
     if (problems.length > 0) {
       if (showErrors) document.getElementById(alertId)?.focus();
       else {
@@ -146,16 +155,30 @@ export function SurveyEditor({ initial, versionNumber, copiedFrom }: SurveyEdito
       return;
     }
     if (!window.confirm(`ยืนยันรุ่น ${versionNumber}? หลังยืนยันแล้วจะแก้คำถามในรุ่นนี้ไม่ได้`)) return;
-    setConfirmed(true);
-    setShowErrors(false);
-    focusLater("create-round-link");
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const payload = { title, description, questions };
+      const { data: saved } = currentSurveyId
+        ? await api.put<ApiSurvey>(`/surveys/${currentSurveyId}`, payload)
+        : await api.post<ApiSurvey>("/surveys", payload);
+      setCurrentSurveyId(saved.id);
+      await api.post(`/surveys/${saved.id}/confirm`);
+      setConfirmed(true);
+      setShowErrors(false);
+      router.push(`/surveys/${saved.id}`);
+    } catch (error) {
+      setSaveError(getApiErrorMessage(error));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const statusLine = confirmed
     ? `รุ่น ${versionNumber} ยืนยันแล้ว แก้ไขไม่ได้อีก นำไปสร้างรอบสำรวจได้`
     : copiedFrom
-      ? `รุ่น ${versionNumber} เป็นร่าง คัดลอกคำถามจากรุ่น ${copiedFrom} บันทึกให้อัตโนมัติระหว่างแก้`
-      : `รุ่น ${versionNumber} เป็นร่าง บันทึกให้อัตโนมัติระหว่างแก้`;
+      ? `รุ่น ${versionNumber} เป็นร่าง คัดลอกคำถามจากรุ่น ${copiedFrom} และจะบันทึกเมื่อยืนยัน`
+      : `รุ่น ${versionNumber} เป็นร่างและจะบันทึกเมื่อยืนยัน`;
 
   return (
     <section aria-labelledby="editor-heading" className="card panel">
@@ -171,12 +194,13 @@ export function SurveyEditor({ initial, versionNumber, copiedFrom }: SurveyEdito
               สร้างรอบสำรวจ
             </Link>
           ) : (
-            <button className="btn btn-text btn-fill" onClick={confirmVersion} type="button">
-              ยืนยันรุ่น
+            <button className="btn btn-text btn-fill" disabled={saving} onClick={confirmVersion} type="button">
+              {saving ? "กำลังบันทึก..." : "ยืนยันรุ่น"}
             </button>
           )}
         </div>
       </header>
+      {saveError && <p className="respond-alert" role="alert">{saveError}</p>}
 
       <div className="editor-grid">
         <div className="editor-main">

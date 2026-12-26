@@ -92,6 +92,15 @@
   background-size: 100% 44px;
 }
 
+.chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  color: var(--text-soft);
+  text-align: center;
+}
+
 .chart-group {
   display: flex;
   align-items: flex-end;

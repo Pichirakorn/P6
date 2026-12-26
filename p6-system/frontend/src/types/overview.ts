@@ -15,7 +15,7 @@ export interface SurveyRound {
   group: string;
   label: string;
   isOpen: boolean;
-  invited: number;
+  invited: number | null;
   respondents: number;
   closesOn: string;
   questions: QuestionScore[];
@@ -33,7 +33,7 @@ export interface RespondentGroup {
 export interface PendingTask {
   id: "uncategorizedComments" | "awaitingApproval" | "readyToSend" | "failedSends" | "draftSurveys";
   label: string;
-  count: number;
+  count: number | null;
   tone: Tone;
   href: string;
 }

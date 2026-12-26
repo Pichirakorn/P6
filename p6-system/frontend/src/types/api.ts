@@ -1,3 +1,7 @@
+import type { Round } from "@/types/round";
+import type { Issue, OpenComment } from "@/types/issue";
+import type { Survey, SurveyQuestion } from "@/types/survey";
+
 // Expected shape for error responses returned by the backend API.
 export interface ApiErrorResponse {
   error?: {
@@ -25,11 +29,20 @@ export interface DashboardQuestion {
 
 export interface DashboardRound {
   id: number;
+  name: string;
   surveyTitle: string;
   respondentGroup: string;
+  mode: "ANONYMOUS" | "IDENTIFIED";
   status: "DRAFT" | "OPEN" | "CLOSED";
+  openAt: string | null;
+  closeAt: string | null;
   invitedCount: number | null;
   responseCount: number;
+  responseRate: number | null;
+  missingRequiredAnswers: number;
+  textAnswerCount: number | null;
+  averageScore: number | null;
+  questions: DashboardQuestion[];
 }
 
 export interface DashboardIssue {
@@ -52,6 +65,8 @@ export interface DashboardActivity {
 }
 
 export interface DashboardData {
+  minimumRespondents: number;
+  commentCategories: { category: "plo" | "clo" | "support" | "uncategorized"; name: string; count: number }[];
   totals: {
     surveys: number;
     openRounds: number;
@@ -59,23 +74,35 @@ export interface DashboardData {
     issues: number;
     draftIssues: number;
   };
-  currentRound: {
-    id: number;
-    surveyTitle: string;
-    respondentGroup: string;
-    mode: "ANONYMOUS" | "IDENTIFIED";
-    status: "DRAFT" | "OPEN" | "CLOSED";
-    openAt: string | null;
-    closeAt: string | null;
-    invitedCount: number | null;
-    responseCount: number;
-    responseRate: number | null;
-    missingRequiredAnswers: number;
-    textAnswerCount: number;
-    averageScore: number | null;
-    questions: DashboardQuestion[];
-  } | null;
+  currentRound: DashboardRound | null;
   recentRounds: DashboardRound[];
   recentIssues: DashboardIssue[];
   recentActivity: DashboardActivity[];
+}
+
+export interface PreviewNavigationCounts {
+  uncategorizedComments: number;
+  readyToSend: number;
+  pendingTasks: number;
+}
+
+export type ApiSurvey = Survey;
+export type ApiRound = Round;
+export interface PublicSurveyRound extends Round {
+  token: string;
+  surveyTitle: string;
+  questions: SurveyQuestion[];
+}
+
+export interface ApiIssue extends Issue {
+  code: string;
+  sentAt: string | null;
+  evidence: Required<Issue["evidence"]>;
+}
+
+export interface ApiComments {
+  roundId: string;
+  roundName: string;
+  hidden: { respondents: number; minimum: number } | null;
+  comments: OpenComment[];
 }

@@ -1,15 +1,12 @@
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { SurveyDetail } from "@/components/surveys/survey-detail";
 import { PanelFallback } from "@/components/ui/panel";
-import { findSurvey, surveysMock } from "@/mocks/surveys";
+import { getApiDataOrNull } from "@/services/api";
+import type { ApiSurvey } from "@/types/api";
 
 type Params = Promise<{ id: string }>;
-
-// Prerender one page per sample survey.
-export function generateStaticParams() {
-  return surveysMock.map((survey) => ({ id: survey.id }));
-}
 
 // Survey detail (Figma frame 03). The id comes from the URL, so it is read inside
 // Suspense: the rest of the page can then be prefetched once and shared by every link.
@@ -24,8 +21,9 @@ export default function SurveyPage({ params }: { params: Params }) {
 }
 
 async function SurveyDetailById({ params }: { params: Params }) {
+  await connection();
   const { id } = await params;
-  const survey = findSurvey(id);
+  const survey = await getApiDataOrNull<ApiSurvey>(`/surveys/${id}`);
   if (!survey) notFound();
 
   return <SurveyDetail survey={survey} />;

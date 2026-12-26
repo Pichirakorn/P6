@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/ui/icon";
-import { navCounts } from "@/mocks/overview";
 import { roleNames } from "@/mocks/settings";
+import type { PreviewNavigationCounts } from "@/types/api";
 
 interface NavChild {
   label: string;
@@ -35,31 +35,38 @@ const navItems: NavItem[] = [
     href: "/responses",
     icon: "results",
     children: [
-      { label: "ความเห็นปลายเปิด", href: "/responses/comments", count: navCounts.uncategorizedComments },
+      { label: "ความเห็นปลายเปิด", href: "/responses/comments" },
     ],
   },
   {
     label: "ประเด็น",
     href: "/issues",
     icon: "nav-issues",
-    children: [{ label: "ส่งต่อ P1/P2", href: "/issues/send", count: navCounts.readyToSend }],
+    children: [{ label: "ส่งต่อ P1/P2", href: "/issues/send" }],
   },
   { label: "รายงาน", href: "/reports", icon: "nav-reports" },
 ];
 
-// Roles offered by the "ดูในบทบาท" picker in the sidebar (review prototype only).
-export const reviewRoles = ["ทุกเมนู (สำหรับรีวิว)", ...roleNames];
-
 const settingsItem: NavItem = { label: "ตั้งค่า", href: "/settings", icon: "sliders" };
+const reviewRoles = ["ทุกเมนู (สำหรับรีวิว)", ...roleNames];
 
 interface SidebarProps {
   dark: boolean;
+  navigationCounts: PreviewNavigationCounts | null;
+  navigationError: boolean;
+  onRoleChange: (role: string) => void;
   onThemeChange: (dark: boolean, from: HTMLElement) => void;
   role: string;
-  onRoleChange: (role: string) => void;
 }
 
-export function Sidebar({ dark, onThemeChange, role, onRoleChange }: SidebarProps) {
+export function Sidebar({
+  dark,
+  navigationCounts,
+  navigationError,
+  onRoleChange,
+  onThemeChange,
+  role,
+}: SidebarProps) {
   const pathname = usePathname();
 
   const renderItem = (item: NavItem) => {
@@ -81,6 +88,12 @@ export function Sidebar({ dark, onThemeChange, role, onRoleChange }: SidebarProp
           <ul className="nav-sub">
             {item.children.map((child) => {
               const childActive = pathname === child.href;
+              const count =
+                child.href === "/responses/comments"
+                  ? navigationCounts?.uncategorizedComments
+                  : child.href === "/issues/send"
+                    ? navigationCounts?.readyToSend
+                    : child.count;
               return (
                 <li key={child.href}>
                   <Link
@@ -89,7 +102,7 @@ export function Sidebar({ dark, onThemeChange, role, onRoleChange }: SidebarProp
                     href={child.href}
                   >
                     <span>{child.label}</span>
-                    {child.count ? <span className="nav-count">{child.count}</span> : null}
+                    {count ? <span className="nav-count">{count}</span> : null}
                   </Link>
                 </li>
               );
@@ -124,10 +137,8 @@ export function Sidebar({ dark, onThemeChange, role, onRoleChange }: SidebarProp
             </span>
             <strong>ต้นแบบสำหรับรีวิว</strong>
           </div>
-          <p>ข้อมูลทั้งหมดเป็นตัวอย่าง โหลดหน้าใหม่เพื่อเริ่มต้นใหม่</p>
-          <label className="promo-label" htmlFor="review-role">
-            ดูในบทบาท
-          </label>
+          <p>การเลือกบทบาทเป็นเพียงตัวอย่าง ไม่ได้เปลี่ยนสิทธิ์การเข้าถึง</p>
+          <label className="promo-label" htmlFor="review-role">ดูในบทบาท</label>
           <div className="select select-lg">
             <select id="review-role" onChange={(event) => onRoleChange(event.target.value)} value={role}>
               {reviewRoles.map((option) => (
@@ -136,10 +147,14 @@ export function Sidebar({ dark, onThemeChange, role, onRoleChange }: SidebarProp
             </select>
             <Icon name="chevron" />
           </div>
+          <p>API ผู้ดูแลยังไม่มีการยืนยันตัวตน ห้ามเปิดสู่สาธารณะ</p>
+          {navigationError && (
+            <p role="status">โหลดจำนวนแจ้งเตือนไม่สำเร็จ ตรวจสอบว่า Backend กำลังทำงาน</p>
+          )}
         </section>
 
         <div className="sidebar-foot">
-          <Link className="logout" href="/login">
+          <Link className="logout" href="/login" title="ไปยังหน้าตัวอย่างเข้าสู่ระบบ">
             <Icon name="logout" />
             <span>ออกจากระบบ</span>
           </Link>

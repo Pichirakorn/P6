@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
-import { navCounts } from "@/mocks/overview";
 
 interface TopbarProps {
   dark: boolean;
   onToggleTheme: (from: HTMLElement) => void;
+  pendingTaskCount: number | null;
   role: string;
 }
 
-export function Topbar({ dark, onToggleTheme, role }: TopbarProps) {
+export function Topbar({ dark, onToggleTheme, pendingTaskCount, role }: TopbarProps) {
   return (
     <header className="topbar">
       <div className="search" role="search">
@@ -18,12 +18,12 @@ export function Topbar({ dark, onToggleTheme, role }: TopbarProps) {
 
       <div className="topbar-actions">
         <Link
-          aria-label={`งานที่รออยู่ ${navCounts.pendingTasks} รายการ`}
+          aria-label={`งานที่รออยู่ ${pendingTaskCount ?? "ไม่ทราบจำนวน"} รายการ`}
           className="icon-btn"
           href="/dashboard#pending"
         >
           <Icon name="bell" />
-          <span className="badge">{navCounts.pendingTasks}</span>
+          {pendingTaskCount !== null && <span className="badge">{pendingTaskCount}</span>}
         </Link>
         <button
           aria-label={dark ? "สลับเป็นโหมดสว่าง" : "สลับเป็นโหมดมืด"}
@@ -43,7 +43,7 @@ export function Topbar({ dark, onToggleTheme, role }: TopbarProps) {
           </span>
           <span className="me-text">
             <strong>ผู้ใช้ตัวอย่าง</strong>
-            <span>{role}</span>
+            <span>{role} · ตัวอย่าง</span>
           </span>
         </div>
         <Link className="btn" href="/surveys/new">

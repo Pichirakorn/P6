@@ -8,6 +8,7 @@ export interface OpenComment {
   text: string;
   category: CommentCategory;
   issueId: string | null; // the issue this comment is evidence for
+  issueTitle?: string | null;
 }
 
 // issue: a problem to fix, sent to P1. need: a curriculum need, sent to P2.
@@ -27,7 +28,13 @@ export interface Issue {
   approvedBy: string | null;
   recommendation: string;
   // Round the evidence comes from, and the rating question that backs it up (if any).
-  evidence: { roundId: string; questionId: string | null };
+  evidence: {
+    roundId: string;
+    questionId: string | null;
+    roundName?: string;
+    questions?: { id: string; text: string; average: number | null; answered: number; levels: number }[];
+    comments?: string[];
+  };
   ci: { code: string; status: string } | null;
 }
 
