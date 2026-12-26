@@ -1,6 +1,14 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { Icon } from "@/components/ui/icon";
 import { ScoreMeter } from "@/components/ui/score-meter";
 import { formatThaiDate, thaiYear } from "@/lib/format";
@@ -161,6 +169,42 @@ function tabLabel({ round, score }: ShownRound, max: number, minimumRespondents:
   }
 }
 
+// The bars and round names scroll sideways when the rounds do not fit; the score axis stays put.
+// Each column keeps a minimum width (--chart-column-min in dashboard.css), and the chosen bar is
+// scrolled into view when the chart opens or the choice changes.
+function ChartScroller({
+  columns,
+  selectedId,
+  children,
+}: {
+  columns: number;
+  selectedId: number;
+  children: ReactNode;
+}) {
+  const scroller = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const box = scroller.current;
+    const tab = box?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if (!box || !tab) return;
+    // Scroll only this box, never the page; leave it alone when the bar is already in view.
+    // The margin keeps the focus ring and the round name clear of the box edge.
+    const margin = 8;
+    const start = tab.offsetLeft - margin;
+    const end = tab.offsetLeft + tab.offsetWidth + margin;
+    if (start < box.scrollLeft) box.scrollLeft = start;
+    else if (end > box.scrollLeft + box.clientWidth) box.scrollLeft = end - box.clientWidth;
+  }, [columns, selectedId]);
+
+  return (
+    <div className="chart-scroll" ref={scroller}>
+      <div className="chart-track" style={{ "--rounds": columns } as CSSProperties}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function Delta({ value, unit }: { value: number; unit: string }) {
   if (value === 0) return <p className="metric-delta same">เท่ากับรอบก่อนหน้า</p>;
   if (value > 0) return <p className="metric-delta up">เพิ่ม {value} {unit} จากรอบก่อนหน้า</p>;
@@ -244,7 +288,13 @@ export function RoundComparison({
   const found = shown.findIndex(({ round }) => round.id === roundId);
   const selectedIndex = found === -1 ? shown.length - 1 : found;
   const selected = shown[selectedIndex];
-  const previous = selectedIndex > 0 ? shown[selectedIndex - 1].round : null;
+  // "From the previous round" compares only with the respondent group's own previous round
+  // of this survey version, in any year. A group's first round shows no change.
+  const previous =
+    group.rounds
+      .slice(0, group.rounds.findIndex((round) => round.id === selected.round.id))
+      .filter((round) => round.respondentGroup === selected.round.respondentGroup)
+      .at(-1) ?? null;
 
   const max = group.levels.at(-1) ?? defaultLevels;
   const mixed = group.levels.length > 1;
@@ -346,54 +396,56 @@ export function RoundComparison({
               <span key={value} style={{ bottom: `${(value / max) * 100}%` }}>{value}</span>
             ))}
           </div>
-          <div
-            aria-label="คะแนนเฉลี่ยแต่ละรอบ"
-            className="chart-plot"
-            role="tablist"
-            style={{ gridTemplateColumns: columns, backgroundSize: `100% ${220 / max}px` }}
-          >
-            {shown.map((item) => {
-              const { round, score } = item;
-              const isSelected = round.id === selected.round.id;
-              return (
-                <button
-                  aria-controls={`${id}-panel`}
-                  aria-label={tabLabel(item, max, minimumRespondents)}
-                  aria-selected={isSelected}
-                  className="chart-group"
-                  id={`${id}-tab-${round.id}`}
-                  key={round.id}
-                  onClick={() => setRoundId(round.id)}
-                  onKeyDown={onKeyDown}
-                  ref={(element) => {
-                    tabs.current.set(round.id, element);
-                  }}
-                  role="tab"
-                  tabIndex={isSelected ? 0 : -1}
-                  type="button"
-                >
-                  {score.kind === "score" ? (
-                    <span className="bar-col" style={{ height: `${(score.value / max) * 100}%` }}>
-                      <span className="bar-value">{score.value.toFixed(2)}</span>
-                      <span className="bar hatch tone-5" />
-                    </span>
-                  ) : (
-                    <span className="bar-col bar-ghost bar-blank">
-                      <span className="bar-value">{score.kind === "hidden" ? "ซ่อน" : "—"}</span>
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-          <div aria-hidden="true" className="chart-x" style={{ gridTemplateColumns: columns }}>
-            {shown.map(({ round }) => (
-              <div className={round.id === selected.round.id ? "is-selected" : undefined} key={round.id}>
-                <strong>{round.name}</strong>
-                <span>{round.respondentGroup}</span>
-              </div>
-            ))}
-          </div>
+          <ChartScroller columns={shown.length} selectedId={selected.round.id}>
+            <div
+              aria-label="คะแนนเฉลี่ยแต่ละรอบ"
+              className="chart-plot"
+              role="tablist"
+              style={{ gridTemplateColumns: columns, backgroundSize: `100% ${220 / max}px` }}
+            >
+              {shown.map((item) => {
+                const { round, score } = item;
+                const isSelected = round.id === selected.round.id;
+                return (
+                  <button
+                    aria-controls={`${id}-panel`}
+                    aria-label={tabLabel(item, max, minimumRespondents)}
+                    aria-selected={isSelected}
+                    className="chart-group"
+                    id={`${id}-tab-${round.id}`}
+                    key={round.id}
+                    onClick={() => setRoundId(round.id)}
+                    onKeyDown={onKeyDown}
+                    ref={(element) => {
+                      tabs.current.set(round.id, element);
+                    }}
+                    role="tab"
+                    tabIndex={isSelected ? 0 : -1}
+                    type="button"
+                  >
+                    {score.kind === "score" ? (
+                      <span className="bar-col" style={{ height: `${(score.value / max) * 100}%` }}>
+                        <span className="bar-value">{score.value.toFixed(2)}</span>
+                        <span className="bar hatch tone-5" />
+                      </span>
+                    ) : (
+                      <span className="bar-col bar-ghost bar-blank">
+                        <span className="bar-value">{score.kind === "hidden" ? "ซ่อน" : "—"}</span>
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <div aria-hidden="true" className="chart-x" style={{ gridTemplateColumns: columns }}>
+              {shown.map(({ round }) => (
+                <div className={round.id === selected.round.id ? "is-selected" : undefined} key={round.id}>
+                  <strong>{round.name}</strong>
+                  <span>{round.respondentGroup}</span>
+                </div>
+              ))}
+            </div>
+          </ChartScroller>
         </div>
 
         <div

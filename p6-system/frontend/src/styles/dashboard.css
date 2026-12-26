@@ -64,9 +64,30 @@
 }
 
 .chart {
+  /* Narrowest a round's column may get before the chart scrolls sideways */
+  --chart-column-min: 92px;
+  /* flow-root keeps .chart-scroll's negative margin inside, so the axis stays level with the plot */
+  display: flow-root;
   position: relative;
   margin-top: 20px;
   padding-left: 32px;
+}
+
+/* Rounds that do not fit scroll sideways inside the chart, while the score axis (.chart-y) stays put.
+   The padding, cancelled by the negative margin, makes room for the value above a full bar and for
+   focus rings without moving the plot. */
+.chart-scroll {
+  position: relative;
+  margin: -20px -6px 0;
+  padding: 20px 6px 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+
+/* --rounds comes from the component */
+.chart-track {
+  min-width: calc(var(--rounds) * var(--chart-column-min));
 }
 
 .chart-y {
